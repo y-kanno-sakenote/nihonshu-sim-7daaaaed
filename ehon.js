@@ -181,7 +181,7 @@ function mount(cv,name){
   }
   Kura.loop(cv,()=>{const n=performance.now();t+=Math.min(.05,(n-last)/1000);last=n;draw()});
   new ResizeObserver(draw).observe(cv);
-  matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',draw);
+  matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',draw);addEventListener('kura-motion',draw);
   draw();
   return{at(s){const q=t;t=s*o.sec;draw();t=q}};   // 点検用：1周のうち s（0〜1）の1枚を描く
 }

@@ -36,6 +36,8 @@
   .sc h2 span,.sc p span{display:inline-block}
   .sc h2 rt{font-size:.42em;font-weight:700}
   .sc p{margin-top:.4rem;color:var(--ink-dim);font-size:clamp(.85rem,4.5vw,.95rem);line-height:1.7}
+  .mv{display:block;margin:1.2rem auto;min-height:44px;padding:0 1.4rem;border-radius:100px;border:1px solid var(--main);background:transparent;color:var(--main);font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
+  .mv[hidden]{display:none}
   .sc p.term{font-size:.75rem;margin-top:.2rem}
   .sc a.see{display:inline-flex;align-items:center;min-height:44px;font-size:.82rem;font-weight:700;color:var(--main);text-underline-offset:3px}
   .sc .fig{margin-top:.9rem}
@@ -115,6 +117,8 @@
 
 <!-- 絵で読む -->
 <main class="story" id="core">
+  <button type="button" class="mv" id="mv" hidden>絵を動かす</button>
+  <script>Kura.motionButton(document.getElementById('mv'));</script>
   <section class="sc">
     <div><h2>お米は甘くない。</h2><p><span>だから、</span><span>酵母はそのままでは</span><span>食べられない。</span></p></div>
     <div class="fig">
@@ -144,7 +148,7 @@
     <div class="fig">
       <div class="scene"><canvas id="cvTank" role="img" aria-label="タンクの中の絵。液に漂う麹から金色の糖が出て、同時に緑の酵母がそれを藤色のアルコールに変え、泡が立つ。"></canvas></div>
       <p class="term"><span>これを並行複発酵</span><span>（へいこうふくはっこう）と呼ぶ。</span></p>
-      <a class="see" href="heiko.html">最初から全部が糖だったら？　見比べる</a>
+      <a class="see" href="heiko.html">最初から全部が糖だったら？</a>
     </div>
   </section>
 

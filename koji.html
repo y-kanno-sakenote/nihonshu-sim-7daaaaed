@@ -337,7 +337,7 @@ let st = {};
 function ease(key, to, k){ if (st[key] == null || k >= 1) st[key] = to; else st[key] += (to - st[key]) * k; return st[key]; }
 function draw(c, W, H, s, now, info){
   if (info.fresh) st = {};
-  const still = info.still, k = still ? 1 : Math.min(1, info.dt * 6), t = still ? 0 : now / 1000;
+  const still = info.still, k = still ? 1 : Math.min(1, info.dt * 6), t = now / 1000;
   const g = c01(s.growth / 100), sw = res.style === 'sou' ? 1 : 0,   // 型は最後に決まる物で描く（途中で玉が減って見えないように）
         bx = ease('bx', info.t >= SCRIPT[preset][target].find(o => o.k === 'mori').h ? 1 : 0, k),   // 盛りで箱に小分けする
          hk = c01((s.temp - 34) / 8),

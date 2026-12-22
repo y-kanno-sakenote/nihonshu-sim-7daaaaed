@@ -31,7 +31,27 @@
 (function(){
   'use strict';
   var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : {matches:false};
-  function motionOK(){ return !mq.matches; }
+  /* iOS 15 以前には roundRect が無い。無いと描画が例外で止まるので補う */
+  if(window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect){
+    CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r){
+      r = Math.min(+r || 0, Math.abs(w)/2, Math.abs(h)/2);
+      this.moveTo(x+r, y); this.arcTo(x+w, y, x+w, y+h, r); this.arcTo(x+w, y+h, x, y+h, r); this.arcTo(x, y+h, x, y, r); this.arcTo(x, y, x+w, y, r); this.closePath();
+    };
+  }
+  /* 「動きを減らす」設定の人にも、本人が「絵を動かす」を押したら動かす（この端末に覚える）。設定を無視して勝手には動かさない */
+  var forced = false; try{ forced = localStorage.getItem('kura-motion') === '1'; }catch(e){}
+  function motionOK(){ return !mq.matches || forced; }
+  function setMotion(on){
+    forced = !!on; try{ on ? localStorage.setItem('kura-motion','1') : localStorage.removeItem('kura-motion'); }catch(e){}
+    window.dispatchEvent(new Event('kura-motion'));
+  }
+  /* 切り替えのボタン。動きを減らす設定のときだけ見せる */
+  function motionButton(b){
+    var own = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : mq;   /* 毎コマ読む mq には変化の知らせが届かないので、別に持つ */
+    function sync(){ b.hidden = !own.matches; b.textContent = forced ? '絵を止める' : '絵を動かす'; }
+    b.addEventListener('click', function(){ setMotion(!forced); });
+    window.addEventListener('kura-motion', sync); if(own.addEventListener) own.addEventListener('change', sync); sync();
+  }
 
   /* ===== 道の帯 ===== */
   var ORDER = ['brew','koji','moto','play','press'];
@@ -141,13 +161,14 @@
   /* ===== 動き：canvas の回し方（画面外・タブが裏・動きを減らす設定で止まる） ===== */
   function loop(canvas, frame){
     var raf = 0, vis = true;
-    function tick(){ raf = 0; if(!vis || document.hidden || !motionOK()) return; frame(); raf = requestAnimationFrame(tick); }
+    function tick(){ raf = 0; if(!vis || document.hidden || !motionOK()) return; raf = requestAnimationFrame(tick); frame(); }
     function kick(){ if(!raf) raf = requestAnimationFrame(tick); }
     if('IntersectionObserver' in window){
-      new IntersectionObserver(function(es){ vis = es[0].isIntersecting; if(vis) kick(); }).observe(canvas);
+      new IntersectionObserver(function(es){ vis = es[es.length-1].isIntersecting; if(vis) kick(); }).observe(canvas);
     }
     document.addEventListener('visibilitychange', kick);
     if(mq.addEventListener) mq.addEventListener('change', kick);
+    window.addEventListener('kura-motion', kick);
     kick();
   }
 
@@ -369,7 +390,7 @@
     return pic;
   }
 
-  window.Kura = {motionOK:motionOK, has:has, hrefTo:hrefTo, road:render, roadTo:roadTo,
+  window.Kura = {motionOK:motionOK, motionButton:motionButton, has:has, hrefTo:hrefTo, road:render, roadTo:roadTo,
                  grow:grow, count:count, loop:loop, koji:koji, moto:moto, tank:tank, demo:demo};
 
   /* ===== のぞく型の再生枠（Kura.peek）＝使い方は先頭のコメント ===== */
@@ -390,7 +411,7 @@
     var playBtn = bar.querySelector('.pk-play'), seekEl = bar.querySelector('.pk-seek'), speedEl = bar.querySelector('.pk-speed');
 
     var R = {t:[0], s:[null]}, EV = [], END = null, t = 0, t0 = 0, t1 = 1, playing = false, revealed = false, mul = 1;
-    var W = 0, H = 0, fresh = true, raf = 0, last = 0, vis = true, capKey = '', curEv = '';
+    var W = 0, H = 0, fresh = true, raf = 0, last = 0, clk = 0, vis = true, capKey = '', curEv = '';
     var CAP_SEC = 1.5, NEAR_SEC = 0.25;   /* 字幕を重ねる窓／ほぼ同時とみなす幅（どちらも「ふつう」の速さの実時間・秒）*/
 
     function span(){ return Math.max(1e-6, t1 - t0); }
@@ -419,8 +440,8 @@
     /* 1コマ描く。still＝動かさずに止めた絵（動きを減らす設定・シーク直後の待機）*/
     function paint(now, dt){
       if(!W || !R.s[0]) return;
-      var still = !motionOK();
-      o.draw(ctx, W, H, stateAt(t), now, {t:t, dt:dt, still:still, fresh:fresh, playing:playing});
+      var still = !motionOK() && !playing;   /* 再生を押したら、動きを減らす設定でも絵ごと動かす */
+      o.draw(ctx, W, H, stateAt(t), clk * 1000, {t:t, dt:dt, still:still, fresh:fresh, playing:playing});
       fresh = false;
       lab.innerHTML = '<b>'+fmt(t)+'</b>';
       if(document.activeElement !== seekEl) seekEl.value = t;
@@ -448,9 +469,10 @@
       raf = 0;
       if(!vis || document.hidden){ last = 0; return; }
       var dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now;
+      if(playing || motionOK()) clk += dt;   /* 絵の時計。止めている間は進めないので、再生と停止で粒の位置が跳ばない */
       if(playing){ t += dt * span() / seconds * mul; if(t >= t1){ t = t1; setPlaying(false); } }
+      if(playing || motionOK()) kick(); else last = 0;   /* 予約は1つだけ。描く前に予約し、1コマの失敗で止まらないように */
       paint(now, dt);
-      if(playing || motionOK()) raf = requestAnimationFrame(tick); else last = 0;
     }
     function kick(){ if(!raf && vis && !document.hidden) raf = requestAnimationFrame(tick); }
     function seek(tt){
@@ -497,7 +519,7 @@
     seekEl.addEventListener('input', function(){ seek(+seekEl.value); });
     speedEl.addEventListener('change', function(){ mul = +speedEl.value; });
     if('IntersectionObserver' in window){
-      new IntersectionObserver(function(es){ vis = es[0].isIntersecting; if(vis) kick(); }).observe(view);
+      new IntersectionObserver(function(es){ vis = es[es.length-1].isIntersecting; if(vis) kick(); }).observe(view);
     }
     document.addEventListener('visibilitychange', function(){ if(document.hidden) last = 0; else kick(); });
     if(mq.addEventListener) mq.addEventListener('change', function(){ fresh = true; paint(performance.now(), 0); kick(); });

@@ -243,7 +243,7 @@ const CELL = (() => { const P = [], out = {}, y = s => s === 'sake' || s === 'wi
 let st = {};
 function draw(c, W, H, fr, now, info) {
   if (info.fresh) st = {};
-  const still = info.still, k = still || info.fresh ? 1 : Math.min(1, info.dt * 4), t = still ? 0 : now / 1000, act = Math.min(1, fr.fermRate / 3);
+  const still = info.still, k = still || info.fresh ? 1 : Math.min(1, info.dt * 4), t = now / 1000, act = Math.min(1, fr.fermRate / 3);
   Ehon.stage(c, W, H, 500, false, [.8, 150, 150], (b, w, px) => {
     const L = 44, R = w - 128, T = 78, B = 474, S = 132, bw = R - L - 56, g = Ehon.brush(c, false, .5);   // g＝小さい菌むけに、色のずれを半分にした部品
     c.save(); c.beginPath(); b.pot(L, R, T, B, 56); c.closePath(); c.fillStyle = K.air; c.fill(); c.clip();
