@@ -4,181 +4,131 @@
   <meta name="robots" content="noindex, nofollow">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>醪を、育てる。｜杜氏の温度管理</title>
+<title>醪（もろみ）の中をのぞく｜米が酒になるまで</title>
 <style>
-  :root{
-    --bg:#0b0a0d;--bg2:#141118;--ink:#f6f1e6;--ink-dim:#a8a091;
-    --blood:#ff2e17;--gold:#f2b43a;--foam:#fff7e6;--line:rgba(246,241,230,.14);
-    --baume:#f2b43a;--alc:#ff2e17;--temp:#5fa8ff;--warn:#ff9d2e;
-  }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:"Hiragino Sans",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.6}
-  body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.5;mix-blend-mode:overlay;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-  .wrap{max-width:640px;margin:0 auto;padding:1.2rem}
-  .blood{color:var(--blood)}.gold{color:var(--gold)}
+  body{font-family:"Hiragino Sans",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:var(--gold)}
+  .wrap{max-width:1180px;margin:0 auto;padding:1rem 1rem 3rem}
+  header h1{font-size:clamp(1.3rem,5vw,1.8rem);font-weight:900;letter-spacing:.02em;line-height:1.3}
+  header p{color:var(--ink-dim);font-size:.86rem;margin-top:.3rem;max-width:44rem}
+  .knob{display:flex;flex-wrap:wrap;align-items:center;gap:0 .7rem;font-size:.82rem;color:var(--ink-dim)}
+  .knob label{font-weight:700}
+  .knob input{flex:1 1 5rem;min-width:0;max-width:20rem;height:44px;accent-color:var(--temp)}
+  .knob output{font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;min-width:3.6rem}
+  h2.sub{font-size:.78rem;font-weight:800;letter-spacing:.08em;color:var(--gold);margin-bottom:.3rem}
+  .btn{display:inline-block;text-decoration:none;font-weight:800;color:var(--on-main);background:var(--main);border:none;border-radius:100px;cursor:pointer;box-shadow:0 8px 26px rgba(31,78,121,.24)}
+  .btn:hover{background:var(--main-hov)}
 
-  /* INTRO */
-  #intro{min-height:100svh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:2rem 1.4rem}
-  #intro .kick{letter-spacing:.4em;color:var(--gold);font-size:.72rem;font-weight:700;margin-bottom:1.2rem}
-  #intro h1{font-weight:900;font-size:clamp(2.2rem,9vw,3.6rem);line-height:1.1}
-  #intro p{color:var(--ink-dim);margin:1.6rem auto 0;max-width:26rem}
-  #intro .goal{border:1px solid var(--line);border-radius:14px;padding:1.1rem;margin:1.8rem auto 0;max-width:24rem;background:var(--bg2);text-align:left;font-size:.9rem}
-  #intro .goal b{color:var(--gold)}
-  .btn{margin-top:2rem;display:inline-block;font-weight:800;letter-spacing:.1em;color:#0b0a0d;background:var(--blood);border:none;border-radius:100px;padding:1rem 2.2rem;cursor:pointer;font-size:.95rem;box-shadow:0 8px 26px rgba(255,46,23,.32)}
-  .btn:hover{background:#ff4526;transform:translateY(-2px)}
-  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
-  .btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
-
-  /* GAME */
-  #game{display:none}
-  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem}
-  .topbar .day{font-weight:900;font-size:1.1rem}
-  .topbar .day b{color:var(--gold);font-family:Arial}
-  .topbar .stage{font-size:.82rem;color:var(--gold);font-weight:700}
-  .phasedesc{margin-top:.6rem;background:rgba(242,180,58,.06);border:1px solid rgba(242,180,58,.22);border-radius:10px;padding:.6rem .8rem;font-size:.8rem;line-height:1.6;color:var(--ink-dim)}
-  .phasedesc b{color:var(--ink)}
-  .chart-wrap{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:.7rem}
-  svg.chart{width:100%;height:auto;display:block}
-  .legend{display:flex;gap:1rem;flex-wrap:wrap;font-size:.72rem;margin-top:.4rem;color:var(--ink-dim)}
+  /* くわしく見る */
+  .more-in{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+  @media(min-width:900px){.more-in{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+  .card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:.85rem .9rem;font-size:.8rem;color:var(--ink-dim)}
+  .card h3{font-size:.74rem;font-weight:800;letter-spacing:.08em;color:var(--gold);margin-bottom:.55rem}
+  .card b{color:var(--ink)}
+  .card b.gold{color:var(--gold)}
+  svg.chart{width:100%;height:auto;display:block;cursor:pointer}
+  .legend{display:flex;gap:.2rem .9rem;flex-wrap:wrap;font-size:.72rem;margin-top:.4rem;color:var(--ink-dim)}
   .legend i{width:14px;height:3px;border-radius:2px;display:inline-block;margin-right:.3rem;vertical-align:middle}
-  .guidetog{margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--temp);border-radius:100px;padding:.25rem .7rem;font-size:.7rem;font-weight:700;cursor:pointer}
-  .guidetog:hover{border-color:var(--temp)}
-
-  .readout{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-top:.8rem}
-  .ro{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:.6rem;text-align:center}
+  .readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+  .ro{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.5rem .3rem;text-align:center}
   .ro .l{font-size:.64rem;color:var(--ink-dim)}
-  .ro .v{font-weight:900;font-size:1.15rem;margin-top:.1rem}
-
-  .warn{margin-top:.8rem;border-radius:10px;padding:.7rem .9rem;font-size:.85rem;font-weight:700;display:none}
-  .warn.show{display:block}
-  .warn.danger{background:rgba(255,46,23,.14);border:1px solid var(--blood);color:#ff8a76}
-  .warn.caution{background:rgba(255,157,46,.12);border:1px solid var(--warn);color:var(--warn)}
-
-  .tempctl{margin-top:1rem;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:1rem}
-  .tempctl .row{display:flex;align-items:center;justify-content:center;gap:1.2rem}
-  .tempctl .big{font-weight:900;font-size:2.2rem;font-family:Arial;min-width:5rem;text-align:center}
-  .tempctl .big small{font-size:1rem;color:var(--ink-dim)}
-  .tbtn{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:1.5rem;font-weight:900;cursor:pointer}
-  .tbtn:hover{border-color:var(--blood);color:var(--blood)}
-  .tempctl .hint{text-align:center;font-size:.72rem;color:var(--ink-dim);margin-top:.5rem}
-
-  .forecast{display:flex;gap:.4rem;margin-top:.8rem;overflow-x:auto}
-  .forecast .fc{flex:0 0 auto;min-width:52px;background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:.4rem .3rem;text-align:center;font-size:.66rem;color:var(--ink-dim)}
-  .forecast .fc.today{border-color:var(--temp)}
-  .forecast .fc .ic{font-size:1rem;display:block;margin:.1rem 0}
-  .forecast .fc .off{font-weight:800;font-family:Arial}
-  .forecast .fc .off.cold{color:var(--temp)}.forecast .fc .off.hot{color:var(--blood)}
-  .actions{display:flex;gap:.7rem;margin-top:1rem}
-  .actions .btn{flex:1;margin:0;padding:.9rem;text-align:center}
-
-  /* RESULT */
-  #result{display:none;text-align:center}
-  #result .eyebrow{letter-spacing:.3em;color:var(--gold);font-size:.72rem;font-weight:800;margin-bottom:1rem}
-  #result .grade{font-weight:900;font-size:clamp(2rem,9vw,3rem)}
-  #result .comment{color:var(--ink);font-size:1.05rem;margin-top:1rem;max-width:28rem;margin-left:auto;margin-right:auto;font-weight:600}
-  #result .spec{display:grid;grid-template-columns:repeat(2,1fr);gap:.7rem;margin:1.8rem auto 0;max-width:24rem}
-  #result .spec .s{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:.8rem}
-  #result .spec .s .l{font-size:.66rem;color:var(--ink-dim)}
-  #result .spec .s .v{font-weight:900;font-size:1.2rem;margin-top:.15rem}
-  #result .stars{font-size:1.6rem;margin-top:1.2rem;letter-spacing:.2em}
-  /* 銘柄カード（完成の一本）*/
-  #result .label{max-width:24rem;margin:1.8rem auto 0;background:linear-gradient(180deg,#17131c,#0e0b11);border:1px solid var(--line);border-radius:14px;padding:1.4rem 1.2rem;position:relative;overflow:hidden}
-  #result .label::before{content:"";position:absolute;inset:6px;border:1px solid rgba(242,180,58,.28);border-radius:10px;pointer-events:none}
-  #result .label .cap{font-size:.6rem;letter-spacing:.4em;color:var(--gold);font-weight:800}
-  #result .label .mn{font-weight:900;font-size:clamp(2rem,10vw,2.9rem);letter-spacing:.14em;margin:.4rem 0 .2rem;line-height:1.1;text-shadow:0 2px 18px rgba(0,0,0,.5)}
-  #result .label .cls{font-size:.8rem;color:var(--ink-dim);font-weight:700;letter-spacing:.08em}
-  #result .label .tl{margin-top:1rem;border-top:1px dashed var(--line);padding-top:.9rem;font-size:.72rem;color:var(--ink-dim);line-height:1.9;text-align:left}
-  #result .label .tl b{color:var(--ink);font-weight:800}
-  #result .rbtns{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;margin-top:2rem}
-  #result .rbtns .btn{margin:0}
-  #result .rbtns .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  .ro .v{font-weight:900;font-size:1.05rem;margin-top:.1rem;color:var(--ink);font-variant-numeric:tabular-nums}
+  .ro .v small{font-size:.7rem;color:var(--ink-dim)}
+  .phasedesc{margin-top:.6rem;line-height:1.65}
+  .spec{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.2rem .9rem}
+  .spec div{display:flex;justify-content:space-between;gap:.5rem;border-bottom:1px solid var(--line);padding:.2rem 0}
+  .foot{line-height:1.8;margin-top:1rem}
+  .foot p+p,.foot ul,.foot #kojiCard{margin-top:.6rem}
+  .foot ul{padding-left:1.1rem}
 </style>
+<link rel="stylesheet" href="shared.css">
 </head>
 <body>
+<nav class="road" id="road" data-here="play" aria-label="造りの道のり"></nav>
+<script src="shared.js"></script>
+<script src="ehon.js"></script>
 
-<!-- INTRO -->
-<section id="intro">
-  <div class="kick">杜氏の温度管理 ／ RAISE THE MOROMI</div>
-  <div style="display:flex;gap:.55rem;justify-content:center;font-size:.72rem;font-weight:800;letter-spacing:.08em;color:var(--ink-dim);margin-bottom:1.4rem"><span>① 麹</span><span>→</span><span>② 酛</span><span>→</span><span class="blood">③ 醪</span></div>
-  <h1>醪（もろみ）を、<br><span class="blood">育てる</span>。</h1>
-  <p>仕込みは終わった。ここから約25日、タンクの中で<b style="color:var(--ink)">糖化と発酵が同時に進む</b>。あなたの仕事はただ一つ——<b style="color:var(--gold)">毎日の品温を決めること</b>。</p>
-  <div class="goal">
-    🎯 <b>ねらい</b>：発酵をうまく導いて、雑味を出さずアルコールを育て、<b>いいタイミングで搾る</b>。<br>
-    <span style="color:var(--ink-dim);font-size:.82rem">・温度が高い→発酵が進むが暴れやすい<br>・低い→きれいだが止まりやすい<br>・末期は下げて酵母を守る</span>
-    <div style="margin-top:.8rem;font-size:.78rem;color:var(--ink-dim);border-top:1px dashed var(--line);padding-top:.7rem;line-height:1.7">
-      💡 <b style="color:var(--ink)">留添0日目について</b>：
-      グラフは三段仕込みの<b style="color:var(--ink)">留添</b>を終えた時点から始まります。実際の醪には留添の時点ですでに糖がありますが、
-      このシミュレーターでは<b style="color:var(--ink)">「糖化が発酵に先行してボーメが立ち上がる」</b>プロセスを体験してもらうため、
-      発酵系の起点（糖ゼロ）から表示しています。留後<b style="color:var(--ink)">3〜4日で最高ボーメ</b>を迎えれば正常です。
+<main class="wrap">
+  <header>
+    <h1>醪（もろみ）の中をのぞく</h1>
+    <p>タンクの中で、米が溶けて糖になり、その糖を酵母が酒に変える工程。</p>
+  </header>
+
+  <div class="look">
+    <div class="look-pic">
+      <div class="pk light"><canvas id="cv" role="img" aria-label="醪のタンクの断面。底の白い粒が米、漂う白くて丸い玉が麹菌、金の四角が糖、緑が酵母、藤色のしずくがアルコール、上の白い泡が発酵の勢い。右端は品温の目盛り"></canvas></div>
+      <div class="keys" id="keys"></div>
+    </div>
+    <div class="look-side">
+      <div class="pk-ex" id="ex" role="group" aria-label="例">
+        <button type="button" data-p="good">うまくいく例：適温で</button>
+        <button type="button" data-p="hot">失敗例：温度を上げすぎて急ぐ</button>
+        <button type="button" data-p="cold">要注意例：冷やしすぎて進まない</button>
+      </div>
+      <div class="knob">
+        <label for="peak">いちばん高い温度</label>
+        <input type="range" id="peak" min="7" max="22" step="0.5" value="16">
+        <output id="peakOut" for="peak">16℃</output>
+      </div>
+      <div class="pk-end" id="end" aria-live="polite"></div>
+      <div class="navrow">
+        <span id="rcta"></span>
+      </div>
+    </div>
+    <div class="look-log">
+      <h2 class="sub">起きたこと</h2>
+      <ol class="pk-list" id="list"></ol>
     </div>
   </div>
-  <div id="kojiCard"></div>
-  <div><button class="btn" onclick="startGame()">仕込み open！</button></div>
-</section>
 
-<!-- GAME -->
-<section id="game"><div class="wrap">
-  <div class="topbar">
-    <div class="day">留後 <b id="day">0</b> 日目</div>
-    <div class="stage" id="stage">仕込み直後</div>
-  </div>
-
-  <div class="chart-wrap">
-    <svg class="chart" id="chart" viewBox="0 0 620 300"></svg>
-    <div class="legend">
-      <span><i style="background:var(--baume)"></i>ボーメ度</span>
-      <span><i style="background:var(--alc)"></i>アルコール%</span>
-      <span><i style="background:var(--temp)"></i>品温℃</span>
-      <button id="guideTog" class="guidetog" onclick="toggleGuide()">お手本ライン：ON</button>
+  <details class="kw" id="more"><summary>くわしく見る</summary>
+    <div class="more-in">
+      <div class="card">
+        <h3>ボーメ・アルコール・品温の移り変わり</h3>
+        <svg class="chart" id="chart" viewBox="0 0 620 300" role="img" aria-label="ボーメ度・アルコール・品温のグラフ。押すとその日へ飛ぶ"></svg>
+        <div class="legend">
+          <span><i style="background:var(--baume)"></i>ボーメ度</span>
+          <span><i style="background:var(--alc)"></i>アルコール%</span>
+          <span><i style="background:var(--temp)"></i>品温℃</span>
+          <span><i style="background:repeating-linear-gradient(90deg,var(--temp) 0 3px,transparent 3px 6px);opacity:.7"></i>お手本の品温</span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:1rem">
+        <div class="card"><h3>いまのタンク</h3>
+          <div class="readout">
+            <div class="ro"><div class="l">ボーメ度</div><div class="v" id="roB">0.0</div></div>
+            <div class="ro"><div class="l">アルコール</div><div class="v" id="roE">0.0<small>%</small></div></div>
+            <div class="ro"><div class="l">品温</div><div class="v" id="roC">9.5<small>℃</small></div></div>
+          </div>
+          <div class="phasedesc" id="phaseDesc"></div>
+        </div>
+        <div class="card"><h3>できた酒</h3><div id="spec"></div></div>
+      </div>
     </div>
-  </div>
-
-  <div class="phasedesc" id="phaseDesc"></div>
-
-  <div class="readout">
-    <div class="ro"><div class="l">ボーメ度（醪の比重）</div><div class="v" id="roB">0.0</div></div>
-    <div class="ro"><div class="l">アルコール</div><div class="v" id="roE">0.0<small>%</small></div></div>
-    <div class="ro"><div class="l">泡の勢い</div><div class="v" id="roC">—</div></div>
-  </div>
-
-  <div class="warn" id="warn"></div>
-
-  <div id="forecast" class="forecast"></div>
-
-  <div class="tempctl">
-    <div class="row">
-      <button class="tbtn" onclick="adjT(-0.5)">▼</button>
-      <div class="big"><span id="temp">9.5</span><small>℃</small></div>
-      <button class="tbtn" onclick="adjT(0.5)">▲</button>
+    <div class="card foot">
+      <p><b>泡の段</b>（醪の表面の様子。この絵では、発酵の勢いとアルコールから段を決めている）</p>
+      <ul>
+        <li><b>筋泡（すじあわ）</b>：表面に筋のような泡が出はじめる。</li>
+        <li><b>水泡（みずあわ）</b>：石けん泡のような、うすい膜の泡。</li>
+        <li><b>岩泡（いわあわ）</b>：水泡を過ぎて泡が高くなり、岩のような形に。高泡の入り口で、品温が急に上がりやすい。</li>
+        <li><b>高泡（たかあわ）</b>：岩泡がさらに高くなり、表面の凹凸がなくなった状態。泡が最も高い時期。</li>
+        <li><b>落泡（おちあわ）</b>：泡が落ちつく。ここから地にかけて発酵がいちばん強く、ボーメがよく切れる。</li>
+        <li><b>玉泡（たまあわ）</b>：玉のような泡がまばらに残る。</li>
+        <li><b>地（じ）</b>：泡が消えて液面が見える。</li>
+      </ul>
+      <div id="kojiCard"></div>
+      <p><b>このタンクについて</b><br>
+      醪発酵モデル v1.0 で、狙いの品温の列から搾る日までを一気に計算し、その記録を再生している。
+      高泡のころからは、発酵の熱が狙いの品温に少し上乗せされる。外の天気の揺れは、この頁では入れていない。
+      計算は三段仕込みの<b>留添</b>を終えた時点から始まる。実際の醪には留添の時点ですでに糖があるが、ここでは「糖化が発酵に先行してボーメが立ち上がる」流れを見せるため、糖ゼロから計算している。</p>
     </div>
-    <div class="hint" id="tempHint">明日の目標品温を決める（外気で実際の品温はブレる）</div>
-  </div>
-
-  <div class="actions" style="flex-wrap:wrap">
-    <button class="btn ghost" onclick="advance(1)" style="flex:1;min-width:120px">1日 進める →</button>
-    <button class="btn ghost" id="skip5Btn" onclick="advance(5)" style="flex:1;min-width:120px">5日 まとめる →</button>
-    <button class="btn" id="pressBtn" onclick="doPress()" disabled style="flex:2;min-width:180px">搾る（上槽）</button>
-  </div>
-  <div style="font-size:.72rem;color:var(--ink-dim);margin-top:.5rem;text-align:center">※ 高泡期（留後4〜10日）は発酵熱で品温が跳ねやすい。1日ずつ見るのが安全。</div>
-</div></section>
-
-<!-- RESULT -->
-<section id="result"><div class="wrap">
-  <div class="eyebrow">できあがった、あなたの一本</div>
-  <div class="grade" id="rgrade"></div>
-  <div class="stars" id="rstars"></div>
-  <div class="comment" id="rcomment"></div>
-  <div class="label" id="rlabel"></div>
-  <div class="spec" id="rspec"></div>
-  <div class="rbtns">
-    <a class="btn" id="rnew" href="koji.html">🌾 新しい米で、もう一本 →</a>
-    <button class="btn ghost" onclick="location.reload()">同じ条件でやり直す</button>
-  </div>
-</div></section>
+  </details>
+</main>
 
 <script>
 // ===== 醪発酵モデル v1.0（凍結）— 仕様書 MOROMI_MODEL_SPEC.md と一致 =====
+// ここから initChain までは 974af96 の play.html と同じ（式・係数は変えていない）。
 const P={Sr0:80,kdiss:10.0,kferm:11.5,Km:2.2,Emax:23,ye:0.245,kbG:1.00,kbE:0.22,t0:2.5,tau:0.55,qS:5.0,qF:2.05};
 const q=(base,T)=>Math.pow(base,(T-15)/8);
 
@@ -251,84 +201,48 @@ let vinProtein=0, yeastInfo=null;
       // 醪コアへ実接続：酸度→decay耐性(末期頑健)、アミノ酸度→kferm(発酵力)。速醸標準(1.3/1.4)で×1.0。
       acidTol = 1 + 0.55*clampv(sando-1.3,-0.3,0.7);
       aminoVig = 1 + 0.40*clampv(aminodo-1.4,-0.4,0.7);
-      motoInfo={vigor:Math.round(vigor),type:mtype,t0:yp.t0,tau:yp.tau,sando:+sando.toFixed(1),aminodo:+aminodo.toFixed(1),acidTol:+acidTol.toFixed(3),aminoVig:+aminoVig.toFixed(3)};
+      motoInfo={vigor:Math.round(vigor),type:mtype,t0:yp.t0,tau:yp.tau,sando:+sando.toFixed(1),aminodo:+aminodo.toFixed(1),sandoS:sando.toFixed(1),aminodoS:aminodo.toFixed(1),acidTol:+acidTol.toFixed(3),aminoVig:+aminoVig.toFixed(3)};
     }
   }
   renderChainCard();
 })();
+// 前の工程から受け取った値の説明（「くわしく見る」の中）
 function renderChainCard(){
   const el=document.getElementById('kojiCard'); if(!el) return;
-  if(!kojiInfo && !motoInfo && !vinInfo){ el.innerHTML=''; return; }
-  let html='<div class="goal" style="border-color:var(--gold)">';
+  if(!kojiInfo && !motoInfo && !vinInfo && !yeastInfo){ el.innerHTML=''; return; }
+  const L=[];
   if(vinInfo){
-    const note=P.Sr0>=84?'溶けやすい米＝最終アル高め。':P.Sr0<=76?'溶けにくい米＝最終アル低め。溶かす温度で補って。':'例年並み。';
-    html+=`🌾 <b>${vinInfo.chosen?'選んだ米':'今年の米'}</b>：<b class="gold">${vinInfo.name}</b> → 糖プール Sr0=${P.Sr0}（標準80）。${note}${(kojiInfo||motoInfo||yeastInfo)?'<br>':''}`;
+    const note=P.Sr0>=84?'溶けやすい米＝最終アル高め。':P.Sr0<=76?'溶けにくい米＝最終アル低め。':'例年並み。';
+    L.push(`${vinInfo.chosen?'選んだ米':'今年の米'}：<b class="gold">${vinInfo.name}</b> → ${note}`);
   }
-  if(yeastInfo){
-    html+=`✨ <b>酵母</b>：<b class="gold">${yeastInfo.name}</b> → ${yeastInfo.key==='kaori'?'低温で回すほど吟醸香が立つ。':'香り控えめ、食中向け。'}${(kojiInfo||motoInfo)?'<br>':''}`;
-  }
+  if(yeastInfo) L.push(`酵母：<b class="gold">${yeastInfo.name}</b> → ${yeastInfo.key==='kaori'?'低温で回すほど吟醸香が立つ。':'香り控えめ、食中向け。'}`);
   if(kojiInfo){
-    const hazeName=kojiInfo.haze==='sou'?'総破精':'突き破精';
     const note=P.kdiss>=10.5?'糖化強め＝ボーメ高め・濃醇。':P.kdiss<=8?'糖化弱め＝ボーメ上がりにくい。':'標準的な糖化力。';
-    html+=`🌾 <b>麹</b>：糖化力 <b class="gold">${kojiInfo.toka}</b>／${hazeName} → 糖化 <b>kdiss=${P.kdiss}</b>（標準10）。${note}`;
+    L.push(`麹：糖化力 <b class="gold">${kojiInfo.toka}</b>／${kojiInfo.haze==='sou'?'総破精':'突き破精'} → ${note}`);
   }
   if(motoInfo){
     const tn=motoInfo.type==='kimoto'?'生酛':motoInfo.type==='sokujo'?'速醸':'酛';
-    const note=P.t0<=2.1?'酵母が元気＝早くきれいに切れる。':P.t0>=3.3?'酵母が弱い＝糖が溜まり暴れやすい。高温注意。':'標準的な立ち上がり。';
-    const aa=acidTol>=1.15?' 酸が高く、末期も酵母が粘る（辛口・ドライ寄り）。':aminoVig>=1.1?' アミノ酸が発酵を後押し。':'';
-    html+=`${kojiInfo?'<br>':''}🍶 <b>${tn}</b>：元気さ <b class="gold">${motoInfo.vigor}</b>（酸度${motoInfo.sando}／アミノ${motoInfo.aminodo}） → 立ち上がり <b>t0=${P.t0}</b>（標準2.5）。${note}${aa}`;
+    const note=P.t0<=2.1?'酵母の立ち上がりが早い。':P.t0>=3.3?'酵母の立ち上がりが遅く、はじめに糖がたまりやすい。':'標準的な立ち上がり。';
+    L.push(`${tn}：元気さ <b class="gold">${motoInfo.vigor}</b>（酸度${motoInfo.sandoS}／アミノ${motoInfo.aminodoS}） → ${note}`);
   }
-  html+='</div>';
-  el.innerHTML=`<div style="font-size:.82rem;color:var(--ink-dim)">${html}</div>`;
+  el.innerHTML='<p><b>前の工程から</b><br>'+L.join('<br>')+'</p>';
 }
 
-// ===== 外的要因：その日の天気（外気が品温を狙いから引っぱる）=====
-// 見える化＝予報で数日先まで提示。プレイヤーは目標品温で補正する。?weather=off で無効（＝凍結検証用）。
-const weatherOn = new URLSearchParams(location.search).get('weather')!=='off';
-let weather=[]; // 日ごとの外気オフセット(℃)
-(function genWeather(){
-  for(let d=0;d<=36;d++) weather[d]=Math.round((Math.random()-0.5)*2)/2*0.5; // ±0.25の微ノイズ
-  if(!weatherOn){ weather=weather.map(()=>0); return; }
-  const nEv=1+Math.floor(Math.random()*2);
-  for(let e=0;e<nEv;e++){
-    const start=4+Math.floor(Math.random()*20), len=2+Math.floor(Math.random()*2);
-    const cold=Math.random()<0.6, mag=(cold?-1:1)*(2+Math.floor(Math.random()*4)*0.5); // ±2〜3.5
-    for(let d=start;d<start+len&&d<=36;d++) weather[d]=Math.round((mag+(Math.random()-0.5)*0.5)*2)/2;
-  }
-})();
-function weatherIcon(o){ return o<=-1.5?'❄':o<=-0.5?'🌥':o>=1.5?'🔥':o>=0.5?'☀':'·'; }
-function renderForecast(){
-  const el=document.getElementById('forecast'); if(!el) return;
-  if(!weatherOn){ el.style.display='none'; return; }
-  const cur=Math.round(t); let s='';
-  for(let d=cur+1; d<=Math.min(cur+5,34); d++){ const o=weather[d]||0;
-    const cls=o<=-0.5?'cold':o>=0.5?'hot':''; const sign=o>0?'+':'';
-    s+=`<div class="fc${d===cur+1?' today':''}"><div>${d}日</div><span class="ic">${weatherIcon(o)}</span><span class="off ${cls}">${o===0?'±0':sign+o}</span></div>`;
-  }
-  el.innerHTML=s;
-}
-
-// ===== ゲーム状態 =====
-let t=0, G=0, E=0, Sr=P.Sr0;     // 連続状態
-let targetT=9.5;                  // プレイヤーの目標品温
-let actualT=9.5;                  // 外気・発酵熱を反映した実品温
-let lastHeat=0;                   // 直近の発酵熱オフセット(℃)
-let rec=[{day:0,T:9.5,G:0,E:0,baume:0,co2:0}];
-let maxCo2=0.0001, maxB=0, peakDay=0, dangerDays=0, hotDays=0, atodoke=false;
-let showGuide=true;
-// 理想の品温経過（標準型のお手本）: 9.5℃→+1/日→5日14.5→16.0で頭打ち→16日目以降 末期降温
-// お手本＝プレイヤーが設定する「目標品温」。発酵熱(+最大1.2℃)が上乗せされるため、赤本の"実品温 最高16〜17℃"に
-// 収まるよう目標側を1段下げ、末期降温も早める（実品温ピーク約17.1℃で着地）。仕様書§4の品温経過は実品温の規定。
+// お手本の品温（974af96 の idealT と同じ）
 const idealT=(d)=>{ if(d<5)return 9.5+d*1.0; if(d<9)return 14.5+(d-5)*0.5; if(d<16)return 16.0; return Math.max(11,16.0-(d-16)*0.7); };
-function toggleGuide(){ showGuide=!showGuide; document.getElementById('guideTog').textContent='お手本ライン：'+(showGuide?'ON':'OFF'); draw(); }
 
-function startGame(){document.getElementById('intro').style.display='none';document.getElementById('game').style.display='block';draw();refresh();}
+// ===== 模型を最初から搾る日まで一気に走らせる =====
+// temps[d]＝d日目へ進める時の狙いの品温（旧頁で ▲▼ で決めていた targetT）。press＝搾る日（null なら「落ち着いた」日、なければ34日目）。
+// 中の fermHeat・stepDay・warnState は 974af96 の play.html の本体を一字も変えずに写した物。
+// 外の天気は使わない（旧頁の ?weather=off と同じく毎日 0）。
+function simulate(temps, press){
+  const weather=[]; for(let d=0;d<=36;d++) weather[d]=0;
+  let t=0, G=0, E=0, Sr=P.Sr0;
+  let targetT=9.5, actualT=9.5, lastHeat=0;
+  let rec=[{day:0,T:9.5,G:0,E:0,baume:0,co2:0}];
+  let maxCo2=0.0001, maxB=0, peakDay=0, dangerDays=0, hotDays=0, atodoke=false;
 
-function adjT(d){ targetT=Math.max(5,Math.min(24,+(targetT+d).toFixed(1))); document.getElementById('temp').textContent=targetT.toFixed(1); }
-
-// 発酵熱：高泡期に品温が自然上昇する（赤本：高泡は留後5〜7日）。
-//   5日目以降に限定するのが肝——最高ボーメは3日目（糖化先行期）で、糖化の温度感度(qS=5.0)は発酵(qF=2.05)より
-//   遥かに高いため、その時期に熱を乗せると最高ボーメが膨らみ暴走判定に触れる。ゲートでランドマークを保つ。
+// ↓↓↓ 974af96 play.html から写した本体（変更なし）↓↓↓
 const HEAT_K=1.2, HEAT_FROM=5;
 function fermHeat(){
   if(Math.round(t)<HEAT_FROM) return 0;
@@ -367,138 +281,35 @@ function stepDay(){
   // 警告日数の加算は日次で行う（advance(5)でも1日ずつ判定される）。表示はrefresh側。
   if(warnState(day,rec[rec.length-1]).danger) dangerDays++;
 }
-
-function advance(n){
-  for(let k=0;k<n;k++){ if(t>=34)break; stepDay(); }
-  draw(); refresh();
-}
-
-function refresh(){
-  const r=rec[rec.length-1], day=Math.round(t);
-  document.getElementById('day').textContent=day;
-  document.getElementById('roB').textContent='ボーメ '+r.baume.toFixed(1);
-  document.getElementById('roE').innerHTML=r.E.toFixed(1)+'<small>%</small>';
-  const ci=r.co2/maxCo2;
-  document.getElementById('roC').textContent = ci>0.9?'🔥最盛':ci>0.55?'盛ん':ci>0.25?'中':ci>0.08?'弱':'静か';
-  const [nm]=stage(day,r); document.getElementById('stage').textContent=nm;
-  document.getElementById('phaseDesc').innerHTML=stageDesc(day,r);
-  // press button：10日目以降で有効
-  document.getElementById('pressBtn').disabled = day<10;
-  // 天気：予報と、直前に効いた外気
-  renderForecast();
-  const h=document.getElementById('tempHint');
-  if(h){
-    let fc='';
-    if(weatherOn && day<34){ const nx=weather[day+1]||0;
-      fc = nx===0?' 明日の外気は穏やか。':` 明日は ${weatherIcon(nx)} 外気${nx>0?'+':''}${nx}℃ の予報→目標で補正を。`; }
-    const heatMsg = lastHeat>=0.3
-      ? ` 🔥 発酵熱 +${lastHeat.toFixed(1)}℃（${lastHeat>=1.0?'最盛期——冷やして守る！':'活発'}）`
-      : '';
-    const last = (r.T!==undefined && Math.abs(r.T-targetT)>0.2)?`（実品温は ${r.T.toFixed(1)}℃ になった）`:'';
-    h.innerHTML=`明日の目標品温を決める。${fc}${heatMsg}${last}`;
-  }
-  // 警告
-  checkWarn(day,r);
-  // 発酵ほぼ停止 or 35日で自動的に搾りを促す
-  if(day>=34){ document.getElementById('pressBtn').disabled=false; }
-}
-
 // 警告条件の判定のみ（副作用なし）。danger=true の日が dangerDays に積まれる
 function warnState(day,r){
   const last3=rec.slice(-4);
   const stall = day>peakDay+2 && last3.length>=4 && last3.every((x,i)=>i===0||(last3[i-1].baume-x.baume)<0.12) && r.G>3;
-  if(atodoke) return {msg:'⚠ あとどけ＝発酵が止まったサイン。早めに搾ろう。',cls:'danger',danger:false};
-  if(r.T>=20||maxB>11) return {msg:'🔥 発酵が暴れ気味。雑味・腐造のリスク。品温を下げよう。',cls:'danger',danger:true};
-  if(r.E>18&&r.T>16) return {msg:'⚠ 高アルコールなのに高温。酵母が弱る。品温を下げて守ろう。',cls:'caution',danger:true};
-  if(stall) return {msg:'⚠ 醪が動いていない。品温を上げて発酵を促そう。',cls:'caution',danger:true};
-  if(day>=22&&r.co2<maxCo2*0.12) return {msg:'✅ 発酵が落ち着いた。そろそろ搾りどき。',cls:'caution',danger:false};
+  if(atodoke) return {msg:'あとどけ＝発酵が止まったサイン。早めに搾ろう。',cls:'danger',danger:false};
+  if(r.T>=20||maxB>11) return {msg:r.T>=20?'発酵が暴れ気味。雑味・腐造のリスク。品温を下げよう。':'序盤に発酵が進みすぎた。',cls:'danger',danger:true};
+  if(r.E>18&&r.T>16) return {msg:'高アルコールなのに高温。酵母が弱る。品温を下げて守ろう。',cls:'caution',danger:true};
+  if(stall) return {msg:'醪が動いていない。品温を上げて発酵を促そう。',cls:'caution',danger:true};
+  if(day>=22&&r.co2<maxCo2*0.12) return {msg:'発酵が落ち着いた。そろそろ搾りどき。',cls:'calm',danger:false};
   return {msg:'',cls:'',danger:false};
 }
+// ↑↑↑ ここまで ↑↑↑
 
-// 表示専用（加算はstepDay側）
-function checkWarn(day,r){
-  const w=document.getElementById('warn');
-  const {msg,cls}=warnState(day,r);
-  if(msg){w.textContent=msg;w.className='warn show '+cls;} else {w.className='warn';}
-}
-
-function stage(day,r){
-  const c=r.co2;
-  if(day<2)return['仕込み直後'];
-  if(day<=3)return['筋泡（発酵開始）'];
-  if(day<=4)return['水泡・カニ泡'];
-  if(c>=maxCo2*0.9)return['高泡（発酵最盛）'];
-  if(r.E<13&&c>maxCo2*0.6)return['岩泡'];
-  if(r.E>=12&&c>maxCo2*0.35)return['落泡'];
-  if(c>maxCo2*0.12)return['玉泡'];
-  return['地（泡消え）'];
-}
-// 泡ステージの解説（赤本 第Ⅶ章「膠の状貌」準拠）
-function stageDesc(day,r){
-  const c=r.co2;
-  if(day<2)return'<b>仕込み直後</b>：三段仕込みの留添が終わり、糖化と発酵が同時に始まる（並行複発酵）。品温は低めから。';
-  if(day<=3)return'<b>筋泡（すじあわ）</b>：留後2〜3日。表面に筋状の泡。酵母が増え、糖化が先行してボーメが高まる時期。';
-  if(day<=4)return'<b>水泡・カニ泡</b>：留後3〜4日。石けん泡のような薄い膜。最高ボーメ（7〜8）を迎える頃。';
-  if(c>=maxCo2*0.9)return'<b>高泡（たかあわ）</b>：泡が最も高く盛り上がる発酵の最盛期。ボーメが切れ始め、アルコールが立ち上がる。';
-  if(r.E<13&&c>maxCo2*0.6)return'<b>岩泡（いわあわ）</b>：高泡が崩れて岩状に。アルコールが上がり、発酵は力強く続く。';
-  if(r.E>=12&&c>maxCo2*0.35)return'<b>落泡（おちあわ）</b>：泡が落ち着いてくる。アルコール12〜13%、辛味が増す頃。';
-  if(c>maxCo2*0.12)return'<b>玉泡（たまあわ）</b>：玉状の泡がまばらに残る。発酵は終盤、上槽（搾り）が近い。';
-  return'<b>地（じ・泡消え）</b>：泡が消えて液面が見える。発酵はほぼ停止。搾りどきの見極めを。';
-}
-
-// ===== チャート =====
-function draw(){
-  const svg=document.getElementById('chart');
-  const W=620,H=300,pad={l:38,r:38,t:16,b:26}, XMAX=32;
-  const x=d=>pad.l+(d/XMAX)*(W-pad.l-pad.r);
-  const yB=v=>H-pad.b-((v-(-6))/(10-(-6)))*(H-pad.t-pad.b);
-  const yE=v=>H-pad.b-((v-0)/(21-0))*(H-pad.t-pad.b);
-  const yT=v=>H-pad.b-((v-5)/(22-5))*(H-pad.t-pad.b);
-  let s='';
-  for(let d=0;d<=30;d+=5){s+=`<line x1="${x(d)}" y1="${pad.t}" x2="${x(d)}" y2="${H-pad.b}" stroke="rgba(255,255,255,.05)"/><text x="${x(d)}" y="${H-pad.b+16}" fill="#a8a091" font-size="9" text-anchor="middle">${d}</text>`;}
-  s+=`<line x1="${pad.l}" y1="${yB(0)}" x2="${W-pad.r}" y2="${yB(0)}" stroke="rgba(242,180,58,.22)" stroke-dasharray="4 3"/>`;
-  // お手本の品温ライン（理想カーブ・全期間）
-  if(showGuide){
-    let gp='';
-    for(let d=0;d<=30;d++){ gp+=(d?'L':'M')+x(d).toFixed(1)+' '+yT(idealT(d)).toFixed(1)+' '; }
-    s+=`<path d="${gp}" fill="none" stroke="var(--temp)" stroke-width="1.5" stroke-dasharray="3 4" opacity=".35"/>`;
-    s+=`<text x="${x(21)}" y="${yT(idealT(21))-6}" fill="var(--temp)" font-size="8" opacity=".55">お手本の品温</text>`;
+  // 旧頁の advance()：34日目までは1日ずつ進める。毎日の warnState は旧頁の refresh() と同じ呼び方
+  const extra=[{t:0, Sr:Sr, warn:{msg:'',cls:'',danger:false}}];
+  for(let d=1; d<=34; d++){
+    if(t>=34-1e-6) break;
+    targetT=temps[d];
+    stepDay();
+    const day=Math.round(t);
+    extra.push({t:t, Sr:Sr, warn:warnState(day,rec[rec.length-1])});
+    if(press!=null ? day>=press : extra[extra.length-1].warn.cls==='calm') break;
   }
-  const P2=(sel,fn)=>rec.map((r,i)=>(i?'L':'M')+x(r.day).toFixed(1)+' '+fn(r[sel]).toFixed(1)).join(' ');
-  s+=`<path d="${P2('T',yT)}" fill="none" stroke="var(--temp)" stroke-width="2" opacity=".85"/>`;
-  s+=`<path d="${P2('baume',yB)}" fill="none" stroke="var(--baume)" stroke-width="2.5"/>`;
-  s+=`<path d="${P2('E',yE)}" fill="none" stroke="var(--alc)" stroke-width="2.5"/>`;
-  // 今日マーカー
-  const last=rec[rec.length-1];
-  s+=`<circle cx="${x(last.day)}" cy="${yB(last.baume)}" r="3.5" fill="var(--baume)"/>`;
-  s+=`<circle cx="${x(last.day)}" cy="${yE(last.E)}" r="3.5" fill="var(--alc)"/>`;
-  svg.innerHTML=s;
-}
-
-// ===== 銘柄名の生成（酒質から・決定論）=====
-function brandName(bucket, seed){
-  const POOLS={
-    rich:['山霧','黒縄','土蔵','鬼灯','熊野路'],
-    dry :['白刃','氷点','一文字','凛','北斗'],
-    kaori:['花明り','香雪','春霞','雅','朝顔'],
-    bal :['月の輪','水鏡','和円','里の詩','初雪'],
-  };
-  const a=POOLS[bucket]||POOLS.bal; return a[Math.abs(Math.round(seed))%a.length];
-}
-
-// ===== 搾り→結果 =====
-function doPress(){
+  // 搾った時の酒（974af96 の doPress() の計算を写した物。星・評価名は出さない）
   const r=rec[rec.length-1], day=Math.round(t);
-  const E=r.E, baume=r.baume;
-  // 完成酒の日本酒度：仕様書§5.1の向き（日本酒度はボーメの符号反転）に従い、上槽時のボーメから算出。
-  //   醪の -10×ボーメ は"醪内の測定ルーラー"で、そのまま使うと末期(ボーメ-4前後)で+40相当になり非現実的。
-  //   実測(NRIB42仕込・正常38は -17〜+9/中央0)に合わせ係数1.8へ較正。ボーメ0で日本酒度0＝符号が必ず一致する。
   const nihon=Math.max(-30,Math.min(20,Math.round(-1.8 * r.baume)));
-  // 甘辛の“感じ方”は日本酒度＋酸度（高酸=辛口寄り）−アミノ酸度（コク＝丸み）
   const sando=motoInfo?motoInfo.sando:1.3, aminodo=motoInfo?motoInfo.aminodo:1.4;
   const tasteScore = nihon + 5*clampv(sando-1.3,-0.3,0.7) - 3*clampv(aminodo-1.4,-0.4,0.7);
   const taste = tasteScore>=5?'辛口':(tasteScore<=-4?'甘口':'中口');
-  // 吟醸香（酵母 × 発酵温度 × 精米）：華やか酵母を低温で回すほど香りが立つ
   let aroma=null;
   if(yeastInfo){
     const temps=rec.slice(1).map(x=>x.T); const avgT=temps.reduce((a,b)=>a+b,0)/Math.max(1,temps.length); const mxT=Math.max(...temps,0);
@@ -507,65 +318,238 @@ function doPress(){
     aroma=Math.round(Math.max(0,Math.min(100,av)));
   }
   const kaoriType = aroma!=null && aroma>=64;
-  // タイプ判定（生酛の酸・アミノで複雑さ、酵母×低温で吟醸香）
   const rich = motoInfo && (sando>=1.55 || aminodo>=1.55);
-  let type = maxB>11?'濃醇（やや荒い）':(kaoriType?'華やか吟醸系':(rich?'生酛らしい複雑・コク':(maxB<6.5&&Math.max(...rec.map(x=>x.T))<13?'華やか吟醸系':'バランス型')));
-  const kire = sando>=1.5?'キレのある':''; const koku = aminodo>=1.5?'コクのある':'';
-  // 評価：固定のアル窓ではなく「暴走させず健全に発酵を導き、落ち着いてから搾ったか」で見る。
-  //   → 甘辛・アル度・ボーメは配合(米/麹/酛)が決める"性格"なので絶対値で縛らない。軽快な吟醸も濃醇な生酛も、
-  //     きれいに導いて搾りどきを外さなければ名杜氏。杜氏の腕＝発酵管理の健全さと搾りのタイミング。
-  let stars=3, grade='', comment='';
+  const type = maxB>11?'濃醇（やや荒い）':(kaoriType?'華やか吟醸系':(rich?'生酛らしい複雑・コク':(maxB<6.5&&Math.max(...rec.map(x=>x.T))<13?'華やか吟醸系':'バランス型')));
   const runaway   = maxB>11 || hotDays>=3;           // 高温で暴れた（雑味・暴走）
   const clean     = dangerDays===0 && !runaway;      // 破綻なく健全に発酵を導けた
   const goodTiming= day>=18 && r.co2<maxCo2*0.2;     // 発酵が落ち着いてから搾った
-  if(atodoke){ grade='しくじり杜氏…'; stars=2; comment='発酵が止まったまま置いてしまった。次はあとどけのサインを見逃さずに。'; }
-  else if(runaway){ grade='攻めの杜氏'; stars=3; comment='高温で攻めた結果、力強いが雑味も乗った濃い酒に。好みは分かれる、個性派の一本。'; }
-  else if(clean && goodTiming){ grade='名杜氏！'; stars=5; comment='破綻なく狙いどおりに発酵を導き、絶好のタイミングで搾れた会心の一本。'; }
-  else if(goodTiming){ grade='good杜氏'; stars=4; comment='大きな失敗なく、落ち着いて搾れた一本。末期の品温をもう少し抑えると完璧。'; }
-  else{ grade='そこそこ杜氏'; stars=3; comment='ひとまず酒にはなった。発酵を最後まで導き、落ち着いてから搾るともう一段よくなる。'; }
-  if(kojiInfo||motoInfo){
-    const parts=[];
-    if(kojiInfo) parts.push(`糖化力${kojiInfo.toka}の${kojiInfo.haze==='sou'?'総破精':'突き破精'}麹`);
-    if(motoInfo) parts.push(`${motoInfo.type==='kimoto'?'生酛':'速醸'}(元気さ${motoInfo.vigor})`);
-    comment += ` ${parts.join('と')}から仕込んだ、あなたの一貫造り。`;
-    const kk=[koku,kire].filter(Boolean).join('');
-    if(kk) comment += ` ${kk}酒質。`;
-    if(motoInfo && acidTol>=1.15 && hotDays>=2) comment += ' 末期に温度が高めでも、酛の酸が酵母を守り発酵を最後まで押し切った。';
-  }
-  document.getElementById('game').style.display='none';
-  const R=document.getElementById('result'); R.style.display='block';
-  document.getElementById('rgrade').textContent=grade;
-  document.getElementById('rstars').textContent='★★★★★☆☆☆☆☆'.slice(5-stars,10-stars);
-  document.getElementById('rcomment').textContent=comment;
-  document.getElementById('rspec').innerHTML=
-    `<div class="s"><div class="l">アルコール（原酒）</div><div class="v">${E.toFixed(1)}%</div></div>`+
-    `<div class="s"><div class="l">日本酒度</div><div class="v">${nihon>0?'+':''}${nihon}</div></div>`+
-    `<div class="s"><div class="l">甘辛</div><div class="v">${taste}</div></div>`+
-    `<div class="s"><div class="l">タイプ</div><div class="v" style="font-size:.95rem">${type}</div></div>`+
-    `<div class="s"><div class="l">最高ボーメ</div><div class="v">${maxB.toFixed(1)}</div></div>`+
-    `<div class="s"><div class="l">搾った日</div><div class="v">${day}日目</div></div>`+
-    (motoInfo?`<div class="s"><div class="l">酸度（${motoInfo.type==='kimoto'?'生酛':'速醸'}）</div><div class="v">${motoInfo.sando}</div></div>`+
-             `<div class="s"><div class="l">アミノ酸度</div><div class="v">${motoInfo.aminodo}</div></div>`:'')+
-    (aroma!=null?`<div class="s"><div class="l">吟醸香（${yeastInfo.name}）</div><div class="v">${aroma>=64?'華やか':aroma>=40?'ほどよい':'穏やか'}</div></div>`:'');
-
-  // ===== 銘柄カード（一貫造りの締めくくり）=====
-  const bucket = /濃醇|複雑・コク/.test(type) ? 'rich' : (type==='華やか吟醸系' ? 'kaori' : (taste==='辛口' ? 'dry' : 'bal'));
-  const seed = E*10 + nihon*3 + maxB*7 + (vinInfo?vinInfo.Sr0:0) + (motoInfo?motoInfo.vigor:0) + (aroma||0);
-  const name = brandName(bucket, seed);
-  const desc=[koku,kire].filter(Boolean).map(x=>x.replace('のある','')).join('・');
-  const cls = (motoInfo&&motoInfo.type==='kimoto'?'生酛 ':'') + '純米' + (E>=18?'原酒':'酒') + ' ／ ' + taste + (desc?`・${desc}`:'');
-  const tl=[];
-  if(vinInfo) tl.push(`🌾 <b>${vinInfo.name}</b>`);
-  if(kojiInfo) tl.push(`🦠 麹 糖化力<b>${kojiInfo.toka}</b>・${kojiInfo.haze==='sou'?'総破精':'突き破精'}`);
-  if(motoInfo) tl.push(`🍶 ${motoInfo.type==='kimoto'?'生酛':'速醸'} 元気さ<b>${motoInfo.vigor}</b>`);
-  if(yeastInfo) tl.push(`✨ 酵母 ${yeastInfo.name}・吟醸香<b>${aroma>=64?'華やか':aroma>=40?'ほどよい':'穏やか'}</b>`);
-  tl.push(`🍶 醪 <b>${E.toFixed(1)}%</b>・日本酒度<b>${nihon>0?'+':''}${nihon}</b>${motoInfo?`・酸度<b>${motoInfo.sando}</b>`:''}`);
-  document.getElementById('rlabel').innerHTML =
-    `<div class="cap">銘 柄</div><div class="mn">${name}</div><div class="cls">${cls}</div>`+
-    `<div class="tl">${tl.join(' <span style="color:var(--gold)">→</span><br>')}</div>`;
-  // 「新しい米で、もう一本」は毎回まっさらな仕込み（＝新しい今年の米）
-  const rnew=document.getElementById('rnew'); if(rnew) rnew.setAttribute('href','koji.html');
+  return {rec, extra, day, t, G, E, Sr, maxCo2, maxB, peakDay, dangerDays, hotDays, atodoke,
+          wine:{E:r.E, nihon, taste, aroma, type, runaway, clean, goodTiming}};
 }
+
+// ===== 台本：「いちばん高い温度」→ 毎日の狙いの品温 =====
+// 16℃ のときはお手本（idealT）とまったく同じ列。ほかは、お手本の上がり方を「いちばん高い温度」までの幅に伸び縮みさせる。
+// 9.5℃ より低いときは、はじめからその温度のまま。16日目からはお手本と同じ割合で下げる。
+function schedule(peak){
+  const temps=[9.5];
+  for(let d=1; d<=34; d++){
+    const v = d<16 ? (peak>=9.5 ? 9.5+(idealT(d)-9.5)*(peak-9.5)/6.5 : peak)
+                   : Math.max(Math.min(peak,11), peak-(d-16)*0.7);
+    temps.push(Math.round(v*10)/10);
+  }
+  return temps;
+}
+const PRESETS={ good:{peak:16, press:null}, hot:{peak:21, press:16}, cold:{peak:8, press:null} };
+
+// ===== 泡の段（絵の泡の高さと、くわしい欄の説明。模型の数値ではない）=====
+// 並びは 筋泡→水泡→岩泡→高泡→落泡→玉泡→地。岩泡は高泡の入り口として、勢いが強くなった最初の1日に置く。
+const FOAM={'仕込み直後':0,'筋泡':.2,'水泡':.35,'岩泡':.8,'高泡':1,'落泡':.5,'玉泡':.25,'地':0};
+function stagesOf(rec){
+  const gmax=Math.max(1e-6,...rec.map(r=>r.co2)); let rockDay=null;
+  return rec.map(r=>{
+    const d=r.day, c=r.co2/gmax;
+    if(d<2) return '仕込み直後';
+    if(d<=3) return '筋泡';
+    if(d<=4) return '水泡';
+    if(r.E<12 && c>=0.6){ if(rockDay==null) rockDay=d; return d===rockDay ? '岩泡' : '高泡'; }
+    if((r.E>=12 || rockDay!=null) && c>0.35) return '落泡';   // 高泡のあとは落泡→玉泡→地の順（低い温度でも玉泡から落泡へ戻さない）
+    if(c>0.12) return '玉泡';
+    return '地';
+  });
+}
+const STAGE_PLAIN={
+  '筋泡':'表面に筋のような泡が出はじめた（筋泡）',
+  '水泡':'石けん泡のような、うすい泡が張った（水泡）',
+  '岩泡':'泡が高くなり、岩のような形に（岩泡）',
+  '高泡':'泡がいちばん高くなった（高泡）',
+  '落泡':'泡が落ちついてきた（落泡）',
+  '玉泡':'玉のような泡がまばらに残る（玉泡）',
+  '地':'泡が消えて、液面が見えてきた（地）',
+};
+const STAGE_DESC={
+  '仕込み直後':'<b>仕込み直後</b>：三段仕込みの留添が終わり、米が溶けて糖になる働きと、糖が酒になる働きが同時に始まる。',
+  '筋泡':'<b>筋泡</b>：表面に筋のような泡が出はじめる。',
+  '水泡':'<b>水泡</b>：石けん泡のような、うすい膜の泡。',
+  '岩泡':'<b>岩泡</b>：水泡を過ぎて泡が高くなり、岩のような形に。高泡の入り口で、品温が急に上がりやすい。',
+  '高泡':'<b>高泡</b>：岩泡がさらに高くなり、表面の凹凸がなくなった状態。泡が最も高い時期。',
+  '落泡':'<b>落泡</b>：泡が落ちつく。ここから地にかけて発酵がいちばん強く、ボーメがよく切れる。',
+  '玉泡':'<b>玉泡</b>：玉のような泡がまばらに残る。',
+  '地':'<b>地</b>：泡が消えて液面が見える。',
+};
+// 旧頁の警告の文 → 1画面目の言葉（専門の数字は入れない）
+const WARN_PLAIN=[
+  [/^あとどけ/,'発酵が止まり、糖がたまりはじめた'],
+  [/^発酵が暴れ気味/,'品温が上がりすぎて、醪が暴れはじめた'],
+  [/^序盤に発酵/,'序盤に一気に進みすぎた'],
+  [/^高アルコール/,'アルコールが高いのに、品温も高いまま'],
+  [/^醪が動いていない/,'醪の動きが鈍くなった'],
+  [/^発酵が落ち着いた/,'発酵が落ち着いた。搾りどき'],
+];
+const TYPE_WORD={'濃醇（やや荒い）':'濃い酒','華やか吟醸系':'香りの華やかな酒','生酛らしい複雑・コク':'コクのある、複雑な味の酒','バランス型':'まとまりのよい酒'};
+
+// ===== 結末と出来事 =====
+const $=id=>document.getElementById(id);
+let sim=null, stg=[];
+function endOf(s, press){
+  const w=s.wine, word=TYPE_WORD[w.type]||'酒';
+  if(s.atodoke) return {kind:'ng', title:'失敗（発酵が止まった）', text:'途中で発酵が止まったまま、置いてしまった。糖の残った、重たい酒になった。'};
+  if(w.runaway) return {kind:'ng', title:'失敗（発酵が暴れた）', text:'温度を上げて急いだぶん、発酵が荒れた。力強いが、雑味の乗った濃い酒になった。'};
+  // 旧頁（974af96）の星4以上＝暴れず・止まらず・落ち着いてから搾った（goodTiming）。途中の一時的な警告は、一覧にもここにも出さない
+  // 日数の終わりまでに「発酵が落ち着いた」と一覧に出なかった時（低い温度）は、そう言わない
+  if(w.goodTiming) return {kind:'ok', title:'うまくいった', text:(s.extra.some(x=>x.warn.cls==='calm') ? '荒れずに発酵が進み、落ち着いたところで搾れた。' : '荒れずに、ゆっくり発酵が進んだ。')+`${word}になった。`};
+  return {kind:'warn', title:'要注意', text: press==null && s.day>=34
+    ? '発酵がまだ続いているうちに、日数の終わりが来た。発酵しきっていない、軽めの酒になった。'
+    : '発酵が落ち着く前に搾った。発酵しきっていない、軽めの酒になった。'};
+}
+// 自分の酒の名前（brew.html の showResult の spec と同じ組み立て）。配合から来た時だけ
+function sakeName(){
+  const u=new URLSearchParams(location.search), rice=RICE[u.get('rice')]; if(!rice) return '';
+  return [u.get('moto')==='kimoto'?'生酛':'', rice.n, {daiginjo:'純米大吟醸',ginjo:'純米吟醸',junmai:'純米酒'}[u.get('polish')], u.get('fin')==='nama'?'無濾過生原酒':'']
+    .filter(Boolean).map(w=>`<span style="white-space:nowrap">${w}</span>`).join(' ');
+}
+function eventsOf(s, temps, peak, ok){
+  const ev=[], last=s.day, add=(t,text,kind)=>ev.push({t,text,kind});
+  add(0,'仕込みを終えた。米はまだ底に沈んでいる','start');
+  add(1, peak>9.5 ? '品温を少しずつ上げていく' : '品温を低いまま保つ','temp');
+  if(peak>9.5) for(let d=1; d<=last; d++) if(temps[d]>=peak){ add(d,'いちばん高い温度まで上げた','temp'); break; }
+  for(let d=2; d<=last; d++) if(temps[d]<temps[d-1]){ add(d,'品温を下げはじめた','temp'); break; }
+  // 「最高ボーメ」の日（くわしい欄・グラフと同じ日）。ボーメは糖で上がりアルコールで下がるので、糖の量そのものの山とは日がずれる
+  if(s.peakDay>0) add(s.peakDay,'溶けた糖で、醪がいちばん濃くなった（最高ボーメ）','sugar');
+  for(let i=1;i<stg.length;i++) if(stg[i]!==stg[i-1] && STAGE_PLAIN[stg[i]]) add(s.rec[i].day, STAGE_PLAIN[stg[i]], 'foam');
+  const seen={};
+  s.extra.forEach((x,i)=>{ const m=x.warn.msg; if(!m) return; const hit=WARN_PLAIN.find(([re])=>re.test(m)); if(!hit||seen[hit[1]]||(ok&&x.warn.cls!=='calm')) return;   // うまくいった時は、一時的な警告を出さない
+    seen[hit[1]]=1; add(s.rec[i].day, hit[1], x.warn.cls==='calm'?'calm':'warn'); });
+  ev.sort((a,b)=>a.t-b.t);
+  // 同じ日の出来事は、その日のうちで少しずつずらす（字幕が順に出るように）。最後の日の物は「搾った」と同時に出す
+  const all={}, n={}; ev.forEach(e=>{ all[e.t]=(all[e.t]||0)+1; });
+  const out=ev.map(e=>{ const k=n[e.t]=(n[e.t]||0)+1; return {...e, t:e.t===0||e.t>=last ? e.t : e.t+(k-1)*Math.min(0.35, 0.9/all[e.t])}; });
+  out.push({t:last, text:'搾った', kind:'press'});
+  return out;
+}
+
+// ===== 計算して記録を載せる =====
+function build(peak, press, play){
+  const temps=schedule(peak);
+  sim=simulate(temps, press);
+  stg=stagesOf(sim.rec);
+  const R={t:[], s:[]};
+  sim.rec.forEach((r,i)=>{ R.t.push(r.day); R.s.push({T:r.T, G:r.G, E:r.E, baume:r.baume, co2:r.co2, Sr:sim.extra[i].Sr, stg:stg[i], foam:FOAM[stg[i]]||0}); });
+  if($('road').getAttribute('data-here')!=='play') Kura.road('play');
+  const end=endOf(sim, press); end.name=sakeName();
+  pk.load(R, eventsOf(sim, temps, peak, end.kind==='ok'), end, {play});
+  drawChart(); renderSpec();
+}
+function interp(a,b,f){
+  const o={};
+  for(const k of ['T','G','E','baume','co2','Sr','foam']) o[k]=a[k]+(b[k]-a[k])*f;
+  o.stg = f>=1-1e-9 ? b.stg : a.stg;
+  return o;
+}
+
+// ===== 次の頁 =====
+// 醪は道の終わり。旧頁の結果画面と同じ行き先（配合から来た時は brew、そうでなければ koji）。
+(function setNext(){
+  const via=Kura.has('rice');
+  $('rcta').innerHTML=`<a class="btn" href="${via?'brew.html':'koji.html'}">${via?'配合から、もう一本':'新しい米で、もう一本'}</a>`;
+})();
+
+// ===== 主役の絵：タンクの中（部品と画風は ehon.js。個数と高さは模型の値から。漂う麹菌だけは模型に値が無いので、米の残りに合わせて減らす）=====
+const {cl:c01, mix, sm, K, TAU} = Ehon;
+// 液の中の置き場：横8×縦3の升目（0〜23）。同じ種類が固まらないように決めてある
+const POS={y:[0,11,22,5,17], k:[2,20,15], s:[9,13,7,18,3,23], a:[12,6,16,19,1,14,10,21,8]};
+let st={};
+function draw(c, W, H, s, now, info){
+  if(info.fresh) st={};
+  const still=info.still, k=(still||info.fresh) ? 1 : Math.min(1, info.dt*5), t=still ? 0 : now/1000;
+  const yeast=1/(1+Math.exp(-(info.t-P.t0)/P.tau));   // 酵母の数は立ち上がりの曲線から
+  const rest=c01(s.Sr/P.Sr0), fk=(st.fk==null||k>=1) ? c01(s.foam) : st.fk+(c01(s.foam)-st.fk)*k; st.fk=fk;
+  Ehon.stage(c, W, H, 500, false, [.8,150,150], (b, w, px)=>{
+    const L=44, R=w-144, T=78, B=474, S=206, bw=R-L-64;
+    const nR=Math.max(8,Math.round((R-L-60)/58)), rice=Ehon.slots(st,'r',nR*2-1,rest*(nR*2-1),k),
+          ye=Ehon.slots(st,'y',5,yeast*5,k), ko=Ehon.slots(st,'k',3,c01(rest*2.2-.3)*3,k), su=Ehon.slots(st,'s',6,s.G/12*6,k), al=Ehon.slots(st,'a',9,s.E/P.Emax*9,k);
+    const put=(q,z,r,f)=>{ const a=q%8, d=q>>3; b.at(L+32+bw*(a+.5+((q*5)%7-3)*.05)/8+Math.sin(t*.8+q*2.1)*6, 257+d*54+(a%2)*16+Math.cos(t*.7+q*1.6)*5, z, r, f); };
+    c.save(); c.beginPath(); b.pot(L,R,T,B,56); c.closePath(); c.fillStyle=K.air; c.fill(); c.clip();
+    b.foam(t+3,fk*104,L,R,9,S-4,42,false,1.3);
+    b.wave(L,R,S,2+4*fk,t,B+20,Ehon.hex(K.liq0,K.liq1,c01(s.E/16)));
+    const nb=Math.round(fk*7);                                    // 上がる泡（止めた絵では液の中に置くだけ）
+    for(let i=0;i<nb;i++){ const u=((i*.37)%1+t*(.1+.25*fk)*(.7+i%3*.25))%1; b.at(L+40+(R-L-80)*((i*.618+.1)%1)+Math.sin(t*2+i)*4, mix(400,S+8,u), still?1:Math.min(1,u*6)*(1-sm(.92,1,u)), 0, ()=>b.bub(7+i%3*2.5)); }
+    rice.forEach((z,i)=>{ const up=i>=nR, m=up?nR-1:nR; b.at(L+32+bw*(Ehon.spread(up?i-nR:i,m)+.5)/m, (up?424:453)+(i*7%5-2)*2, z, (i*37%11-5)*.1, ()=>b.rice(23,14)); });   // 米：上の段から溶けて消える
+    ko.forEach((z,i)=>put(POS.k[i],z,0,()=>b.moko(0,0,25,t*1.4+i)));
+    su.forEach((z,i)=>put(POS.s[i],z,i+t*.3*(i%2?1:-1),()=>b.sugar(12)));
+    al.forEach((z,i)=>put(POS.a[i],z*.95,Math.sin(t+i)*.09,()=>b.drop(.95)));
+    ye.forEach((z,i)=>put(POS.y[i],z,Math.sin(t*.6+i)*.14,()=>b.yeast(25)));
+    b.waveLine(L,R,S,2+4*fk,t);
+    b.foam(t,fk*84,L,R,11,S+4,38,true,0);                          // 液面の泡：勢いが強いほど高く積もる
+    c.restore();
+    b.line(()=>b.pot(L,R,T,B,56),7); b.line(()=>{c.moveTo(L-15,T);c.lineTo(L,T);c.moveTo(R,T);c.lineTo(R+15,T)},7);
+    Ehon.thermo(c,b,w-66,118,462,(s.T-5)/19,s.T>=20?2:s.T>13?1:0,s.T.toFixed(1)+'℃',px,false);
+  });
+  if($('more').open) updateMore(s, info.t);
+}
+Ehon.keys($('keys'),[['米',.95,b=>b.rice(27,17)],['麹菌',1,b=>b.moko(0,0,25,0,5)],['糖',1,b=>b.sugar(19)],['酵母',.62,b=>b.at(-6,6,1,0,()=>b.yeast())],['アルコール',1,b=>b.drop(1.05)],['泡',1,b=>b.bub(19)]]);
+
+// ===== くわしく見る =====
+const CW=620, CH=300, pad={l:38,r:38,t:16,b:26};
+let XMAX=34;
+const cx=d=>pad.l+(d/XMAX)*(CW-pad.l-pad.r);
+function drawChart(){
+  const rec=sim.rec, H=CH, W=CW, x=cx; XMAX=Math.max(10, rec[rec.length-1].day);
+  const cy=v=>Math.max(pad.t,Math.min(H-pad.b,v));
+  const yB=v=>cy(H-pad.b-((v-(-6))/(12-(-6)))*(H-pad.t-pad.b));
+  const yE=v=>cy(H-pad.b-((v-0)/(21-0))*(H-pad.t-pad.b));
+  const yT=v=>cy(H-pad.b-((v-5)/(24-5))*(H-pad.t-pad.b));
+  let s='';
+  for(let d=0;d<=XMAX;d+=5){s+=`<line x1="${x(d)}" y1="${pad.t}" x2="${x(d)}" y2="${H-pad.b}" stroke="rgba(42,37,32,.1)"/><text x="${x(d)}" y="${H-pad.b+18}" fill="var(--ink-dim)" font-size="15" text-anchor="middle">${d}日</text>`;}
+  s+=`<line x1="${pad.l}" y1="${yB(0)}" x2="${W-pad.r}" y2="${yB(0)}" stroke="rgba(138,90,8,.45)" stroke-dasharray="4 3"/>`;
+  let gp=''; for(let d=0;d<=XMAX;d++){ gp+=(d?'L':'M')+x(d).toFixed(1)+' '+yT(idealT(d)).toFixed(1)+' '; }
+  s+=`<path d="${gp}" fill="none" stroke="var(--temp)" stroke-width="1.5" stroke-dasharray="3 4" opacity=".7"/>`;
+  const P2=(sel,fn)=>rec.map((r,i)=>(i?'L':'M')+x(r.day).toFixed(1)+' '+fn(r[sel]).toFixed(1)).join(' ');
+  s+=`<path d="${P2('T',yT)}" fill="none" stroke="var(--temp)" stroke-width="2" opacity=".85"/>`;
+  s+=`<path d="${P2('baume',yB)}" fill="none" stroke="var(--baume)" stroke-width="2.5"/>`;
+  s+=`<path d="${P2('E',yE)}" fill="none" stroke="var(--alc)" stroke-width="2.5"/>`;
+  s+=`<line id="ph" x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H-pad.b}" stroke="var(--ink)" stroke-width="1.2" opacity=".7"/>`;
+  $('chart').innerHTML=s;
+}
+$('chart').addEventListener('click', ev=>{ const b=$('chart').getBoundingClientRect(), xx=(ev.clientX-b.left)/b.width*CW; pk.seek((xx-pad.l)/(CW-pad.l-pad.r)*XMAX); });
+function updateMore(s, t){
+  $('roB').textContent=s.baume.toFixed(1);
+  $('roE').innerHTML=s.E.toFixed(1)+'<small>%</small>';
+  $('roC').innerHTML=s.T.toFixed(1)+'<small>℃</small>';
+  $('phaseDesc').innerHTML=STAGE_DESC[s.stg]||'';
+  const ph=$('ph'); if(ph){ ph.setAttribute('x1',cx(t)); ph.setAttribute('x2',cx(t)); }
+}
+function renderSpec(){
+  const el=$('spec');
+  if(!pk.revealed()){ el.innerHTML='<p>最後まで再生するか「先に見る」を押すと出ます。</p>'; return; }
+  const w=sim.wine, rows=[
+    ['アルコール（原酒）', w.E.toFixed(1)+'%'], ['甘辛', w.taste], ['タイプ', w.type], ['搾った日', sim.day+'日目'],
+    ['日本酒度', (w.nihon>0?'+':'')+w.nihon], ['最高ボーメ', sim.maxB.toFixed(1)+'（'+sim.peakDay+'日目）'],
+    ['いちばん高い品温', Math.max(...sim.rec.map(r=>r.T)).toFixed(1)+'℃'],
+  ];
+  if(motoInfo){ rows.push(['酸度（'+(motoInfo.type==='kimoto'?'生酛':'速醸')+'）', motoInfo.sandoS]); rows.push(['アミノ酸度', motoInfo.aminodoS]); }
+  if(w.aroma!=null) rows.push(['吟醸香（'+yeastInfo.name+'）', w.aroma>=64?'華やか':w.aroma>=40?'ほどよい':'穏やか']);
+  el.innerHTML='<div class="spec">'+rows.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')+'</div>';
+}
+$('more').addEventListener('toggle', ()=>pk.redraw());
+
+// ===== つまみ（いちばん高い温度）=====
+const peakEl=$('peak'), peakOut=$('peakOut');
+function showPeak(v){ peakOut.textContent=String(+v)+'℃'; }
+peakEl.addEventListener('input', ()=>showPeak(peakEl.value));
+peakEl.addEventListener('change', ()=>{ const v=+peakEl.value;
+  markPeak(v); build(v, null, true); });
+function markPeak(v){ pk.mark(Object.keys(PRESETS).find(k=>PRESETS[k].peak===v && PRESETS[k].press==null)||''); }   // 値が例と一致した時だけ選択中
+
+const pk=Kura.peek({
+  canvas:$('cv'), unit:'日', draw, interp,
+  list:$('list'), end:$('end'), presets:$('ex'),
+  onPick:key=>{ const p=PRESETS[key]; peakEl.value=p.peak; showPeak(p.peak); build(p.peak, p.press, true); },
+  onReveal:()=>{ renderSpec(); Kura.roadTo('press'); },
+  aspect:16/11, seconds:40, captionHold:1.6,
+});
+// 配合で選んだ発酵温度（?temp=low|high）→ つまみの初期値。低温＝12℃（酒造講本 p.112 の低温の醪 12〜13℃）、高温＝16.5℃（日本酒の基 2.製法 p.29 の濃醇な酒 15〜18℃）
+const start={low:12, high:16.5}[new URLSearchParams(location.search).get('temp')] || 16;
+peakEl.value=start; showPeak(start); markPeak(start); build(start, null, false);
 </script>
 </body>
 </html>

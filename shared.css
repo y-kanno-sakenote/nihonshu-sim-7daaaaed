@@ -1,0 +1,226 @@
+/* shared.css — 6頁共通（道の帯・次へ・主役の絵・1画面目の詰め・動き）
+   読み込み位置：各頁の頁内 <style> の「後ろ」（</head> の直前）。同じ強さの指定はこちらが勝つ。
+   ここに模型の数値は無い。色の変数もここにまとめる。 */
+
+@media (prefers-reduced-motion:no-preference){ @view-transition{navigation:auto} }   /* 動きを減らす設定では頁送りの動きそのものを作らない（素の切り替え） */
+
+/* ===== 配色「生成り＋藍」（6頁の色はここだけで決める。頁内の <style> に色の変数を置かない） =====
+   地＝生成り・主役＝藍・赤は危険のしるしだけ・アルコールは藤色。
+   絵の中（.scene／.pk-view）だけは濃い藍の窓で、下の .scene,.pk-view が明るい色へ差し替える。 */
+:root{
+  --bg:#f6f1e4;--bg2:#fffdf6;--bg3:#ece4d2;            /* 地・面・溝 */
+  --ink:#2a2520;--ink-dim:#5f574b;--ink-faint:#726959; /* 文字：主・従・まだ来ていない物 */
+  --line:rgba(42,37,32,.2);--edge:#8c8272;             /* 仕切り線・部品の枠 */
+  --main:#1f4e79;--main-hov:#2a6296;--on-main:#fffdf6; /* 主役の藍・押す前・藍の上の文字 */
+  --gold:#8a5a08;--red:#b3261e;--ok:#1e7a48;           /* 見出しの金茶・危険・うまくいった */
+  --p-gold:#f2b43a;--p-green:#8ad36b;--alc:#9a80d4;--foam:#fff7e6;--warn:#ff9d2e;   /* 絵の粒と、その凡例（同じ色を使う） */
+  --baume:#8a5a08;--growth:#3f7d1f;                    /* グラフの線（明るい地むけ） */
+  --win:#1c2b3f;                                       /* 絵の窓の地 */
+}
+.scene,.pk-view{--ink:#f6f1e6;--ink-dim:#b9c2cd;--gold:#f2b43a;--red:#ff5a45;--line:rgba(246,241,230,.22);color:var(--ink)}
+
+:root{
+  --temp:#1d6ab8;            /* 品温の色を全頁で青に揃える（絵の中の柱は明るい青 #5fa8ff） */
+  --t-fast:160ms;            /* 押した手応え */
+  --t-base:320ms;            /* 絵の状態の移り・画面の出入り */
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --road-h:44px;
+}
+
+body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif}
+
+/* ===== 道の帯 ===== */
+.road{height:var(--road-h);border-bottom:1px solid var(--line);background:var(--bg2);position:relative;z-index:5;view-transition-name:road}
+.road-in{max-width:640px;height:100%;margin:0 auto;padding:0 16px;display:flex;align-items:stretch}
+.road a,.road span.pt{display:flex;align-items:center;justify-content:center;position:relative;min-width:44px;height:100%;
+  font-size:.82rem;font-weight:700;letter-spacing:.08em;color:var(--ink-dim);text-decoration:none;white-space:nowrap}
+.road .home{font-size:.72rem;letter-spacing:.04em;padding-right:12px;margin-right:4px;border-right:1px solid var(--line);min-width:0;padding-left:0}
+.road .pts{flex:1;display:flex;align-items:stretch;justify-content:space-between;list-style:none;margin:0;padding:0}
+.road .pts li{flex:1;display:flex;align-items:stretch;justify-content:center;position:relative}
+.road .pts li+li::before{content:"";position:absolute;left:-12%;width:24%;top:50%;height:1px;background:var(--line)}
+.road .pt.todo{color:var(--ink-faint)}
+.road a.pt:hover,.road a.home:hover{color:var(--ink)}
+.road a{transition:color 120ms}
+.road .pt.here,.road .home.here{color:var(--main);font-weight:800}
+.road .lb{position:relative;display:inline-block}
+.road .ul{position:absolute;left:0;right:0;bottom:-6px;height:2px;background:var(--main);view-transition-name:road-here}
+.road a:focus-visible,.navrow a:focus-visible,.linkbtn:focus-visible{outline:2px solid var(--main);outline-offset:-2px;border-radius:6px}
+@media (max-width:400px){ .road a,.road span.pt{font-size:.72rem} .road-in{padding:0 10px} }
+
+/* 帯のぶん、導入画面の高さを引く（koji・moto・play） */
+#intro{min-height:calc(100svh - var(--road-h) - 1px)}
+
+/* ===== 結果の下端：次へ ===== */
+.navrow{display:flex;flex-direction:row-reverse;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:32px}
+.navrow #rcta{display:contents}
+.navrow .btn{margin:0;min-height:52px;display:inline-flex;align-items:center;justify-content:center;padding:0 2rem;
+  font-size:.95rem;font-weight:800;letter-spacing:.08em;border-radius:100px;text-decoration:none}
+.navrow .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--edge);box-shadow:none}
+.navrow .btn.ghost:hover{border-color:var(--main);background:transparent}
+@media (max-width:480px){ .navrow{flex-direction:column;align-items:stretch} }
+.linkbtn{display:block;margin:16px auto 0;background:none;border:none;color:var(--ink-dim);font:inherit;font-size:.82rem;
+  text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:.6rem .8rem}
+.linkbtn:hover{color:var(--ink)}
+
+/* ===== ボタンの共通の手応え ===== */
+.btn{letter-spacing:.08em}
+.btn,.tbtn,.opt,.playbtn{transition:transform var(--t-fast) var(--ease),background-color var(--t-fast),border-color var(--t-fast)}
+.btn:active:not(:disabled),.tbtn:active,.playbtn:active{transform:scale(.97)}
+
+/* ===== 導入の「くわしく」（長い説明の置き場） ===== */
+details.more{max-width:27rem;margin:1.6rem auto 0;text-align:left;font-size:.82rem;color:var(--ink-dim);line-height:1.7}
+details.more summary{cursor:pointer;text-align:center;font-weight:700;list-style:none;padding:.6rem;color:var(--ink-dim)}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::after{content:" ＋"}
+details.more[open] summary::after{content:" －"}
+details.more b{color:var(--ink)}
+details.more p,#intro details.more p{margin:.6rem 0 0;max-width:none;color:inherit}   /* 頁内の #intro p の広い余白に負けないよう #intro 付きも */
+
+/* ===== 遊ぶ画面の小さな直し ===== */
+.warn{display:block;visibility:hidden;min-height:2.9rem}       /* 出し入れで下の操作部が動かないよう、場所だけ常に取る */
+.warn.show{visibility:visible}
+.pk-res.warn{visibility:visible;min-height:0}   /* 上の .warn（旧頁の警告欄）が「のぞく」型の結末「要注意」を隠さないよう打ち消す（koji・moto・play 共通） */
+@media (max-width:480px){ .warn{min-height:calc(1.4rem + 2px + 2 * 1.6 * .85rem)} }   /* スマホは警告が2行になる。2行ぶんを常に取る（koji の頁内の同じ指定を、上の行が打ち消さないように） */
+.ro .l,.forecast .fc,#result .spec .s .l{font-size:.72rem}   /* 字の下限 .72rem */
+.guidetog{padding:.5rem .9rem;font-size:.72rem}
+.ro .v{font-variant-numeric:tabular-nums}                       /* 数え上げで桁が揺れない */
+@media (max-width:480px){
+  .actions.stick .btn{padding-left:.4rem;padding-right:.4rem;font-size:.82rem;letter-spacing:.02em}
+  .actions.stick{position:sticky;bottom:0;z-index:4;background:var(--bg);padding:.6rem 0 calc(.6rem + env(safe-area-inset-bottom,0px));
+    box-shadow:0 -14px 14px -6px var(--bg)}
+}
+
+/* ===== 主役の絵（koji・moto・play・index） ===== */
+.scene{position:relative;height:190px;background:var(--win);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scene.sm{height:150px}
+#intro .scene{width:100%;max-width:25rem;margin:1rem auto 0}
+.scene .cap{position:absolute;left:8px;top:8px;font-size:.82rem;font-weight:800;color:var(--ink);text-align:left;
+  background:rgba(15,25,38,.78);border-radius:8px;padding:.2rem .55rem;max-width:calc(100% - 20px)}
+.scene .cap small{font-weight:400;color:var(--ink-dim);font-size:.72rem;margin-left:.3rem}
+.scene .chip{position:absolute;right:8px;top:8px;min-height:40px;padding:0 .9rem;border-radius:100px;font:inherit;font-size:.78rem;font-weight:700;
+  background:rgba(15,25,38,.78);color:var(--ink-dim);border:1px solid var(--line);cursor:pointer}
+.scene .chip.on{color:var(--gold);border-color:var(--gold)}
+.keys{display:flex;flex-wrap:wrap;gap:.2rem .9rem;justify-content:center;margin-top:.45rem;font-size:.72rem;color:var(--ink-dim)}
+.keys i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:.3rem;vertical-align:-1px;background:var(--ink);box-shadow:0 0 0 1px var(--edge)}   /* 細い輪郭：明るい地でも白や金の粒が見えるように */
+.keys .k-rice{background:var(--foam);border-radius:50%/40%;width:7px;height:11px;vertical-align:-2px}
+.keys .k-gold{background:var(--p-gold)} .keys .k-green{background:var(--p-green)} .keys .k-red{background:var(--alc)}
+.keys .k-heat{background:var(--warn);width:4px;height:12px;border-radius:2px;vertical-align:-2px}
+.keys .k-ring{background:none;border:2px solid var(--p-gold)}
+.keys .k-foam{background:var(--foam)}
+.keys .kc{width:20px;height:20px;margin-right:.2rem;vertical-align:-5px}   /* 絵と同じ部品で描く凡例（Ehon.keys） */
+
+/* ===== 1画面目に収めるための詰め（koji・moto・play の導入と操作） ===== */
+#intro{justify-content:flex-start;padding:1.4rem 1.2rem 2rem}
+#intro h1{font-size:clamp(1.8rem,8vw,3.2rem)}
+#intro .lead1{margin:.5rem auto 0;max-width:25rem;font-size:.9rem;color:var(--ink-dim)}
+.target-row{margin-top:.8rem;gap:.6rem}
+.target-row .t{padding:.6rem .7rem;font-size:.78rem;line-height:1.5;min-height:44px}
+.target-row .t b{font-size:.95rem;margin-bottom:.1rem}
+.target-row .t b small{font-weight:400;font-size:.72rem;color:var(--ink-dim);margin-left:.35rem}
+#intro .btn{margin-top:1rem;min-height:52px;padding:0 2.6rem}
+#game .wrap{padding-top:.8rem}
+.topbar{margin-bottom:.5rem}
+.tempctl{margin-top:.7rem;padding:.6rem .8rem}
+.tempctl .hint{margin-top:.3rem}
+.ideal{display:inline-block;font-size:.78rem;font-weight:700;color:var(--temp);border:1px dashed var(--temp);border-radius:100px;padding:.1rem .7rem;margin-top:.3rem}
+.ideal[hidden]{display:none}
+.idealrow{text-align:center}
+#result .scene{max-width:25rem;margin:1.2rem auto 0}
+.actions{margin-top:.7rem}
+.actions .btn{min-height:52px;padding-top:0;padding-bottom:0;display:inline-flex;align-items:center;justify-content:center}
+
+/* ===== 操作の下の「くわしく」（グラフ・数字・工程の説明の置き場） ===== */
+details.kw{margin-top:1rem;border-top:1px solid var(--line)}
+details.kw summary{cursor:pointer;list-style:none;text-align:center;font-size:.82rem;font-weight:700;color:var(--ink-dim);padding:.9rem .6rem;min-height:44px}
+details.kw summary::-webkit-details-marker{display:none}
+details.kw summary::after{content:" ＋"}
+details.kw[open] summary::after{content:" －"}
+details.kw summary:focus-visible{outline:2px solid var(--main);outline-offset:-2px;border-radius:6px}
+details.kw>*+*{margin-top:.8rem}
+
+/* ===== 入門（index）の絵つきの段 ===== */
+.pic{max-width:25rem;margin:1.2rem auto 0}
+.pic .scene{height:170px}
+.pic .seg{display:flex;justify-content:center;gap:.4rem;margin-top:.5rem}
+.pic .seg button{min-height:40px;padding:0 1rem;border-radius:100px;border:1px solid var(--edge);background:transparent;color:var(--ink-dim);font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}
+.pic .seg button[aria-pressed="true"]{color:var(--on-main);background:var(--main);border-color:var(--main)}
+.maker{max-width:25rem;margin:2rem auto 0;border-top:1px solid var(--line);padding-top:1.2rem;font-size:.82rem;color:var(--ink-dim)}
+.maker b{display:block;color:var(--ink);font-size:.82rem;letter-spacing:.08em;margin-bottom:.3rem}
+.maker a{color:var(--ink);text-underline-offset:3px}
+
+
+/* ===== 動き（断っていない人にだけ） ===== */
+@media (prefers-reduced-motion:no-preference){
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:200ms;animation-timing-function:ease-out}
+  ::view-transition-group(road-here){animation-duration:var(--t-base);animation-timing-function:var(--ease)}
+  .screen-in{animation:screenIn 180ms ease-out both}
+  @keyframes screenIn{from{opacity:0}to{opacity:1}}
+  .warn.show.danger{animation:warnPulse 1.2s ease-in-out 3}
+  @keyframes warnPulse{0%,100%{opacity:1}50%{opacity:.45}}
+  .pop-once{animation:popOnce 400ms cubic-bezier(.34,1.56,.64,1) 1}
+  @keyframes popOnce{0%{transform:scale(1)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
+}
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none !important}
+  html{scroll-behavior:auto !important}
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+
+/* ===== のぞく型の再生枠（Kura.peek。使い方は shared.js の先頭） ===== */
+.pk-ex{display:flex;flex-wrap:wrap;gap:.45rem}
+.pk-ex[hidden]{display:none}
+.pk-ex button{min-height:44px;padding:0 .95rem;border-radius:100px;border:1px solid var(--edge);background:var(--bg2);color:var(--ink-dim);
+  font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;text-align:left}
+.pk-ex button:hover{color:var(--ink)}
+.pk-ex button[aria-pressed="true"]{color:var(--on-main);background:var(--main);border-color:var(--main)}
+.pk{background:var(--bg2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.pk-view{position:relative}
+.pk-view canvas{display:block;width:100%}
+.pk-time{position:absolute;left:12px;top:8px;font-size:1.05rem;font-weight:900;line-height:1.3;text-shadow:0 1px 6px var(--win);pointer-events:none;font-variant-numeric:tabular-nums}
+.pk.light .pk-view{--ink:#2a2520;--win:#fffdf6}   /* 生成りの地の絵（酛・醪）では、左上の時刻を墨色に */
+.pk-cap{height:5rem;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:.15rem;padding:0 .8rem;
+  font-size:.76rem;line-height:1.4;color:var(--ink)}      /* 絵の下の決まった高さの帯。2件が2行ずつになっても収まる高さ */
+.pk-cap b{color:var(--gold);margin-right:.4rem;font-variant-numeric:tabular-nums}
+@media (min-width:600px){ .pk-cap{height:3.4rem;font-size:.84rem} }
+.pk-bar{display:flex;align-items:center;gap:.6rem;padding:.4rem .7rem;border-top:1px solid var(--line);background:var(--bg2)}
+.pk-play{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:none;background:var(--main);color:var(--on-main);font-size:.95rem;font-weight:900;cursor:pointer}
+.pk-seek{flex:1;min-width:0;height:44px;accent-color:var(--main)}
+.pk-speed{flex:0 0 auto;background:var(--bg2);color:var(--ink);border:1px solid var(--edge);border-radius:8px;font:inherit;font-size:.72rem;padding:.3rem .3rem;min-height:44px}
+.pk-play:focus-visible,.pk-seek:focus-visible,.pk-speed:focus-visible,.pk-ex button:focus-visible,.pk-list button:focus-visible,.pk-reveal:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.pk-list{list-style:none;margin:0;padding:0}
+.pk-list button{display:grid;grid-template-columns:4.2rem 1fr;gap:.5rem;width:100%;text-align:left;background:none;border:none;border-bottom:1px dashed var(--line);
+  color:var(--ink-dim);font:inherit;font-size:.8rem;line-height:1.55;padding:.45rem .3rem;min-height:44px;cursor:pointer}
+.pk-list .d{font-weight:700;font-variant-numeric:tabular-nums}
+.pk-list li.past button{color:var(--ink)}
+.pk-list li.now button{color:var(--ink);background:#e2e9ee}
+.pk-list li.now .d{color:var(--main)}
+.pk-list li.fut button{color:var(--ink-faint)}
+.pk-end{margin-top:.8rem;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:.8rem .9rem;font-size:.84rem}
+.pk-end:empty{display:none}
+.pk-res{font-size:1.15rem;font-weight:900}
+.pk-res.ok{color:var(--ok)} .pk-res.warn{color:var(--gold)} .pk-res.ng{color:var(--red)}
+.pk-name{font-weight:900;margin-top:.15rem}
+.pk-why{color:var(--ink-dim);margin-top:.3rem}
+.pk-wait{color:var(--ink-dim)}
+.pk-reveal{margin-left:.5rem;min-height:44px;padding:0 .9rem;border-radius:100px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}
+.pk-reveal:hover{border-color:var(--main);color:var(--main)}
+@media (max-width:480px){ .pk-ex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem} .pk-ex[hidden]{display:none} .pk-ex button{padding:.25rem .7rem;font-size:.74rem;line-height:1.35;border-radius:14px} }
+
+/* ===== のぞく型3頁の並び（麹・酛・醪）：絵 → 操作 → 結末と次へ → 起きたこと → くわしく =====
+   広い画面では、左に絵とその下に起きたこと、右に操作と結末。 */
+.look{display:grid;grid-template-columns:minmax(0,1fr);gap:.9rem;margin-top:.6rem;align-items:start}
+.look .pk-ex,.look .knob,.look .pick{margin:0}
+.look-side{display:grid;gap:.7rem}
+.look-side .pk-end{margin-top:0}
+.look-side .navrow{margin-top:0}
+@media (min-width:900px){
+  .look{grid-template-columns:minmax(0,1fr) 360px;gap:1rem 1.4rem}
+  .look-side{grid-column:2;grid-row:1 / span 2}
+  .look-log{grid-column:1}
+  .look-log .pk-list{columns:2;column-gap:1.4rem}
+  .look-log .pk-list li{break-inside:avoid}
+}
+
+/* 「酛」は太い HiraginoSans-W8 に字が無く、その字だけ細い別の書体で出る。酛の入る太い行は、行ごと字のある書体にそろえる */
+main.wrap>header h1,.r-name,.pk-name,.opt .k,.navrow .btn,.recap .rc-k,#typeSeg button{font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}

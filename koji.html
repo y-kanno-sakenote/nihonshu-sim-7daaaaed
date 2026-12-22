@@ -4,159 +4,145 @@
   <meta name="robots" content="noindex, nofollow">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>麹を、つくる。｜製麹の温度管理</title>
+<title>麹（こうじ）の中をのぞく｜麹づくりの温度</title>
 <style>
-  :root{
-    --bg:#0b0a0d;--bg2:#141118;--ink:#f6f1e6;--ink-dim:#a8a091;
-    --blood:#ff2e17;--gold:#f2b43a;--foam:#fff7e6;--line:rgba(246,241,230,.14);
-    --temp:#ff6a3d;--growth:#8ad36b;--warn:#ff9d2e;
-  }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:"Hiragino Sans",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.6}
-  body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.5;mix-blend-mode:overlay;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-  .wrap{max-width:640px;margin:0 auto;padding:1.2rem}
-  .blood{color:var(--blood)}.gold{color:var(--gold)}
+  body{font-family:"Hiragino Sans",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:var(--gold)}
+  .wrap{max-width:1180px;margin:0 auto;padding:1rem 1rem 3rem}
+  header h1{font-size:clamp(1.3rem,5vw,1.8rem);font-weight:900;letter-spacing:.02em;line-height:1.3}
+  header p{color:var(--ink-dim);font-size:.86rem;margin-top:.3rem;max-width:44rem}
+  .pick{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem}
+  .seg{display:inline-flex;border:1px solid var(--edge);border-radius:100px;overflow:hidden}
+  .seg button{min-height:44px;background:transparent;color:var(--ink-dim);border:none;padding:0 1.1rem;font:inherit;font-weight:800;font-size:.84rem;cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--main);color:var(--on-main)}
+  .seg button:focus-visible{outline:2px solid var(--main);outline-offset:-2px}
+  .picklbl{font-size:.78rem;font-weight:800;color:var(--ink-dim)}
+  .typenote{font-size:.78rem;color:var(--ink-dim)}
+  @media(max-width:480px){header p{line-height:1.55}}
+  h2.sub{font-size:.78rem;font-weight:800;letter-spacing:.08em;color:var(--gold);margin-bottom:.3rem}
+  .btn{display:inline-block;text-decoration:none;font-weight:800;color:var(--on-main);background:var(--main);border:none;border-radius:100px;cursor:pointer;box-shadow:0 8px 26px rgba(31,78,121,.24)}
+  .btn:hover{background:var(--main-hov)}
 
-  #intro{min-height:100svh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:2rem 1.4rem}
-  #intro .kick{letter-spacing:.4em;color:var(--gold);font-size:.72rem;font-weight:700;margin-bottom:1.2rem}
-  #intro h1{font-weight:900;font-size:clamp(2.2rem,9vw,3.6rem);line-height:1.1}
-  #intro p{color:var(--ink-dim);margin:1.6rem auto 0;max-width:27rem}
-  #intro .goal{border:1px solid var(--line);border-radius:14px;padding:1.1rem;margin:1.8rem auto 0;max-width:25rem;background:var(--bg2);text-align:left;font-size:.9rem}
-  #intro .goal b{color:var(--gold)}
-  .target-row{display:flex;gap:.7rem;margin:1.4rem auto 0;max-width:25rem}
-  .target-row .t{flex:1;border:1px solid var(--line);border-radius:12px;padding:.9rem;background:var(--bg2);cursor:pointer;font-size:.85rem}
-  .target-row .t.on{border-color:var(--blood);background:#1b1620}
-  .target-row .t b{display:block;font-size:1rem;margin-bottom:.2rem}
-  .btn{margin-top:1.6rem;display:inline-block;font-weight:800;letter-spacing:.1em;color:#0b0a0d;background:var(--blood);border:none;border-radius:100px;padding:1rem 2.2rem;cursor:pointer;font-size:.95rem;box-shadow:0 8px 26px rgba(255,46,23,.32)}
-  .btn:hover{background:#ff4526;transform:translateY(-2px)}
-  .btn:disabled{opacity:.35;cursor:not-allowed}
-
-  #game{display:none}
-  .topbar{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.7rem}
-  .topbar .hr{font-weight:900;font-size:1.05rem}
-  .topbar .hr b{color:var(--gold);font-family:Arial}
-  .topbar .phase{font-size:.82rem;color:var(--gold);font-weight:700}
-  .phasedesc{margin-top:.6rem;background:rgba(242,180,58,.06);border:1px solid rgba(242,180,58,.22);border-radius:10px;padding:.6rem .8rem;font-size:.8rem;line-height:1.6;color:var(--ink-dim)}
-  .phasedesc b{color:var(--ink)}
-  .chart-wrap{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:.7rem}
-  svg.chart{width:100%;height:auto;display:block}
-  .legend{display:flex;gap:1rem;font-size:.72rem;margin-top:.4rem;color:var(--ink-dim)}
-  .legend i{width:14px;height:3px;border-radius:2px;display:inline-block;margin-right:.3rem;vertical-align:middle}
-
-  .rice-row{display:flex;align-items:center;gap:1rem;margin-top:.9rem;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:.9rem}
-  .rice{width:76px;height:76px;border-radius:10px;background:#d8cbb0;position:relative;overflow:hidden;flex:0 0 auto}
-  .rice .mold{position:absolute;inset:0;background:radial-gradient(circle at 30% 30%,#fff 0 8%,transparent 9%),radial-gradient(circle at 65% 55%,#fff 0 10%,transparent 11%),radial-gradient(circle at 45% 75%,#fff 0 7%,transparent 8%),radial-gradient(circle at 80% 25%,#fff 0 6%,transparent 7%);opacity:0;transition:opacity .4s}
-  .rice-info .haze{font-weight:800;font-size:.95rem}
-  .rice-info .sub{font-size:.76rem;color:var(--ink-dim)}
-
-  .readout{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-top:.8rem}
-  .ro{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:.55rem;text-align:center}
-  .ro .l{font-size:.62rem;color:var(--ink-dim)}
-  .ro .v{font-weight:900;font-size:1.1rem;margin-top:.1rem}
-
-  .warn{margin-top:.8rem;border-radius:10px;padding:.7rem .9rem;font-size:.85rem;font-weight:700;display:none}
-  .warn.show{display:block}
-  .warn.danger{background:rgba(255,46,23,.14);border:1px solid var(--blood);color:#ff8a76}
-  .warn.caution{background:rgba(255,157,46,.12);border:1px solid var(--warn);color:var(--warn)}
-
-  .actions{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:1rem}
-  .actions .btn{margin:0;padding:.85rem;text-align:center;font-size:.9rem}
-  .actions .btn.wide{grid-column:1 / -1}
-  .actions .btn.sub{background:var(--bg2);color:var(--ink);border:1px solid var(--line);box-shadow:none}
-  .actions .btn.sub:hover{border-color:var(--gold);background:#1b1620}
-  .actions .btn.sub.on{border-color:var(--gold);color:var(--gold)}
-
-  #result{display:none;text-align:center}
-  #result .eyebrow{letter-spacing:.3em;color:var(--gold);font-size:.72rem;font-weight:800;margin-bottom:1rem}
-  #result .grade{font-weight:900;font-size:clamp(2rem,9vw,3rem)}
-  #result .stars{font-size:1.6rem;margin-top:.8rem;letter-spacing:.2em}
-  #result .comment{color:var(--ink);font-size:1.05rem;margin:1.2rem auto 0;max-width:28rem;font-weight:600}
-  #result .spec{display:grid;grid-template-columns:repeat(2,1fr);gap:.7rem;margin:1.8rem auto 0;max-width:24rem}
-  #result .spec .s{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:.8rem}
-  #result .spec .s .l{font-size:.66rem;color:var(--ink-dim)}
-  #result .spec .s .v{font-weight:900;font-size:1.15rem;margin-top:.15rem}
-  #result .bridge{margin:1.6rem auto 0;max-width:26rem;border:1px dashed rgba(242,180,58,.5);border-radius:12px;padding:1rem;font-size:.86rem;color:var(--gold);font-weight:700;background:rgba(242,180,58,.06)}
+  /* くわしく見る */
+  .more-in{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+  @media(min-width:900px){.more-in{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+  .card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:.85rem .9rem}
+  .card h3{font-size:.74rem;font-weight:800;letter-spacing:.08em;color:var(--gold);margin-bottom:.55rem}
+  svg.ch{width:100%;height:auto;display:block;cursor:pointer}
+  .legend{display:flex;flex-wrap:wrap;gap:.2rem .8rem;font-size:.72rem;color:var(--ink-dim);margin-top:.35rem}
+  .legend span{display:inline-flex;gap:.3rem;align-items:center}
+  .legend i{width:12px;height:3px;border-radius:2px;display:inline-block}
+  .cond{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.35rem .9rem;font-size:.76rem}
+  .cond div{display:flex;justify-content:space-between;gap:.5rem;border-bottom:1px solid var(--line);padding:.2rem 0}
+  .cond span{color:var(--ink-dim)}
+  .cond b{font-variant-numeric:tabular-nums;text-align:right}
+  .why2{font-size:.8rem;color:var(--ink-dim);margin-bottom:.5rem}
+  .why2 b{color:var(--ink)}
+  .steps{list-style:none;font-size:.78rem;color:var(--ink-dim);line-height:1.7}
+  .steps li+li{margin-top:.45rem}
+  .steps b{color:var(--ink)}
+  .foot{font-size:.76rem;color:var(--ink-dim);line-height:1.8}
+  .foot b{color:var(--ink)}
+  .foot p+p{margin-top:.5rem}
 </style>
+<link rel="stylesheet" href="shared.css">
 </head>
 <body>
+<nav class="road" id="road" data-here="koji" aria-label="造りの道のり"></nav>
+<script src="shared.js"></script>
+<script src="ehon.js"></script>
 
-<!-- INTRO -->
-<section id="intro">
-  <div class="kick">一麹 二酛 三造り ／ MAKING KOJI</div>
-  <div style="display:flex;gap:.55rem;justify-content:center;font-size:.72rem;font-weight:800;letter-spacing:.08em;color:var(--ink-dim);margin-bottom:1.4rem"><span class="blood">① 麹</span><span>→</span><span>② 酛</span><span>→</span><span>③ 醪</span></div>
-  <h1>麹を、<span class="blood">つくる</span>。</h1>
-  <p><b style="color:var(--gold)">原料処理</b>——米を洗い（洗米）、水を吸わせ（浸漬）、蒸す。その蒸米に麹菌をふりかけた。ここから約2日、麹室（こうじむろ）の中で菌が育つ。菌は<b style="color:var(--ink)">自ら熱を出す</b>——放っておくと焼ける。<b style="color:var(--gold)">手入れ（ほぐして冷ます）</b>のタイミングが全て。</p>
-  <div id="vintageCard"></div>
-  <div class="goal">🎯 <b>ねらい</b>：菌を焼かず（品温を上げすぎず）に育て、糖化力の高い麹に。<b>どんな麹を目指す？</b></div>
-  <div class="target-row">
-    <div class="t on" data-t="sou" onclick="pickTarget('sou',this)"><b>総破精（そうはぜ）</b>菌を内部まで。糖化力強く濃醇な酒向き。<br><span style="color:var(--ink-dim)">→ 湿り気を保ち気味に</span></div>
-    <div class="t" data-t="tsuki" onclick="pickTarget('tsuki',this)"><b>突き破精（つきはぜ）</b>表面はまばら。軽快な吟醸向き。<br><span style="color:var(--ink-dim)">→ 手入れで乾かし気味に</span></div>
-  </div>
-  <div><button class="btn" onclick="startGame()">床もみ open！</button></div>
-</section>
+<main class="wrap">
+  <header>
+    <h1>麹（こうじ）の中をのぞく</h1>
+    <p>蒸した米に麹菌を生やし、熱くなったらほぐして冷ます、約2日の工程。</p>
+  </header>
 
-<!-- GAME -->
-<section id="game"><div class="wrap">
-  <div class="topbar">
-    <div class="hr">経過 <b id="hr">0</b> 時間</div>
-    <div class="phase" id="phase">床もみ</div>
-  </div>
-
-  <div class="chart-wrap">
-    <svg class="chart" id="chart" viewBox="0 0 620 260"></svg>
-    <div class="legend">
-      <span><i style="background:var(--temp)"></i>品温℃</span>
-      <span><i style="background:var(--growth)"></i>麹菌の繁殖</span>
-      <span><i style="background:rgba(242,180,58,.3)"></i>良い温度帯</span>
+  <div class="look">
+    <div class="look-pic">
+      <div class="pk"><canvas id="cv" role="img" aria-label="米粒の絵。米のまわりにくっつく白くて丸い玉が麹菌。途中から箱に小分けされる。熱いと湯気のような筋が立ち、焼けるほど熱いと米が赤くなる。右端は品温の目盛り"></canvas></div>
+      <div class="keys" id="keys"></div>
+    </div>
+    <div class="look-side">
+      <div class="pick">
+        <span class="picklbl" id="aimLbl">狙い</span>
+        <div class="seg" id="aimSeg" role="group" aria-labelledby="aimLbl">
+          <button type="button" data-a="sou">総破精</button><button type="button" data-a="tsuki">突き破精</button>
+        </div>
+        <span class="typenote" id="aimNote"></span>
+      </div>
+      <div class="pk-ex" id="ex" role="group" aria-label="例">
+        <button type="button" data-p="good">うまくいく例</button>
+        <button type="button" data-p="late">失敗例：手入れが遅れて熱がこもる</button>
+        <button type="button" data-p="care" id="careBtn">要注意例</button>
+      </div>
+      <div class="pk-end" id="end" aria-live="polite"></div>
+      <div class="navrow">
+        <span id="rcta"></span>
+      </div>
+    </div>
+    <div class="look-log">
+      <h2 class="sub">起きたこと</h2>
+      <ol class="pk-list" id="list"></ol>
     </div>
   </div>
 
-  <div class="phasedesc" id="phaseDesc"></div>
-
-  <div class="rice-row">
-    <div class="rice"><div class="mold" id="mold"></div></div>
-    <div class="rice-info">
-      <div class="haze" id="haze">破精まわり：これから</div>
-      <div class="sub" id="hazeSub">白い菌糸が米に回っていく</div>
+  <details class="kw" id="more"><summary>くわしく見る</summary>
+    <div class="more-in">
+      <div class="card">
+        <h3>品温と麹菌の育ち</h3>
+        <svg class="ch" id="chart" viewBox="0 0 620 260" role="img" aria-label="品温と麹菌の育ちのグラフ。押すとその時間へ飛ぶ"></svg>
+        <div class="legend">
+          <span><i style="background:var(--temp)"></i>品温 ℃</span>
+          <span><i style="background:var(--growth)"></i>麹菌の育ち（0〜100）</span>
+          <span><i style="background:#f6dfae;height:8px"></i>32〜40℃</span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:1rem">
+        <div class="card"><h3>いまの麹</h3><div class="cond" id="now"></div></div>
+        <div class="card"><h3>模型の判定</h3><div class="why2" id="why2"></div><div class="cond" id="cond"></div></div>
+      </div>
     </div>
-  </div>
-
-  <div class="readout">
-    <div class="ro"><div class="l">品温</div><div class="v" id="roT">32.0<small>℃</small></div></div>
-    <div class="ro"><div class="l">水分</div><div class="v" id="roM">—</div></div>
-    <div class="ro"><div class="l">糖化力（酵素）</div><div class="v" id="roE">0</div></div>
-  </div>
-
-  <div class="warn" id="warn"></div>
-
-  <div class="actions">
-    <button class="btn sub" onclick="tenire()">手入れする（ほぐして冷ます）</button>
-    <button class="btn sub on" id="cloth" onclick="toggleCloth()">布をかける：ON</button>
-    <button class="btn sub wide" onclick="advance()">2時間 ようすを見る →</button>
-    <button class="btn wide" id="finishBtn" onclick="finish()" disabled>出麹（仕上げる）</button>
-  </div>
-</div></section>
-
-<!-- RESULT -->
-<section id="result"><div class="wrap">
-  <div class="eyebrow">できあがった、あなたの麹</div>
-  <div class="grade" id="rgrade"></div>
-  <div class="stars" id="rstars"></div>
-  <div class="comment" id="rcomment"></div>
-  <div class="spec" id="rspec"></div>
-  <div class="bridge" id="rbridge"></div>
-  <div id="rcta" style="margin-top:1.6rem"></div>
-  <div style="margin-top:1rem"><button class="btn" onclick="location.reload()" style="background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none">麹をつくり直す</button></div>
-</div></section>
+    <div class="card">
+      <h3>手入れの目安（箱麹）</h3>
+      <ol class="steps">
+        <li><b>切返し</b>：床もみ後10〜12時間。積んでおいた蒸米をくずし、固まりをほぐす。</li>
+        <li><b>盛り</b>：切返し後8〜10時間で品温はもみ上げ温度にもどり、破精（はぜ）が見え始める。箱に小分けにする。</li>
+        <li><b>仲仕事</b>：盛り後7〜9時間、品温35〜36℃のころ。ほぐして温度とむらをそろえる。終わると品温は1〜1.5℃下がる。</li>
+        <li><b>仕舞仕事</b>：仲仕事後6〜7時間、品温38〜39℃のころ。品温を37℃に整え、4〜5cmの厚さにする。</li>
+        <li><b>積替え</b>：仕舞仕事後3〜4時間で目的の最高温度に達したら、重ねた箱の上下を入れ替える。温度が急に上がるときは手入れをすることもある。</li>
+        <li><b>出麹</b>：全製麹時間は、掛麹で43時間前後、酒母麹で48時間。</li>
+      </ol>
+      <p class="foot" style="margin-top:.6rem">出典：『清酒製造技術』（日本醸造協会）p.175〜176</p>
+    </div>
+    <div class="card foot">
+      <p><b>総破精と突き破精</b><br>
+      総破精は、菌糸が米の表面を覆い、内部にまで回った麹。糖化力が強く、濃醇な酒をめざすときに使う。
+      突き破精は、表面の菌糸はまばらだが、内部には回っている麹。総破精より糖化力が弱く、軽快な酒をめざすときに使う。（『日本酒の基』2.製法 p.17）</p>
+      <p><b>この絵の模型について</b><br>
+      品温・麹菌の育ち・水分・糖化力（酵素）の4つを、15分きざみで計算しています。菌の育ちは品温35℃前後で速く、育った菌の量に応じて熱が出ます。
+      手入れでは品温が下がって少し乾き、布を外すと冷めやすく乾きやすくなります。品温が41℃を超えると糖化力が付きにくくなり、42℃を超えた時間を「焼け」として数えます。
+      平均の水分が多ければ総破精、少なければ突き破精とします。手入れの時刻は例ごとに決めた台本で、模型はそれを最初から最後まで一気に計算したものです。
+      <b>実際の麹室の予測ではありません。</b>模型の中の菌の育ちは、実際の麹より早く進みます。</p>
+      <p id="prior"></p>
+    </div>
+  </details>
+</main>
 
 <script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+
+/* MODEL-BEGIN ===== 製麹モデル（式・係数は 974af96 の koji.html から一字も変えずに写す）===== */
 // ===== 製麹モデル（赤本準拠に再校正 2026-07-14）=====
 // 典拠『清酒製造技術』(赤本/日本醸造協会) 第V章：麹室32〜38℃、もみ上げ32〜33℃、盛り35〜36℃、
 //   仲仕事35〜36→38〜39℃、仕舞38〜39℃、積替え/出麹前40℃前後、麹菌の発芽・増殖の最適温度は35℃。約44〜48h。
 //   (『日本酒の基』2.製法とも一致)。以前の"出麹前42〜43℃"は資料より2〜3℃高く、40℃前後へ修正。
 // 校正の要点: 発熱を「繁殖“量”growth」に比例させ rg(繁殖速度)とkh(発熱)を分離。序盤は菌が少なく熱が出ない
 //   →温度が上がりすぎず育つ→後半に熱が乗り出麹前40℃へ。放置＝焼けてenzyme低(1★)/良プレイ＝出麹40℃・enzyme高。
+// （2026-12-20 注：上の盛り・仲仕事の品温の書き方は裏取りで食い違いと判定。画面の文は「くわしく見る」の手入れの目安が正）
 const K={
   rg:15,        // 繁殖の基礎速度（発熱とは独立）
   kh:2.5,       // 発熱係数（繁殖“量”growth→品温上昇）
@@ -170,44 +156,11 @@ const K={
   ke:2.1,       // 酵素力の蓄積係数（繁殖“量”に比例）
 };
 let hr=0, temp=32, growth=2, moisture=42, enzyme=0;
-let cloth=true, target='sou';
+let cloth=true;
 let rec=[{hr:0,temp:32,growth:2}], moistSum=42, moistN=1, tenireCount=0, overheatHr=0, maxT=32;
-
-const $=s=>document.querySelector(s);
-
-// ===== 米（今年の米 or brewで選んだ米）=====
-// brewから ?rice=&polish= が来ればそれを使い、なければランダムな「今年の年柄」を引く。溶け具合→糖化力/Sr0、タンパク→アミノ酸。麹→酛→醪へ持ち回す。
-const VINTAGES=[
-  {n:'穏やかな年',            d:1.00, p:0,   c:'例年並みの米。教科書どおりに運べる。'},
-  {n:'やわらかく溶けやすい年', d:1.10, p:0,   c:'よく溶ける米。糖化が乗り高アルコールも狙えるが、溶けすぎ・雑味に注意。'},
-  {n:'硬く溶けにくい年',      d:0.90, p:-3,  c:'溶けにくい米。糖化が伸びにくく最終アルは低め。焼かずしっかり破精込ませたい。'},
-  {n:'高タンパクの年',        d:0.98, p:12,  c:'タンパクが多い米。コクは出るが雑味・重さのリスク。'},
-  {n:'小粒だが良質の年',      d:1.05, p:-5,  c:'締まった良い米。クリーンに仕上がりやすい。'},
-];
-const RICE={ yamada:{n:'山田錦',d:1.02,p:0,c:'酒米の王様。良質な麹が造りやすくバランス抜群。'},
-  gohyaku:{n:'五百万石',d:0.94,p:-4,c:'淡麗できれい。キレのあるすっきり系。'},
-  miyama:{n:'美山錦',d:0.96,p:-3,c:'寒冷地生まれ。軽快でシャープ。'},
-  omachi:{n:'雄町',d:1.12,p:6,c:'軟質で溶けやすく、濃醇でふくよか。'} };
-const POLISH={daiginjo:{p:-8,l:'精米50%'}, ginjo:{p:-2,l:'精米60%'}, junmai:{p:6,l:'精米70%'}};
-const _carry=new URLSearchParams(location.search);
-const riceSrc=(function(){
-  if(_carry.has('rice')){ const r=RICE[_carry.get('rice')]||RICE.yamada; const pol=POLISH[_carry.get('polish')];
-    const q=new URLSearchParams({rice:_carry.get('rice')}); if(_carry.get('polish'))q.set('polish',_carry.get('polish'));
-    return {name:r.n+(pol?`・${pol.l}`:''), d:r.d, p:r.p+(pol?pol.p:0), c:r.c, param:q.toString(), chosen:true}; }
-  const v=parseInt(_carry.get('vin')); const i=(isFinite(v)&&v>=0&&v<VINTAGES.length)?v:Math.floor(Math.random()*VINTAGES.length);
-  const vv=VINTAGES[i]; return {name:vv.n, d:vv.d, p:vv.p, c:vv.c, param:`vin=${i}`, chosen:false};
-})();
-const vinTokaFactor=()=>0.6+0.4*riceSrc.d;   // 溶け具合→麹の糖化力（ゆるやか）
-function renderVintage(){ const el=$('#vintageCard'); if(!el)return; const v=riceSrc;
-  el.innerHTML=`<div class="goal" style="border-color:var(--gold)">🌾 <b>${v.chosen?'選んだ米':'今年の米'}</b>：<b class="gold">${v.name}</b><br>`+
-    `<span style="color:var(--ink-dim);font-size:.82rem">${v.c}${v.d<1?' ← 硬い/淡麗な米は糖化力が出にくい。':v.d>1?' ← 溶けやすい米は糖化力が乗りやすい。':''}</span></div>`; }
-// brewからの麹型指定があれば破精ターゲットを初期選択
-(function initHaze(){ const h=_carry.get('haze'); if(h==='sou'||h==='tsuki'){ target=h;
-  document.querySelectorAll('.target-row .t').forEach(x=>x.classList.toggle('on',x.dataset.t===target)); } })();
-
-function pickTarget(t,el){target=t;document.querySelectorAll('.target-row .t').forEach(x=>x.classList.toggle('on',x===el));}
-function startGame(){$('#intro').style.display='none';$('#game').style.display='block';draw();refresh();}
-function toggleCloth(){cloth=!cloth;$('#cloth').textContent='布をかける：'+(cloth?'ON':'OFF');$('#cloth').classList.toggle('on',cloth);}
+// 模型を最初の状態へ戻す（上の let の初期値と同じ）
+function reset(){ hr=0; temp=32; growth=2; moisture=42; enzyme=0; cloth=true;
+  rec=[{hr:0,temp:32,growth:2}]; moistSum=42; moistN=1; tenireCount=0; overheatHr=0; maxT=32; }
 
 const tempF=T=>Math.exp(-Math.pow((T-K.tOpt)/K.tWid,2));
 const moistF=m=>m/(m+12);
@@ -233,93 +186,247 @@ function integrate(dtTotal){
   }
   rec.push({hr:Math.round(hr),temp,growth});
 }
-function advance(){ if(hr>=46)return; integrate(2); draw(); refresh(); }
-function tenire(){ temp-=4.2; moisture-=1.8; if(moisture<5)moisture=5; tenireCount++; integrate(0.5); draw(); refresh(); }
+// 手入れ（旧 tenire() の、その場で効く部分。旧頁はこの後 integrate(0.5) で時間を進めていた）
+function tenireKick(){ temp=Math.max(K.ambient,temp-4.2); moisture-=1.8; if(moisture<5)moisture=5; tenireCount++; }
+// 布の掛け外し（旧 toggleCloth() の模型の部分）
+function setCloth(on){ cloth=on; }
 
-function phaseName(h){
-  if(h<6)return'床もみ';if(h<16)return'切り返し';if(h<26)return'盛り';if(h<34)return'仲仕事';if(h<42)return'仕舞仕事';return'出麹どき';
-}
-// 各工程の解説（赤本 第V章準拠）
-function phaseDesc(h){
-  if(h<6)  return'<b>床もみ</b>：蒸米に種麹（麹菌の胞子）をまぶした直後。品温32〜33℃で山積みにし、菌が根を張り始める。';
-  if(h<16) return'<b>切り返し</b>：固まった米をほぐし、水分と温度を均一に。菌が米粒の表面に定着していく段階。';
-  if(h<26) return'<b>盛り</b>：麹蓋や箱に小分け。品温35〜36℃、菌糸が米に食い込み始め、破精（はぜ）が回り出す。';
-  if(h<34) return'<b>仲仕事</b>：盛った麹をほぐして広げ、38〜39℃へ。破精を米全体へ回す山場。ここで熱がこもりやすい。';
-  if(h<42) return'<b>仕舞仕事</b>：最後の手入れ。厚みを整え、糖化酵素の生成を促す。品温38〜39℃。';
-  return'<b>出麹どき</b>：積替えて40℃前後を保ち、酵素を十分に蓄えさせる。まもなく麹室から出す。';
-}
-function refresh(){
-  $('#hr').textContent=Math.round(hr);
-  $('#phase').textContent=phaseName(hr);
-  $('#phaseDesc').innerHTML=phaseDesc(hr);
-  $('#roT').innerHTML=temp.toFixed(1)+'<small>℃</small>';
-  $('#roM').textContent=Math.round(moisture)+' /しっとり';
-  $('#roE').textContent=Math.round(enzyme);
-  $('#mold').style.opacity=(growth/100*0.9).toFixed(2);
-  const inner=moistSum/moistN;
-  $('#haze').textContent=growth<30?'破精まわり：これから':(growth<70?'破精まわり：進行中':'破精まわり：しっかり');
-  $('#hazeSub').textContent=inner>=31?'湿り気を保ち、内部へ回っている（総破精寄り）':'乾き気味、表面はまばら（突き破精寄り）';
-  $('#finishBtn').disabled=!(hr>=36 || growth>=90);
-  checkWarn();
-}
-function checkWarn(){
-  const w=$('#warn');let msg='',cls='';
-  if(temp>42){msg='🔥 焼けそう！品温が高すぎ（出麹は40℃前後）。手入れして冷まそう。';cls='danger';}
-  else if(temp>40){msg='⚠ かなり熱い。そろそろ手入れの頃合い。';cls='caution';}
-  else if(temp<30&&hr>4){msg='❄ 冷えて繁殖が鈍い。布をかけて保温しよう。';cls='caution';}
-  else if(moisture<14&&growth<70){msg='⚠ 乾かしすぎ。ハゼの回りが悪くなる。';cls='caution';}
-  else if(hr>=36){msg='✅ よく育った。出麹（仕上げ）の頃合い。';cls='caution';}
-  if(msg){w.textContent=msg;w.className='warn show '+cls;}else{w.className='warn';}
-}
-
-function draw(){
-  const svg=$('#chart'),W=620,H=260,pad={l:34,r:34,t:14,b:24},XM=46;
-  const x=h=>pad.l+(h/XM)*(W-pad.l-pad.r);
-  const yT=v=>H-pad.b-((v-26)/(46-26))*(H-pad.t-pad.b);
-  const yG=v=>H-pad.b-((v-0)/(100))*(H-pad.t-pad.b);
-  let s='';
-  s+=`<rect x="${pad.l}" y="${yT(40)}" width="${W-pad.l-pad.r}" height="${yT(32)-yT(40)}" fill="rgba(242,180,58,.10)"/>`;
-  s+=`<line x1="${pad.l}" y1="${yT(42)}" x2="${W-pad.r}" y2="${yT(42)}" stroke="rgba(255,46,23,.4)" stroke-dasharray="4 3"/>`;
-  s+=`<text x="${W-pad.r}" y="${yT(42)-3}" fill="rgba(255,46,23,.6)" font-size="8" text-anchor="end">焼け 42℃</text>`;
-  for(let h=0;h<=45;h+=6){s+=`<line x1="${x(h)}" y1="${pad.t}" x2="${x(h)}" y2="${H-pad.b}" stroke="rgba(255,255,255,.04)"/><text x="${x(h)}" y="${H-pad.b+15}" fill="#a8a091" font-size="8" text-anchor="middle">${h}</text>`;}
-  const P2=(sel,fn)=>rec.map((r,i)=>(i?'L':'M')+x(r.hr).toFixed(1)+' '+fn(r[sel]).toFixed(1)).join(' ');
-  s+=`<path d="${P2('growth',yG)}" fill="none" stroke="var(--growth)" stroke-width="2" opacity=".75"/>`;
-  s+=`<path d="${P2('temp',yT)}" fill="none" stroke="var(--temp)" stroke-width="2.5"/>`;
-  const last=rec[rec.length-1];
-  s+=`<circle cx="${x(last.hr)}" cy="${yT(last.temp)}" r="3.5" fill="var(--temp)"/>`;
-  svg.innerHTML=s;
-}
-
-function finish(){
+// 出麹の判定（旧 finish() の計算部分をそのまま。星と評価名の代わりに rank を返す）
+function judge(target, tokaFactor){
   const avgMoist=moistSum/moistN;
   const style=avgMoist>=31?'sou':'tsuki';
-  const styleName=style==='sou'?'総破精（そうはぜ）':'突き破精（つきはぜ）';
-  const toka=Math.min(100,Math.round(enzyme*(style==='sou'?1.0:0.82)*vinTokaFactor()));
+  const toka=Math.min(100,Math.round(enzyme*(style==='sou'?1.0:0.82)*tokaFactor));
   const matched=style===target;
-  let stars=3,grade='',comment='';
   const clean=overheatHr<2 && maxT<=41.5;
-  if(overheatHr>=4){grade='焼き杜氏…';stars=1;comment='品温を上げすぎて麹を焼いてしまった。酵素力がガタ落ち。手入れをもっと早めに。';}
-  else if(clean && enzyme>=70 && matched){grade='麹の名手！';stars=5;comment='焼かずにしっかり育て、狙いの破精型にぴたり。糖化力の高い理想の麹。';}
-  else if(clean && enzyme>=60){grade='good麹屋';stars=4;comment='大きな焼けもなく、よく破精の回った麹に仕上がった。';}
-  else if(enzyme<45){grade='育て不足？';stars=2;comment='繁殖が伸びきらず、糖化力の弱い麹に。温度帯のキープと出麹の見極めを。';}
-  else{grade='まずまず麹';stars=3;comment='ひとまず麹にはなった。手入れのリズムを掴むと、もう一段よくなる。';}
-  $('#game').style.display='none';$('#result').style.display='block';
-  $('#rgrade').textContent=grade;
-  $('#rstars').textContent='★★★★★☆☆☆☆☆'.slice(5-stars,10-stars);
-  $('#rcomment').textContent=comment;
-  $('#rspec').innerHTML=
-    `<div class="s"><div class="l">破精型</div><div class="v" style="font-size:.98rem">${styleName}</div></div>`+
-    `<div class="s"><div class="l">狙いと一致</div><div class="v">${matched?'○ 一致':'× ずれ'}</div></div>`+
-    `<div class="s"><div class="l">糖化力</div><div class="v">${toka} / 100</div></div>`+
-    `<div class="s"><div class="l">最高品温</div><div class="v">${maxT.toFixed(1)}℃</div></div>`;
-  $('#rbridge').innerHTML=`🔗 この麹の<b>糖化力 ${toka}</b> と <b>${styleName}</b> が、次の「醪」の糖化スピード（kdiss）になる。総破精なら濃醇に、突き破精なら軽快に。`;
-  const p=new URLSearchParams(riceSrc.param);
-  p.set('toka',toka); p.set('haze',style);
-  if(_carry.get('yeast')) p.set('yeast',_carry.get('yeast'));
-  if(_carry.get('moto')) p.set('moto',_carry.get('moto'));
-  $('#rcta').innerHTML=`<a class="btn" href="moto.html?${p}">🍶 この麹で酛を建てる →</a>`;
+  let rank;
+  if(overheatHr>=4) rank='burnt';
+  else if(clean && enzyme>=70 && matched) rank='best';
+  else if(clean && enzyme>=60) rank='good';
+  else if(enzyme<45) rank='weak';
+  else rank='fair';
+  return {style, toka, matched, clean, rank, avgMoist, enzyme, maxT, overheatHr, temp, growth, moisture, moistSum, moistN, tenireCount};
 }
-renderVintage();
+
+// 台本（ops＝[{h, a}]。a は 'ten'＝手入れ／'off'・'on'＝布）を、0時間から END_H 時間まで15分きざみで回す。
+// 同じ時刻の ops は並んだ順に、その時刻の計算の前に効かせる。
+const END_H = 46;
+function simulate(ops, onStep){
+  reset();
+  for(let i=0; i<END_H/0.25; i++){
+    const h=i*0.25, now=ops.filter(o=>Math.abs(o.h-h)<1e-9);
+    for(const o of now){ if(o.a==='ten') tenireKick(); else if(o.a==='off') setCloth(false); else if(o.a==='on') setCloth(true); }
+    if(onStep && now.length) onStep(h, now);
+    integrate(0.25);
+    if(onStep) onStep(hr, null);
+  }
+}
+/* MODEL-END */
+
+// ===== 前の工程から受け取る値（URL のキーは読むだけ。名前と意味は変えない）=====
+const VINTAGES=[
+  {n:'穏やかな年',            d:1.00, p:0,   c:'例年並みの米。教科書どおりに運べる。'},
+  {n:'やわらかく溶けやすい年', d:1.10, p:0,   c:'よく溶ける米。糖化が乗り高アルコールも狙えるが、溶けすぎ・雑味に注意。'},
+  {n:'硬く溶けにくい年',      d:0.90, p:-3,  c:'溶けにくい米。糖化が伸びにくく最終アルは低め。焼かずしっかり破精込ませたい。'},
+  {n:'高タンパクの年',        d:0.98, p:12,  c:'タンパクが多い米。コクは出るが雑味・重さのリスク。'},
+  {n:'小粒だが良質の年',      d:1.05, p:-5,  c:'締まった良い米。クリーンに仕上がりやすい。'},
+];
+const RICE={ yamada:{n:'山田錦',d:1.02,p:0,c:'酒米の王様。良質な麹が造りやすくバランス抜群。'},
+  gohyaku:{n:'五百万石',d:0.94,p:-4,c:'淡麗できれい。キレのあるすっきり系。'},
+  miyama:{n:'美山錦',d:0.96,p:-3,c:'寒冷地生まれ。軽快でシャープ。'},
+  omachi:{n:'雄町',d:1.12,p:6,c:'軟質で溶けやすく、濃醇でふくよか。'} };
+const POLISH={daiginjo:{p:-8,l:'精米50%'}, ginjo:{p:-2,l:'精米60%'}, junmai:{p:6,l:'精米70%'}};
+const _carry=new URLSearchParams(location.search);
+const riceSrc=(function(){
+  if(_carry.has('rice')){ const r=RICE[_carry.get('rice')]||RICE.yamada; const pol=POLISH[_carry.get('polish')];
+    const q=new URLSearchParams({rice:_carry.get('rice')}); if(_carry.get('polish'))q.set('polish',_carry.get('polish'));
+    return {name:r.n+(pol?`・${pol.l}`:''), d:r.d, p:r.p+(pol?pol.p:0), c:r.c, param:q.toString(), chosen:true}; }
+  const v=parseInt(_carry.get('vin')); const i=(isFinite(v)&&v>=0&&v<VINTAGES.length)?v:Math.floor(Math.random()*VINTAGES.length);
+  const vv=VINTAGES[i]; return {name:vv.n, d:vv.d, p:vv.p, c:vv.c, param:`vin=${i}`, chosen:false};
+})();
+const vinTokaFactor=()=>0.6+0.4*riceSrc.d;   // 溶け具合→麹の糖化力（ゆるやか）
+let target = _carry.get('haze')==='tsuki' ? 'tsuki' : 'sou';   // brew から来た麹型を狙いの初期値に
+let preset = 'good', res = null, R = null;
+
+// ===== 台本（手入れの時刻と布の掛け外し）=====
+// SAY は1画面目の字幕になる（専門の数字は入れない）
+const NAME = {kiri:'切返し', mori:'盛り', naka:'仲仕事', shimai:'仕舞仕事', tsumi:'積替え', te:'手入れ'};
+const SAY = {
+  kiri:'切返し。積んでおいた米をくずして、固まりをほぐす',
+  mori:'盛り。箱に小分けにする',
+  naka:'仲仕事。ほぐして、温度とむらをそろえる',
+  shimai:'仕舞仕事。薄く広げて、熱を逃がす',
+  tsumi:'積替え。重ねた箱の上下を入れ替える',
+  te:'手入れ。ほぐして冷ます',
+  off:'布を外した。冷めやすく、乾きやすくなる',
+  on:'布をかけた',
+};
+const T = (h, k, late) => ({h, a:'ten', k, late:!!late});
+const GOOD_SOU = [T(11,'kiri'), T(20,'mori'), T(24,'te'), T(28,'naka'), T(34,'shimai'), T(38,'tsumi'), T(42,'te')];
+const LATE = [T(11,'kiri'), T(20,'mori'), T(32,'naka',1), T(40,'shimai',1)];
+const SCRIPT = {
+  good: { sou: GOOD_SOU,
+          tsuki: [T(11,'kiri'), T(16,'te'), T(20,'mori'), T(23,'te'), {h:28, a:'off'}, T(28,'naka'), T(34,'shimai')] },
+  late: { sou: LATE, tsuki: LATE },        // 狙いにかかわらず同じ：仲仕事と仕舞仕事が遅れる
+  care: { sou: [{h:4, a:'off'}, T(6,'te'), T(8,'te'), T(11,'kiri'), T(14,'te'), T(17,'te'), T(20,'mori'), T(24,'te'), T(28,'naka'), T(34,'shimai')],
+          tsuki: GOOD_SOU },               // 総破精狙い：早くから布を外して冷やしすぎる／突き破精狙い：布をかけたまま
+};
+const CARE_LABEL = { sou:'要注意例：冷やしすぎる', tsuki:'要注意例：布をかけたまま' };
+
+// ===== 台本を一気に計算して、記録と出来事を作る =====
+function build(play){
+  const ops = SCRIPT[preset][target];
+  const rec2 = {t:[], s:[]}, ev = [], flags = {};
+  let lastTen = -9;
+  const snap = h => ({ temp, growth, moisture, enzyme, cloth, avg:moistSum/moistN, maxT, lastTen });
+  reset(); rec2.t.push(0); rec2.s.push(snap(0));
+  ev.push({t:0, kind:'start', text:'麹菌をふった蒸米を、積んで布をかけておく'});
+  simulate(ops, (h, did) => {
+    if (did) {
+      for (const o of did) {
+        if (o.a === 'ten') { lastTen = h; ev.push({t:h, kind:o.k, text: SAY[o.k] + (o.late ? '（遅れた）' : '')}); }
+        else ev.push({t:h, kind:'cloth', text:SAY[o.a]});
+      }
+      rec2.t.push(h); rec2.s.push(snap(h)); return;
+    }
+    rec2.t.push(h); rec2.s.push(snap(h));
+    // 状態の変わり目（それぞれ最初の1回だけ）
+    if (!flags.warm && temp >= 36) { flags.warm = 1; ev.push({t:h, kind:'warm', text:'菌が育って、熱が出てきた'}); }
+    if (!flags.hot && temp > 40)   { flags.hot = 1;  ev.push({t:h, kind:'hot',  text:'熱がこもってきた'}); }
+    if (!flags.burn && temp > 42)  { flags.burn = 1; ev.push({t:h, kind:'burn', text:'熱くなりすぎた。このままだと麹が焼ける'}); }
+    if (!flags.cold && temp < 30 && h > 4) { flags.cold = 1; ev.push({t:h, kind:'cold', text:'冷えて、菌の伸びが鈍い'}); }
+  });
+  ev.push({t:END_H, kind:'dekoji', text:'出麹。麹室から出す'});
+  res = judge(target, vinTokaFactor());
+  R = rec2;
+  pk.load(rec2, ev, endOf(res), {play});
+  pk.mark(preset);
+  drawChart(); renderMore(); setNext();
+}
+
+// 結末の一言（星・点数・評価名は出さない）
+const STYLE = { sou:'総破精', tsuki:'突き破精' };
+function endOf(r){
+  if (r.rank === 'burnt') return {kind:'ng', title:'失敗（麹が焼けた）', text:'熱がこもったまま長い時間がたち、糖をつくる力の弱い麹になった。手入れが遅れると、熱が逃げない。'};
+  if (r.rank === 'weak')  return {kind:'ng', title:'失敗（育ちきらない）', text:'菌が伸びきらず、糖をつくる力の弱い麹になった。'};
+  if (r.rank === 'fair')  return {kind:'warn', title:'要注意', text:'麹にはなったが、熱の上がりすぎた時間があった。'};
+  if (!r.matched) return {kind:'warn', title:'要注意（狙いとちがう型）', text: r.style === 'tsuki'
+      ? '焼けずに育ったが、乾きが進んで突き破精寄りの麹になった。狙いの総破精からずれた。'
+      : '焼けずに育ったが、しめり気が残って総破精寄りの麹になった。狙いの突き破精からずれた。'};
+  return {kind:'ok', title:'うまくいった', text:'焼かずに育ち、狙いどおりの' + STYLE[r.style] + 'の麹になった。'};
+}
+
+// ===== 次の頁（moto.html）へ渡す値：旧頁の finish() と同じ組み立て =====
+function setNext(){
+  const p=new URLSearchParams(riceSrc.param);
+  p.set('toka',res.toka); p.set('haze',res.style);
+  if(_carry.get('yeast')) p.set('yeast',_carry.get('yeast'));
+  for(const k of ['moto','temp','fin']) if(_carry.get(k)) p.set(k,_carry.get(k));   // この頁では使わず、先へ渡すだけ
+  $('rcta').innerHTML=`<a class="btn" href="moto.html?${p}">酛へ進む</a>`;
+}
+
+// ===== 補間 =====
+const lerp = (a, b, f) => a + (b - a) * f;
+function interp(a, b, f){
+  return { temp:lerp(a.temp,b.temp,f), growth:lerp(a.growth,b.growth,f), moisture:lerp(a.moisture,b.moisture,f), enzyme:lerp(a.enzyme,b.enzyme,f),
+           avg:lerp(a.avg,b.avg,f), maxT:lerp(a.maxT,b.maxT,f), cloth:a.cloth, lastTen:a.lastTen };
+}
+
+// ===== 絵：箱に盛った麹の粒（部品と画風は ehon.js。白い玉＝麹菌。糖をつくる力は「くわしく見る」に出す）=====
+const {cl:c01, mix, sm, K:C, TAU} = Ehon;
+let st = {};
+function ease(key, to, k){ if (st[key] == null || k >= 1) st[key] = to; else st[key] += (to - st[key]) * k; return st[key]; }
+function draw(c, W, H, s, now, info){
+  if (info.fresh) st = {};
+  const still = info.still, k = still ? 1 : Math.min(1, info.dt * 6), t = still ? 0 : now / 1000;
+  const g = c01(s.growth / 100), sw = res.style === 'sou' ? 1 : 0,   // 型は最後に決まる物で描く（途中で玉が減って見えないように）
+        bx = ease('bx', info.t >= SCRIPT[preset][target].find(o => o.k === 'mori').h ? 1 : 0, k),   // 盛りで箱に小分けする
+         hk = c01((s.temp - 34) / 8),
+        hot = ease('hot', s.temp > 42 ? 1 : 0, k), ck = ease('ck', s.cloth ? 1 : 0, k);
+  const since = info.t - s.lastTen, hopOn = !still && since >= 0 && since < .6;   // 手入れの直後は粒が跳ねる（時刻は模型の時間）
+  Ehon.stage(c, W, H, 480, true, [.42, 250, 205], (b, w, px) => {
+    const x0 = 40, x1 = w - 122, y1 = 442, n = Math.max(3, Math.floor((x1 - x0 - 16) / 144)), step = (x1 - x0 - 16) / n;
+    if (hk > .02) { const m = Math.round((x1 - x0) / 105); for (let i = 0; i < m; i++) b.curl(x0 + (x1 - x0) * (i + .5) / m, 146, 26 + 56 * hk, t + i * 1.7, hot > .5 ? '#ff7a62' : C.warm, 3 + 3 * hk); }   // 熱の筋
+    for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) {
+      const id = r * 5 + i, ord = id * 7 % 10 / 10, gi = c01(g * 1.3 - ord * .3), hp = since / .45 - i * .04,
+            hop = hopOn && hp > 0 && hp < 1 ? Math.sin(Math.PI * hp) * 20 : 0, a = 54, bb = 33;
+      b.at(x0 + 8 + step * (i + .5), 262 + r * 110 - hop, 1, (id * 5 % 7 - 3) * .05, () => {
+        b.rice(a, bb, hot > .01 ? Ehon.hex(C.kome, '#e98b76', hot) : C.kome);
+        for (let j = 0; j < 8; j++) {
+          const main = j % 3 === 0, z = main ? 1 : sw;                         // 総破精＝8つでぐるり／突き破精＝3つだけ、中へ白く食い込む
+          if (z < .02) continue;
+          const q = b.even(a, bb, (j + .5) / 8), d = mix(j / 3, j * 3 % 8, sw) / 8 * .62, u = c01((gi - d) / .38), cx = Math.cos(q), sy = Math.sin(q);
+          if (main && sw < .98 && u > .02) { c.globalAlpha = 1 - sw; c.strokeStyle = '#fffdf6'; c.lineWidth = 14; c.beginPath(); c.moveTo(cx * a * .85, sy * bb * .85); c.lineTo(cx * a * (.85 - .6 * u), sy * bb * (.85 - .6 * u)); c.stroke(); c.globalAlpha = 1; }
+          b.moko(cx * a, sy * bb, 15.5 * z * u * (1 + .06 * Math.sin(t * 1.5 + j + id)), t * .6 + j, 4);
+        }
+      });
+    }
+    // 床板。盛りからは両わきが立って箱（麹蓋）になる
+    const wall = mix(y1, 176, bx);
+    c.strokeStyle = C.wood; c.lineWidth = 15; c.lineJoin = 'miter'; c.lineCap = 'butt'; c.beginPath(); c.moveTo(x0 - 7, y1); c.lineTo(x1 + 7, y1); if (bx > .02) { c.moveTo(x0, y1); c.lineTo(x0, wall); c.moveTo(x1, y1); c.lineTo(x1, wall); } c.stroke(); c.lineCap = c.lineJoin = 'round';
+    // 布：かけると上から下りてくる
+    if (ck > .01) { const y = mix(70, 160, ck), m = Math.round((x1 - x0) / 62), dx = (x1 - x0 + 36) / m; c.globalAlpha = sm(0, .5, ck);
+      if (bx < .98) { const e = mix(y1 - 8, y + 40, bx); [x0 - 18, x1 - 8].forEach(x => b.shape(() => c.rect(x, y, 26, e - y), '#cfe0ea')); }   // 積んでいる間は、わきまですっぽり包む
+      b.shape(() => { c.moveTo(x0 - 18, y); c.lineTo(x1 + 18, y); c.lineTo(x1 + 18, y + 40); for (let i = m; i > 0; i--) c.quadraticCurveTo(x0 - 18 + dx * (i - .5), y + 58 + Math.sin(t + i) * 2, x0 - 18 + dx * (i - 1), y + 40); c.closePath(); }, '#cfe0ea');
+      b.line(() => { for (let i = 1; i < m; i++) { c.moveTo(x0 - 18 + dx * i, y + 22); c.lineTo(x0 - 18 + dx * i, y + 38); } }, 3.5); c.globalAlpha = 1; }
+    Ehon.thermo(c, b, w - 58, 110, 446, (s.temp - 26) / 20, s.temp > 42 ? 2 : s.temp >= 30 ? 1 : 0, s.temp.toFixed(1) + '℃', px, true);
+  });
+  if ($('more').open) updateMore(s, info.t);
+}
+Ehon.keys($('keys'), [['麹菌', 1, b => b.moko(0, 0, 25, 0, 5)], ['熱', 1, b => b.curl(0, 27, 54, 0, C.warm, 10)], ['布', 1, (b, c) => b.shape(() => c.roundRect(-27, -16, 54, 32, 5), '#cfe0ea', 6)]]);
+
+// ===== くわしく見る =====
+const CW = 620, CH = 260, cp = {l:34, r:34, t:14, b:24};
+const cx = h => cp.l + (h / END_H) * (CW - cp.l - cp.r);
+const yT = v => CH - cp.b - ((v - 26) / (46 - 26)) * (CH - cp.t - cp.b);
+const yG = v => CH - cp.b - (v / 100) * (CH - cp.t - cp.b);
+function drawChart(){
+  let s = '';
+  s += `<rect x="${cp.l}" y="${yT(40)}" width="${CW - cp.l - cp.r}" height="${yT(32) - yT(40)}" fill="#f6dfae" opacity=".75"/>`;
+  s += `<line x1="${cp.l}" y1="${yT(42)}" x2="${CW - cp.r}" y2="${yT(42)}" stroke="var(--red)" opacity=".7" stroke-dasharray="4 3"/>`;
+  s += `<text x="${CW - cp.r}" y="${yT(42) - 3}" fill="var(--red)" font-size="16" text-anchor="end">焼け 42℃</text>`;
+  for (let h = 0; h <= 45; h += 6) s += `<line x1="${cx(h)}" y1="${cp.t}" x2="${cx(h)}" y2="${CH - cp.b}" stroke="rgba(42,37,32,.1)"/><text x="${cx(h)}" y="${CH - cp.b + 17}" fill="var(--ink-dim)" font-size="16" text-anchor="middle">${h}</text>`;
+  for (const v of [30, 35, 40, 45]) s += `<text x="${cp.l - 5}" y="${yT(v) + 5}" fill="var(--ink-dim)" font-size="14" text-anchor="end">${v}</text>`;
+  const path = f => R.t.map((t, i) => (i ? 'L' : 'M') + cx(t).toFixed(1) + ' ' + f(R.s[i]).toFixed(1)).join(' ');
+  s += `<path d="${path(r => yG(r.growth))}" fill="none" stroke="var(--growth)" stroke-width="2"/>`;
+  s += `<path d="${path(r => yT(r.temp))}" fill="none" stroke="var(--temp)" stroke-width="2.5"/>`;
+  s += `<line id="ph" x1="${cp.l}" y1="${cp.t}" x2="${cp.l}" y2="${CH - cp.b}" stroke="var(--ink)" stroke-width="1.2" opacity=".7"/>`;
+  $('chart').innerHTML = s;
+}
+$('chart').addEventListener('click', ev => { const r = $('chart').getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * CW; pk.seek((x - cp.l) / (CW - cp.l - cp.r) * END_H); });
+function updateMore(s, t){
+  const el = $('ph'); if (el) { el.setAttribute('x1', cx(t)); el.setAttribute('x2', cx(t)); }
+  $('now').innerHTML = [['品温', s.temp.toFixed(1) + '℃'], ['ここまでの最高品温', s.maxT.toFixed(1) + '℃'], ['麹菌の育ち', Math.round(s.growth) + ' / 100'],
+    ['水分', Math.round(s.moisture)], ['糖化力（酵素）', Math.round(s.enzyme) + ' / 100'], ['布', s.cloth ? 'かけている' : '外している']]
+    .map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
+}
+function renderMore(){
+  const r = res, why = { burnt:'42℃を超えた時間が4時間以上', weak:'糖化力が45に届かない', fair:'42℃を超えた時間か最高品温が目安を超えた',
+    good: r.matched ? '焼けずに育った（糖化力は70に少し届かない）' : '焼けずに育ったが、型が狙いとちがう', best:'焼けずに育ち、型も狙いどおり' }[r.rank];
+  $('why2').innerHTML = `<b>${endOf(r).title}</b>：${why}`;
+  const hand = SCRIPT[preset][target].filter(o => o.a === 'ten').length;
+  $('cond').innerHTML = [['麹の型', STYLE[r.style] + (r.matched ? '（狙いどおり）' : '（狙いとちがう）')], ['糖化力（次の頁へ渡す値）', r.toka + ' / 100'],
+    ['最高品温', r.maxT.toFixed(1) + '℃'], ['42℃を超えた時間', r.overheatHr.toFixed(1) + '時間'], ['平均の水分', r.avgMoist.toFixed(1) + '（31以上で総破精）'], ['手入れの回数', hand + '回']]
+    .map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
+  $('prior').innerHTML = `<b>${riceSrc.chosen ? '選んだ米' : '今年の米'}</b>：${riceSrc.name}。${riceSrc.c}${riceSrc.d < 1 ? '硬い・淡麗な米は糖化力が出にくい。' : riceSrc.d > 1 ? '溶けやすい米は糖化力が乗りやすい。' : ''}（米の違いは、次の頁へ渡す糖化力にだけ効かせています）`;
+}
+$('more').addEventListener('toggle', () => pk.redraw());
+
+// ===== 狙いの切り替え =====
+const AIM_NOTE = { sou:'総破精（そうはぜ）：粒ごと白く。濃い酒むき', tsuki:'突き破精（つきはぜ）：表面はまばらに白く、中へ食い込む。軽い酒むき' };
+function markAim(){
+  $('aimSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.a === target ? 'true' : 'false'));
+  $('aimNote').textContent = AIM_NOTE[target];
+  $('careBtn').textContent = CARE_LABEL[target];
+}
+$('aimSeg').addEventListener('click', ev => { const b = ev.target.closest('button[data-a]'); if (!b || b.dataset.a === target) return; target = b.dataset.a; markAim(); build(true); });
+
+const pk = Kura.peek({
+  canvas: $('cv'), unit: '時間',
+  draw, interp, list: $('list'), end: $('end'), presets: $('ex'),
+  onPick: key => { preset = key; build(true); }, aspect: 16 / 11, seconds: 45, captionHold: 2.4,
+});
+markAim(); build(false);
+})();
 </script>
 </body>
 </html>

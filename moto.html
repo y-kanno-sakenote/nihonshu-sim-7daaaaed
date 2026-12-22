@@ -4,352 +4,353 @@
   <meta name="robots" content="noindex, nofollow">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>酛を、建てる。｜酒母の温度管理</title>
+<title>酛（もと）の中をのぞく｜酒母の微生物</title>
 <style>
-  :root{
-    --bg:#0b0a0d;--bg2:#141118;--ink:#f6f1e6;--ink-dim:#a8a091;
-    --blood:#ff2e17;--gold:#f2b43a;--foam:#fff7e6;--line:rgba(246,241,230,.14);
-    --yeast:#8ad36b;--acid:#f2b43a;--temp:#5fa8ff;--zatsu:#ff2e17;--warn:#ff9d2e;
-  }
+  :root{ --no2:#c2408c;--acid:#6f8a0e;--sugar:#b07d14;--etoh:var(--alc); }   /* 環境のグラフの線（この頁だけの物） */
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:"Hiragino Sans",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.6}
-  body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.5;mix-blend-mode:overlay;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-  .wrap{max-width:640px;margin:0 auto;padding:1.2rem}
-  .blood{color:var(--blood)}.gold{color:var(--gold)}
+  body{font-family:"Hiragino Sans",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:var(--gold)}
+  .wrap{max-width:1180px;margin:0 auto;padding:1rem 1rem 3rem}
+  header h1{font-size:clamp(1.3rem,5vw,1.8rem);font-weight:900;letter-spacing:.02em;line-height:1.3}
+  header p{color:var(--ink-dim);font-size:.86rem;margin-top:.3rem;max-width:44rem}
+  .pick{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem}
+  .seg{display:inline-flex;border:1px solid var(--edge);border-radius:100px;overflow:hidden}
+  .seg button{min-height:44px;background:transparent;color:var(--ink-dim);border:none;padding:0 1.1rem;font:inherit;font-weight:800;font-size:.84rem;cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--main);color:var(--on-main)}
+  .seg button:focus-visible{outline:2px solid var(--main);outline-offset:-2px}
+  .typenote{font-size:.78rem;color:var(--ink-dim)}
+  @media(max-width:480px){header p{line-height:1.55}}
+  h2.sub{font-size:.78rem;font-weight:800;letter-spacing:.08em;color:var(--gold);margin-bottom:.3rem}
+  .btn{display:inline-block;text-decoration:none;font-weight:800;color:var(--on-main);background:var(--main);border:none;border-radius:100px;cursor:pointer;box-shadow:0 8px 26px rgba(31,78,121,.24)}
+  .btn:hover{background:var(--main-hov)}
 
-  #intro{min-height:100svh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:2rem 1.4rem}
-  #intro .kick{letter-spacing:.4em;color:var(--gold);font-size:.72rem;font-weight:700;margin-bottom:1.2rem}
-  #intro h1{font-weight:900;font-size:clamp(2.2rem,9vw,3.6rem);line-height:1.1}
-  #intro p{color:var(--ink-dim);margin:1.6rem auto 0;max-width:27rem}
-  #intro .goal{border:1px solid var(--line);border-radius:14px;padding:1.1rem;margin:1.8rem auto 0;max-width:25rem;background:var(--bg2);text-align:left;font-size:.9rem}
-  #intro .goal b{color:var(--gold)}
-  .target-row{display:flex;gap:.7rem;margin:1.4rem auto 0;max-width:25rem}
-  .target-row .t{flex:1;border:1px solid var(--line);border-radius:12px;padding:.9rem;background:var(--bg2);cursor:pointer;font-size:.85rem}
-  .target-row .t.on{border-color:var(--blood);background:#1b1620}
-  .target-row .t b{display:block;font-size:1rem;margin-bottom:.2rem}
-  .btn{margin-top:1.6rem;display:inline-block;font-weight:800;letter-spacing:.1em;color:#0b0a0d;background:var(--blood);border:none;border-radius:100px;padding:1rem 2.2rem;cursor:pointer;font-size:.95rem;box-shadow:0 8px 26px rgba(255,46,23,.32)}
-  .btn:hover{background:#ff4526;transform:translateY(-2px)}
-  .btn:disabled{opacity:.35;cursor:not-allowed}
-
-  #game{display:none}
-  .topbar{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.7rem}
-  .topbar .hr{font-weight:900;font-size:1.05rem}
-  .topbar .hr b{color:var(--gold);font-family:Arial}
-  .topbar .phase{font-size:.82rem;color:var(--gold);font-weight:700}
-  .phasedesc{margin-top:.6rem;background:rgba(242,180,58,.06);border:1px solid rgba(242,180,58,.22);border-radius:10px;padding:.6rem .8rem;font-size:.8rem;line-height:1.6;color:var(--ink-dim)}
-  .phasedesc b{color:var(--ink)}
-  .chart-wrap{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:.7rem}
-  svg.chart{width:100%;height:auto;display:block}
-  .legend{display:flex;gap:1rem;flex-wrap:wrap;font-size:.72rem;margin-top:.4rem;color:var(--ink-dim)}
-  .legend i{width:14px;height:3px;border-radius:2px;display:inline-block;margin-right:.3rem;vertical-align:middle}
-  .guidetog{margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--temp);border-radius:100px;padding:.25rem .7rem;font-size:.7rem;font-weight:700;cursor:pointer}
-
-  .readout{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-top:.8rem}
-  .ro{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:.55rem;text-align:center}
-  .ro .l{font-size:.62rem;color:var(--ink-dim)}
-  .ro .v{font-weight:900;font-size:1.1rem;margin-top:.1rem}
-
-  .warn{margin-top:.8rem;border-radius:10px;padding:.7rem .9rem;font-size:.85rem;font-weight:700;display:none}
-  .warn.show{display:block}
-  .warn.danger{background:rgba(255,46,23,.14);border:1px solid var(--blood);color:#ff8a76}
-  .warn.caution{background:rgba(255,157,46,.12);border:1px solid var(--warn);color:var(--warn)}
-
-  .tempctl{margin-top:1rem;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:1rem}
-  .tempctl .row{display:flex;align-items:center;justify-content:center;gap:1.2rem}
-  .tempctl .big{font-weight:900;font-size:2.2rem;font-family:Arial;min-width:5rem;text-align:center}
-  .tempctl .big small{font-size:1rem;color:var(--ink-dim)}
-  .tbtn{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:1.5rem;font-weight:900;cursor:pointer}
-  .tbtn:hover{border-color:var(--blood);color:var(--blood)}
-  .tempctl .hint{text-align:center;font-size:.72rem;color:var(--ink-dim);margin-top:.5rem}
-
-  .actions{display:flex;gap:.7rem;margin-top:1rem}
-  .actions .btn{flex:1;margin:0;padding:.9rem;text-align:center}
-  .actions .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
-  .actions .btn.ghost:hover{border-color:var(--gold)}
-
-  #result{display:none;text-align:center}
-  #result .eyebrow{letter-spacing:.3em;color:var(--gold);font-size:.72rem;font-weight:800;margin-bottom:1rem}
-  #result .grade{font-weight:900;font-size:clamp(2rem,9vw,3rem)}
-  #result .stars{font-size:1.6rem;margin-top:.8rem;letter-spacing:.2em}
-  #result .comment{color:var(--ink);font-size:1.05rem;margin:1.2rem auto 0;max-width:28rem;font-weight:600}
-  #result .spec{display:grid;grid-template-columns:repeat(2,1fr);gap:.7rem;margin:1.8rem auto 0;max-width:24rem}
-  #result .spec .s{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:.8rem}
-  #result .spec .s .l{font-size:.66rem;color:var(--ink-dim)}
-  #result .spec .s .v{font-weight:900;font-size:1.15rem;margin-top:.15rem}
-  #result .bridge{margin:1.6rem auto 0;max-width:26rem;border:1px dashed rgba(242,180,58,.5);border-radius:12px;padding:1rem;font-size:.86rem;color:var(--gold);font-weight:700;background:rgba(242,180,58,.06)}
+  /* くわしく見る */
+  .more-in{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+  @media(min-width:900px){.more-in{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+  .card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:.85rem .9rem}
+  .card h3{font-size:.74rem;font-weight:800;letter-spacing:.08em;color:var(--gold);margin-bottom:.55rem}
+  .gauge{display:grid;grid-template-columns:4.6rem minmax(0,1fr) 3.9rem;gap:.45rem;align-items:center;font-size:.76rem;margin:.28rem 0}
+  .gauge .bar,.sp .bar{height:7px;border-radius:4px;background:var(--bg3);overflow:hidden}
+  .gauge .bar i,.sp .bar i{display:block;height:100%;border-radius:4px}
+  .gauge .v,.sp .v{text-align:right;font-family:ui-monospace,monospace;font-weight:700;font-size:.72rem}
+  .gauge .l{color:var(--ink-dim)}
+  .sp{display:grid;grid-template-columns:12px minmax(0,1fr) 3.6rem;gap:.45rem;align-items:center;font-size:.76rem;margin:.22rem 0}
+  .sp .dot{width:10px;height:10px;border-radius:50%}
+  .sp .nm{display:flex;flex-direction:column;gap:.15rem}
+  .sp.gone{color:var(--ink-faint)} .sp.gone .dot{opacity:.4}
+  svg.ch{width:100%;height:auto;display:block;cursor:pointer}
+  .legend{display:flex;flex-wrap:wrap;gap:.2rem .8rem;font-size:.72rem;color:var(--ink-dim);margin-top:.35rem}
+  .legend span{display:inline-flex;gap:.3rem;align-items:center}
+  .legend i{width:12px;height:3px;border-radius:2px;display:inline-block}
+  .cond{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.35rem .9rem;font-size:.76rem;margin-top:.7rem}
+  .cond div{display:flex;justify-content:space-between;gap:.5rem;border-bottom:1px solid var(--line);padding:.2rem 0}
+  .cond span{color:var(--ink-dim)}
+  .why2{font-size:.8rem;color:var(--ink-dim)}
+  .why2 b{color:var(--ink)}
+  .zukan{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.7rem}
+  .zk{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:.75rem .85rem;font-size:.78rem}
+  .zk h4{font-size:.86rem;display:flex;gap:.45rem;align-items:center;margin-bottom:.3rem}
+  .zk h4 i{width:11px;height:11px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px var(--edge)}
+  .zk p{color:var(--ink-dim);line-height:1.6}
+  .zk .src{font-size:.72rem;color:var(--ink-faint);margin-top:.35rem}
+  .foot{font-size:.76rem;color:var(--ink-dim);line-height:1.8}
+  .foot b{color:var(--ink)}
+  .foot p+p{margin-top:.5rem}
 </style>
+<link rel="stylesheet" href="shared.css">
 </head>
 <body>
+<nav class="road" id="road" data-here="moto" aria-label="造りの道のり"></nav>
+<script src="shared.js"></script>
+<script src="ehon.js"></script>
 
-<!-- INTRO -->
-<section id="intro">
-  <div class="kick">一麹 二酛 三造り ／ BUILDING THE MOTO</div>
-  <div style="display:flex;gap:.55rem;justify-content:center;font-size:.72rem;font-weight:800;letter-spacing:.08em;color:var(--ink-dim);margin-bottom:1.4rem"><span>① 麹</span><span>→</span><span class="blood">② 酛</span><span>→</span><span>③ 醪</span></div>
-  <h1>酛（もと）を、<span class="blood">建てる</span>。</h1>
-  <p>次は酒母（しゅぼ）＝酛。醪に入れる<b style="color:var(--ink)">元気な酵母を、大量に、雑菌を抑えて</b>育てる仕込み。守るのは<b style="color:var(--gold)">乳酸（酸）と品温</b>。酸が酵母を守り、温度が誰を育てるかを決める。</p>
-  <div class="goal">🎯 <b>ねらい</b>：雑菌を寄せつけず、元気な酵母をたっぷり湧かせる。<b>どの造りでいく？</b></div>
-  <div id="kojiCard"></div>
-  <div class="target-row">
-    <div class="t on" data-t="sokujo" onclick="pickType('sokujo',this)"><b>速醸（そくじょう）</b>乳酸を加えて手早く安全に。クセなく軽快。<br><span style="color:var(--ink-dim)">→ 最初から酸で守られる。温めて育てるだけ</span></div>
-    <div class="t" data-t="kimoto" onclick="pickType('kimoto',this)"><b>生酛・山廃</b>自然の乳酸菌を低温で育てる。濃醇で複雑。<br><span style="color:var(--ink-dim)">→ まず打瀬で酸を育て、それから暖気</span></div>
-  </div>
-  <div><button class="btn" onclick="startGame()">仕込み open！</button></div>
-</section>
+<main class="wrap">
+  <header>
+    <h1>酛（もと）の中をのぞく</h1>
+    <p>ほかの菌を抑えながら、小さなタンクで酵母を増やす工程。</p>
+  </header>
 
-<!-- GAME -->
-<section id="game"><div class="wrap">
-  <div class="topbar">
-    <div class="hr">経過 <b id="day">0</b> 日目</div>
-    <div class="phase" id="phase">仕込み</div>
-  </div>
-
-  <div class="chart-wrap">
-    <svg class="chart" id="chart" viewBox="0 0 620 280"></svg>
-    <div class="legend">
-      <span><i style="background:var(--yeast)"></i>酵母</span>
-      <span><i style="background:var(--acid)"></i>酸</span>
-      <span><i style="background:var(--temp)"></i>品温℃</span>
-      <button id="guideTog" class="guidetog" onclick="toggleGuide()">お手本：ON</button>
+  <div class="look">
+    <div class="look-pic">
+      <div class="pk light"><canvas id="cv" role="img" aria-label="酛のタンクの断面。菌が多いほど粒が多い。青い棒が亜硝酸をつくる菌、黄色の2つ玉と橙の棒が乳酸菌、赤紫の丸が野生酵母、緑の丸が清酒酵母、桃色の小さな玉が亜硝酸、灰色は消えていく菌、底の白い粒が米。右端は品温の目盛り"></canvas></div>
+      <div class="keys" id="keys"></div>
+    </div>
+    <div class="look-side">
+      <div class="pick">
+        <div class="seg" id="typeSeg" role="group" aria-label="酛の造り方">
+          <button type="button" data-t="kimoto">生酛</button><button type="button" data-t="sokujo">速醸</button>
+        </div>
+        <span class="typenote" id="typeNote"></span>
+      </div>
+      <div class="pk-ex" id="ex" role="group" aria-label="例">
+        <button type="button" data-p="textbook">うまくいく例</button>
+        <button type="button" data-p="noReducer">失敗例：亜硝酸がほとんどできない</button>
+        <button type="button" data-p="entero">失敗例：亜硝酸がすぐ消えてしまう</button>
+        <button type="button" data-p="warm">要注意例：打瀬（うたせ）が温かすぎる</button>
+      </div>
+      <div class="pk-end" id="end" aria-live="polite"></div>
+      <div class="navrow">
+        <span id="rcta"></span>
+      </div>
+    </div>
+    <div class="look-log">
+      <h2 class="sub">起きたこと</h2>
+      <ol class="pk-list" id="list"></ol>
     </div>
   </div>
 
-  <div class="phasedesc" id="phaseDesc"></div>
-
-  <div class="readout">
-    <div class="ro"><div class="l">酵母の湧き</div><div class="v" id="roY">1</div></div>
-    <div class="ro"><div class="l">酸（酵母を守る）</div><div class="v" id="roA">—</div></div>
-    <div class="ro"><div class="l">品温</div><div class="v" id="roT">20<small>℃</small></div></div>
-  </div>
-
-  <div class="warn" id="warn"></div>
-
-  <div class="tempctl">
-    <div class="row">
-      <button class="tbtn" onclick="adjT(-1)">▼</button>
-      <div class="big"><span id="temp">20</span><small>℃</small></div>
-      <button class="tbtn" onclick="adjT(1)">▲</button>
+  <details class="kw" id="more"><summary>くわしく見る</summary>
+    <div class="more-in">
+      <div class="card">
+        <h3>菌の数の移り変わり（対数）</h3>
+        <svg class="ch" id="chN" viewBox="0 0 640 250" role="img" aria-label="菌の数の移り変わりのグラフ。押すとその日へ飛ぶ"></svg>
+        <div class="legend" id="legN"></div>
+        <h3 style="margin-top:.9rem">環境の移り変わり</h3>
+        <svg class="ch" id="chE" viewBox="0 0 640 250" role="img" aria-label="品温・亜硝酸・酸度・アルコール・糖の移り変わりのグラフ。押すとその日へ飛ぶ"></svg>
+        <div class="legend">
+          <span><i style="background:var(--temp)"></i>品温 ℃</span><span><i style="background:var(--no2)"></i>亜硝酸 ppm</span>
+          <span><i style="background:var(--acid)"></i>酸度</span><span><i style="background:var(--etoh)"></i>アルコール %</span><span><i style="background:var(--sugar)"></i>糖 %</span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:1rem">
+        <div class="card"><h3>いまのタンクの環境</h3><div id="gauges"></div></div>
+        <div class="card"><h3>いまの菌の数（1gあたり）</h3><div id="species"></div></div>
+        <div class="card"><h3>模型の判定</h3><div class="why2" id="why2"></div><div class="cond" id="cond"></div></div>
+      </div>
     </div>
-    <div class="hint">▲＝暖気入れ（温める）／▼＝冷ます。明日の品温を決める</div>
-  </div>
+    <h3 class="sub" style="margin-top:1.2rem">菌の図鑑</h3>
+    <div class="zukan" id="zukan"></div>
+    <div class="card foot">
+      <p><b>このタンクについて</b><br>
+      菌どうしを直接つなぐ係数は使わず、菌は環境（品温・糖・硝酸・亜硝酸・酸度・アルコール）を変え、その環境で各菌が増えたり減ったりする、というしくみだけで動かしています。
+      菌の入れ替わりの順番、亜硝酸と酸度の目安、早湧きの4つの原因は赤本『清酒製造技術』第Ⅵ章、菌数・亜硝酸・酸度の推移は日本醸造協会誌の論文（佐藤ら2016、溝口2013、藤原ら2013、山本1989 ほか）に合わせました。
+      <b>既知の結果と矛盾しない「もっともらしいタンク」であって、実際のタンクの予測ではありません。</b></p>
+      <p>亜硝酸が野生酵母を抑えるしくみは、論文によって見解が分かれています（亜硝酸と乳酸の相乗とする説と、濃い糖と酸が主な原因とする説）。ここでは赤本の「亜硝酸・濃い糖・低温・酸の4つが重なると野生酵母が淘汰される」という説明をとっています。
+      どの例でも、酸が足りないときは杜氏が乳酸を足す処置を入れています。</p>
+      <p id="prior"></p>
+      <p>式と出典：<a href="v3/moto_eco.js">v3/moto_eco.js</a></p>
+    </div>
+  </details>
+</main>
 
-  <div class="actions">
-    <button class="btn ghost" onclick="advance()">1日 進める →</button>
-    <button class="btn" id="finishBtn" onclick="finish()" disabled>酛おろし（仕上げる）</button>
-  </div>
-</div></section>
-
-<!-- RESULT -->
-<section id="result"><div class="wrap">
-  <div class="eyebrow">建った、あなたの酛</div>
-  <div class="grade" id="rgrade"></div>
-  <div class="stars" id="rstars"></div>
-  <div class="comment" id="rcomment"></div>
-  <div class="spec" id="rspec"></div>
-  <div class="bridge" id="rbridge"></div>
-  <div id="rcta" style="margin-top:1.6rem"></div>
-  <div style="margin-top:1rem"><button class="btn" onclick="restart()" style="background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none">酛を建て直す</button></div>
-</div></section>
-
+<script src="v3/moto_eco.js"></script>
 <script>
-// ===== 酒母（酛）モデル 案A（赤本準拠に再校正 2026-07-14）=====
-// 典拠『清酒製造技術』(赤本) 第Ⅵ章：速醸=仕込温度18〜20℃・最高20℃・育成5日＋枯らし5日で計〜15日・使用時ボーメ7〜8。
-//   生酛=終始低温、初暖気は仕込4〜6日、打瀬で硝酸還元菌→乳酸を育て、膨れ品温15〜17℃、育成30日前後、打瀬中ボーメ12〜13。
-// 型: sokujo(速醸=乳酸添加・酸高スタート・安全・短期) / kimoto(生酛=酸ゼロから低温で育てる・長期・難)
-// 酵母は自己触媒的に増殖。乳酸菌は冷温(打瀬)でのみ酸を作る。酸ができる前に暖気すると野生酵母が早湧き(腐造)。
-// 出力: vigor(元気さ)→醪のt0/tau、acid(酸度)・amino(アミノ酸度)→味ラベル。
-const MK={ rY:0.62, kAcid:16, rZ:1.5, kAmino:3.2, kHeat:0.9, protectTh:50,
-  tOptY:22,tWidY:7, tOptL:10,tWidL:3.5, zWarmT0:11, zWarmSpan:11 };
-const g=(T,o,w)=>Math.exp(-Math.pow((T-o)/w,2));
+(function () {
+'use strict';
+const M = globalThis.MotoEco, SP = M.SPECIES, ORDER = M.ORDER;
+const $ = id => document.getElementById(id);
+const PRESETS = {
+  textbook:  { waterNitrate: 12, pseudo0: 2e3, enteroShare: 0.02, leuco0: 3e3, sakei0: 3e1, wild0: 3e3, film0: 1e3, utaseT: 6.5, firstDanki: 5, dankiRise: 0.75, kojiPower: 1, yeastDose: 3e6, labScarce: false, rescueLactic: true },
+};
+PRESETS.noReducer = { ...PRESETS.textbook, pseudo0: 3 };
+PRESETS.entero = { ...PRESETS.textbook, enteroShare: 0.8 };
+PRESETS.warm = { ...PRESETS.textbook, utaseT: 9.5 };
+const SOKUJO_FIX = { wild0: 3e3, yeastDose: 3e6, rescueLactic: true };   // 速醸は乱数を使わず1本に決める
 
-let type='sokujo', nutri=1.0;
-let day=0, temp=18, yeast=1, acid=62, zatsu=0.5, amino=3;
-let maxTemp=0, maxZatsu=0;
-let rec=[], showGuide=true, kojiInfo=null, vintage=null;
+// ---- 前の工程から受け取る値（URL のキーは読むだけ。名前と意味は変えない）----
+const _c = new URLSearchParams(location.search);
+const RICE = { yamada: '山田錦', gohyaku: '五百万石', miyama: '美山錦', omachi: '雄町' };
+const POLISHL = { daiginjo: '精米50%', ginjo: '精米60%', junmai: '精米70%' };
+const VINTAGES = ['穏やかな年', 'やわらかく溶けやすい年', '硬く溶けにくい年', '高タンパクの年', '小粒だが良質の年'];
+let riceName = null, riceParam = '', kojiInfo = null;
+if (_c.has('rice')) { const pl = POLISHL[_c.get('polish')]; riceName = (RICE[_c.get('rice')] || '山田錦') + (pl ? `・${pl}` : '');
+  const q = new URLSearchParams({ rice: _c.get('rice') }); if (_c.get('polish')) q.set('polish', _c.get('polish')); riceParam = q.toString(); }
+else { const v = parseInt(_c.get('vin')); if (isFinite(v) && v >= 0 && v < VINTAGES.length) { riceName = VINTAGES[v]; riceParam = `vin=${v}`; } }
+if (_c.has('toka')) { const tk = parseFloat(_c.get('toka')); if (isFinite(tk)) kojiInfo = { toka: Math.round(Math.max(0, Math.min(100, tk))), haze: _c.get('haze') === 'tsuki' ? 'tsuki' : 'sou' }; }
+let type = _c.get('moto') === 'sokujo' ? 'sokujo' : 'kimoto';   // brew から来た moto= を初期選択に
+let preset = 'textbook', sim = null;
 
-const $=s=>document.querySelector(s);
-const VINTAGES=['穏やかな年','やわらかく溶けやすい年','硬く溶けにくい年','高タンパクの年','小粒だが良質の年'];
-const RICE={yamada:'山田錦',gohyaku:'五百万石',miyama:'美山錦',omachi:'雄町'};
-const POLISHL={daiginjo:'精米50%',ginjo:'精米60%',junmai:'精米70%'};
-const _c=new URLSearchParams(location.search);
-let riceName=null, riceParam='';   // 米の名前と持ち回すクエリ
+// ---- 1画面目の言葉（模型の物語から専門の数字を外したもの。元の文は「くわしく見る」に残る）----
+const PLAIN = {
+  start: () => type === 'kimoto' ? '仕込み。麹や道具、仕込水から、いろいろな菌が入ってくる' : null,
+  add: () => type === 'kimoto' ? '亜硝酸が消えて酸も整ったので、温めて清酒酵母を加えた' : '仕込み。乳酸と清酒酵母を最初から入れる。乳酸が雑菌を抑える',
+  danki: () => '暖気（だき）を入れはじめた。湯を詰めた樽で、少しずつ温める',
+  leuco: () => '寒さに強い乳酸菌が先に増えてきた',
+  peak: () => '亜硝酸がいちばん多くなった。野生酵母には厳しい中身',
+  purge: () => '野生酵母がほぼいなくなった',
+  acid: () => null, rescue: () => null, shift: () => null,     // 細かいので1画面目には出さない
+};
+function plainEvents(s) {
+  const gone = s.story.find(e => e.kind === 'nitrite0'), add = s.story.find(e => e.kind === 'add');
+  const soon = gone && add && add.t - gone.t < 1;     // すぐ後に酵母を加える時は、「亜硝酸が消えて…加えた」の1行だけにする
+  return s.story.filter(e => e.kind !== 'end' && !(soon && e === gone)).map(e => {
+    let text = PLAIN[e.kind] ? PLAIN[e.kind]() : e.text;
+    if (e.kind === 'add' && type === 'kimoto' && !/^亜硝酸が消えて/.test(e.text)) text = '日数の限りが来たので、温めて清酒酵母を加えた';
+    else if (e.kind === 'add' && type === 'kimoto' && !soon) text = '酸が整ったので、温めて清酒酵母を加えた';     // 亜硝酸がほとんど出なかった時・ずっと前に消えていた時
+    return text == null ? null : { t: e.t, kind: e.kind, text: text.replace(/（[^）]*\d[^）]*）/g, '') };
+  }).filter(Boolean);
+}
+// 結末の一言。kind は ok／warn／ng（次の頁へ渡す値もこれで決める）
+function endOf(s) {
+  const v = s.verdict;
+  if (!v.ok) return { kind: 'ng', title: v.label === '湧き遅れ' ? '失敗（湧き遅れ）' : v.label === '早湧き' ? '失敗（早湧き）' : '失敗',
+    text: v.label === '湧き遅れ' ? '酵母を入れても、なかなか増えなかった。'
+        : v.label === '早湧き' ? '野生酵母を抑えきれず、勝手に湧いてしまった。' : '野生酵母が混ざってしまった。' };
+  if (v.warn) return { kind: 'warn', title: '要注意', text: '主役は清酒酵母になったが、野生酵母が少し生き残った。' };
+  return { kind: 'ok', title: 'うまくいった', text: type === 'kimoto' ? '野生酵母は酵母を入れる前にほぼいなくなり、入れた清酒酵母が主役になった。' : '最初に入れた清酒酵母が、数で勝った。' };
+}
 
-// 前工程（米・麹）の受け取り。米(vin or rice/polish)を持ち回す。酒母型(moto)があれば初期選択。
-(function initKoji(){
-  if(_c.has('rice')){ const rn=RICE[_c.get('rice')]||'山田錦'; const pl=POLISHL[_c.get('polish')];
-    riceName=rn+(pl?`・${pl}`:''); const q=new URLSearchParams({rice:_c.get('rice')}); if(_c.get('polish'))q.set('polish',_c.get('polish')); riceParam=q.toString(); }
-  else { const v=parseInt(_c.get('vin')); if(isFinite(v)&&v>=0&&v<VINTAGES.length){ vintage=v; riceName=VINTAGES[v]; riceParam=`vin=${v}`; } }
-  const mt=_c.get('moto'); if(mt==='sokujo'||mt==='kimoto') type=mt;   // brewの酒母型を初期選択
-  if(!_c.has('toka')) return;
-  let toka=parseFloat(_c.get('toka')); if(!isFinite(toka)) return;
-  toka=Math.max(0,Math.min(100,toka));
-  const haze=_c.get('haze')==='tsuki'?'tsuki':'sou';
-  nutri=Math.max(0.5,Math.min(1.2,toka/76));
-  kojiInfo={toka:Math.round(toka),haze};
+// ---- 計算して記録を載せる ----
+function build(play) {
+  const c = type === 'kimoto' ? M.generate(1, 'kimoto', { ...PRESETS[preset] }) : M.generate(1, 'sokujo', SOKUJO_FIX);
+  sim = M.simulate(c, { recEvery: 0.1 });
+  const end = endOf(sim);
+  pk.load({ t: sim.rec.map(r => r.t), s: sim.rec }, plainEvents(sim), end, { play });
+  pk.mark(type === 'kimoto' ? preset : '');
+  drawCharts(); renderMore(); setNext(end.kind);
+}
+
+// ---- 次の頁（play.html）へ渡す値 ----
+// vigor/acid/amino は旧 moto.html と同じ尺度（どれも0〜100）。acid・amino は旧頁の温度のお手本どおりに旧模型を回した値（速醸 62・30／生酛 70・42）、
+// vigor は旧頁の評価の境（会心85・よい65）に合わせて うまくいった=85／要注意=65／失敗=30 とした。
+const HAND = { ok: 85, warn: 65, ng: 30 }, BASE = { sokujo: { acid: 62, amino: 30 }, kimoto: { acid: 70, amino: 42 } };
+function setNext(kind) {
+  const p = new URLSearchParams(riceParam);
+  if (kojiInfo) { p.set('toka', kojiInfo.toka); p.set('haze', kojiInfo.haze); }
+  for (const k of ['yeast', 'temp', 'fin']) if (_c.get(k)) p.set(k, _c.get(k));   // この頁では使わず、先へ渡すだけ
+  p.set('moto', type); p.set('vigor', HAND[kind]); p.set('acid', BASE[type].acid); p.set('amino', BASE[type].amino);
+  $('rcta').innerHTML = `<a class="btn" href="play.html?${p.toString()}">醪へ進む</a>`;
+}
+
+// ---- 補間（菌は桁で、環境はそのまま）----
+const lerp = (a, b, f) => a + (b - a) * f, lg = v => v < 1 ? -1 : Math.log10(v);
+function interp(a, b, f, t) {
+  const N = {}, E = {};
+  for (const k of ORDER) { const v = lerp(lg(a.N[k]), lg(b.N[k]), f); N[k] = v < 0 ? 0 : Math.pow(10, v); }
+  for (const k in a.E) E[k] = lerp(a.E[k], b.E[k], f);
+  const D = {}; for (const k of ORDER) D[k] = lg(b.N[k]) - lg(a.N[k]);   // 増えているか減っているか（消えていく菌の灰色に使う）
+  return { t, N, D, E, T: sim.tempAt(t), pH: M.pHof(E.acid), danki: sim.dankiAt(t), fermRate: (b.E.ethanol - a.E.ethanol) / ((b.t - a.t) || 0.1) };
+}
+
+// ---- 絵：酛のタンクの中（部品と画風は ehon.js。菌の数は桁で個数にする）----
+const { cl: c01, mix, sm, K, TAU } = Ehon;
+const BODY = { pseudo: '#9ed3ea', entero: '#7f9fe0', leuco: '#f7cf6b', sakei: '#f0a35a', wild: '#c98bc0', sake: K.yeast }, GONE = '#b4b0a6', NO2 = '#ef7fae';
+// 菌の形：棒（硝酸還元菌・乳酸桿菌）・2つ玉（乳酸球菌）・丸に芽（酵母）
+function germ(b, c, k, col) {
+  if (k === 'pseudo' || k === 'entero') { b.shape(() => c.roundRect(-21, -10, 42, 20, 10), col); b.line(() => { c.moveTo(-9, -2); c.lineTo(2, -2); }, 3); }
+  else if (k === 'sakei') b.shape(() => c.roundRect(-27, -8.5, 54, 17, 8.5), col);
+  else if (k === 'leuco') { b.shape(() => c.arc(10, 0, 11, 0, TAU), col); b.shape(() => c.arc(-10, 0, 11, 0, TAU), col); }
+  else { const r = k === 'sake' ? 21 : 17, z = r / 33; b.shape(() => c.arc(27 * z, -25 * z, 15 * z, 0, TAU), col); b.shape(() => c.arc(0, 0, r, 0, TAU), col); b.line(() => c.arc(0, 0, 21 * z, 3.5, 4.6)); }
+}
+const PER = 7, FLOAT = ['pseudo', 'entero', 'leuco', 'sakei', 'wild', 'sake'], many = n => n < 1 ? 0 : c01((Math.log10(n) - .5) / 8.5) * PER;   // 1gに約10^9でいっぱい。産膜酵母は「くわしく見る」だけに出す
+// 置き場：横9×縦5の升目へ、まだ空いている所・同じ種類から遠い所を順に選ぶ（酵母どうしも離す）
+const CELL = (() => { const P = [], out = {}, y = s => s === 'sake' || s === 'wild';
+  for (let i = 0; i < PER; i++) FLOAT.forEach(s => { let best = null, bd = -1;
+    for (let q = 0; q < 45; q++) { if (P.some(p => p.q === q)) continue; const a = q % 9, d = Math.floor(q / 9);
+      const m = Math.min(9, ...P.map(p => Math.hypot(a - p.a, d - p.d) * (p.s === s || y(s) && y(p.s) ? .45 : 1))) + (q * 7 % 5) * .02; if (m > bd) { bd = m; best = { q, a, d, s }; } }
+    P.push(best); (out[s] = out[s] || []).push(best); });
+  return out; })();
+let st = {};
+function draw(c, W, H, fr, now, info) {
+  if (info.fresh) st = {};
+  const still = info.still, k = still || info.fresh ? 1 : Math.min(1, info.dt * 4), t = still ? 0 : now / 1000, act = Math.min(1, fr.fermRate / 3);
+  Ehon.stage(c, W, H, 500, false, [.8, 150, 150], (b, w, px) => {
+    const L = 44, R = w - 128, T = 78, B = 474, S = 132, bw = R - L - 56, g = Ehon.brush(c, false, .5);   // g＝小さい菌むけに、色のずれを半分にした部品
+    c.save(); c.beginPath(); b.pot(L, R, T, B, 56); c.closePath(); c.fillStyle = K.air; c.fill(); c.clip();
+    b.wave(L, R, S, 2 + 4 * act, t, B + 20, Ehon.hex(K.liq0, K.liq1, .3));
+    const nR = Math.max(7, Math.round((R - L - 60) / 62));
+    Ehon.slots(st, 'rice', nR, Math.max(0, fr.E.pool) / 32 * nR, k).forEach((z, i) => b.at(L + 30 + (R - L - 60) * (Ehon.spread(i, nR) + .5) / nR, 452 + (i * 7 % 5 - 2) * 2, z, (i * 37 % 11 - 5) * .1, () => b.rice(24, 14.5)));
+    Ehon.slots(st, 'no2', 12, fr.E.nitrite, k).forEach((z, i) => b.at(L + 34 + (R - L - 68) * ((i * .618 + .13) % 1) + Math.sin(t + i) * 5, 176 + (i * 97 % 250) + Math.cos(t * .9 + i) * 5, z, 0, () => g.shape(() => c.arc(0, 0, 9, 0, TAU), NO2, 3.5)));
+    FLOAT.forEach(s => { const dn = fr.D[s] < -.002; Ehon.slots(st, s, PER, many(fr.N[s]), k).forEach((z, i) => {   // 横9×縦5の升目へ、種類が固まらないように置く
+      const { q, a, d } = CELL[s][i], move = s === 'sake' || s === 'wild' ? 1 : 1.6;
+      b.at(L + 28 + bw * (a + .5) / 9 + Math.sin(t * .7 * move + q * 2.1) * 6, 176 + d * 55 + (a % 2) * 20 + Math.cos(t * .6 * move + q * 1.6) * 5, z, s === 'sake' || s === 'wild' ? Math.sin(t * .6 + q) * .15 : q * 1.3 + Math.sin(t * .5 + q) * .3, () => germ(g, c, s, dn && z < .97 ? GONE : BODY[s])); }); });
+    b.waveLine(L, R, S, 2 + 4 * act, t);
+    c.restore();
+    b.line(() => b.pot(L, R, T, B, 56), 7); b.line(() => { c.moveTo(L - 15, T); c.lineTo(L, T); c.moveTo(R, T); c.lineTo(R + 15, T); }, 7);
+    const dk = Ehon.slots(st, 'danki', 1, sim.c.type === 'kimoto' && sim.addT != null && info.t >= sim.c.firstDanki && info.t < sim.addT ? 1 : 0, k)[0];     // 暖気樽：初暖気から酵母を加えるまで。実際は毎日出し入れするが、ちらつくので入れたままの絵にする
+    if (dk > .02) { const x = R - 92, y = mix(-190, 0, dk); c.save(); c.translate(x, y);
+      b.line(() => c.arc(0, 52, 26, Math.PI, 0), 6); b.shape(() => c.roundRect(-38, 52, 76, 168, 12), K.wood); b.line(() => { c.moveTo(-38, 84); c.lineTo(38, 84); c.moveTo(-38, 188); c.lineTo(38, 188); }, 5);
+      c.fillStyle = K.ink; c.font = '800 ' + Math.max(24, 12 * px) + 'px "Hiragino Sans","Yu Gothic",sans-serif'; c.textAlign = 'center'; c.fillText('暖気', 0, 146); c.textAlign = 'left';
+      [-1, 1].forEach(d => { b.curl(d * 58, 196, 40, t + d, K.warm, 5.5); }); c.restore(); }
+    Ehon.thermo(c, b, w - 56, 118, 462, fr.T / 25, fr.T > 12 ? 1 : 0, Math.round(fr.T) + '℃', px, false);
+  });
+  if ($('more').open) updateMore(fr, info.t);
+}
+
+// ---- 1画面目の凡例（絵と同じ形と色）----
+const two = (p, q) => (b, c) => { b.at(-1, -13, .95, 0, () => germ(b, c, p, BODY[p])); b.at(-1, 14, .95, 0, () => germ(b, c, q, BODY[q])); };
+Ehon.keys($('keys'), [['亜硝酸をつくる菌', 1, two('pseudo', 'entero')], ['乳酸菌', 1, two('leuco', 'sakei')], ['野生酵母', 1.1, (b, c) => b.at(-5, 5, 1, 0, () => germ(b, c, 'wild', BODY.wild))], ['清酒酵母', .95, (b, c) => b.at(-6, 6, 1, 0, () => germ(b, c, 'sake', BODY.sake))],
+  ['亜硝酸', 1, (b, c) => b.shape(() => c.arc(0, 0, 13, 0, TAU), NO2, 6)], ['消えていく菌', 1, (b, c) => germ(b, c, 'pseudo', GONE)], ['米', .95, b => b.rice(27, 17)]]);
+
+// ---- くわしく見る ----
+// 明るい地のグラフと棒むけに、絵の中の粒（SP の color）と同じ色味のまま濃くした色
+const INK = { pseudo: '#2b86bd', entero: '#3d63d6', leuco: '#a07c00', sakei: '#c25e00', wild: '#9455c4', film: '#6f757b', sake: '#1f8f57' };
+const GAUGES = [
+  { k: 'T', l: '品温', max: 24, c: 'var(--temp)', f: fr => fr.T, u: v => v.toFixed(1) + '℃' },
+  { k: 'sugar', l: '糖', max: 30, c: 'var(--sugar)', f: fr => fr.E.sugar, u: v => v.toFixed(1) + '%' },
+  { k: 'acid', l: '酸度', max: 12, c: 'var(--acid)', f: fr => fr.E.acid, u: v => v.toFixed(2) },
+  { k: 'pH', l: 'pH', max: 7, c: 'var(--acid)', f: fr => fr.pH, u: v => v.toFixed(2), inv: true },
+  { k: 'no2', l: '亜硝酸', max: 30, c: 'var(--no2)', f: fr => fr.E.nitrite, u: v => v.toFixed(1) + 'ppm' },
+  { k: 'et', l: 'アルコール', max: 16, c: 'var(--etoh)', f: fr => fr.E.ethanol, u: v => v.toFixed(1) + '%' },
+];
+$('gauges').innerHTML = GAUGES.map(g => `<div class="gauge"><span class="l">${g.l}</span><span class="bar"><i id="g_${g.k}" style="background:${g.c}"></i></span><span class="v" id="gv_${g.k}"></span></div>`).join('');
+$('species').innerHTML = ORDER.map(k => `<div class="sp" id="sp_${k}"><span class="dot" style="background:${INK[k]}"></span><span class="nm">${SP[k].short}<span class="bar"><i id="sb_${k}" style="background:${INK[k]}"></i></span></span><span class="v" id="sv_${k}"></span></div>`).join('');
+$('zukan').innerHTML = ORDER.map(k => `<div class="zk"><h4><i style="background:${INK[k]}"></i>${SP[k].name}</h4><p>${SP[k].note}</p><div class="src">出典：${SP[k].src}</div></div>`).join('');
+$('legN').innerHTML = ORDER.map(k => `<span><i style="background:${INK[k]}"></i>${SP[k].short}</span>`).join('');
+function updateMore(fr, t) {
+  for (const g of GAUGES) { const v = g.f(fr); $('g_' + g.k).style.width = Math.max(0, Math.min(100, 100 * (g.inv ? (7 - v) / 3.5 : v / g.max))) + '%'; $('gv_' + g.k).textContent = g.u(v); }
+  for (const k of ORDER) { const n = fr.N[k], l = n < 1 ? 0 : Math.log10(n);
+    $('sb_' + k).style.width = Math.min(100, l / 9.2 * 100) + '%'; $('sv_' + k).textContent = n < 1 ? 'いない' : '10^' + l.toFixed(1);
+    $('sp_' + k).classList.toggle('gone', n < 1); }
+  for (const id of ['phN', 'phE']) { const el = $(id); if (el) { el.setAttribute('x1', cx(t)); el.setAttribute('x2', cx(t)); } }
+}
+function renderMore() {
+  const v = sim.verdict, c = sim.c;
+  $('why2').innerHTML = `<b>${v.label}</b>：${v.why}`;
+  const cond = c.type === 'kimoto' ? [
+    ['仕込水の硝酸', c.waterNitrate < 3 ? `${c.waterNitrate.toFixed(1)}ppm（ほぼなし）` : `${c.waterNitrate.toFixed(0)}ppm`],
+    ['硝酸還元菌', c.pseudo0 < 50 ? 'ほとんどいない' : c.enteroShare > 0.3 ? `亜硝酸を壊す型が${Math.round(c.enteroShare * 100)}%` : 'Pseudomonas 型が主体'],
+    ['乳酸菌', c.labScarce ? '少ない' : 'ふつう'],
+    ['打瀬の品温', c.utaseT.toFixed(1) + '℃'], ['初暖気', c.firstDanki.toFixed(1) + '日目'],
+    ['野生酵母（最初）', '10^' + Math.log10(c.wild0).toFixed(1) + '/g'],
+  ] : [['乳酸', '最初に添加（酸度3.0）'], ['清酒酵母', '最初に10^' + Math.log10(c.yeastDose * 2).toFixed(1) + '/g'], ['野生酵母（最初）', '10^' + Math.log10(c.wild0).toFixed(1) + '/g']];
+  $('cond').innerHTML = cond.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
+  let pr = '';
+  if (riceName) pr += `前の工程から：${_c.has('rice') ? '選んだ米' : '今年の米'}＝${riceName}`;
+  if (kojiInfo) pr += `${pr ? '／' : '前の工程から：'}麹の糖化力 ${kojiInfo.toka}（${kojiInfo.haze === 'sou' ? '総破精' : '突き破精'}）。この頁の模型は麹の値を使わず、そのまま醪へ渡す`;
+  $('prior').textContent = pr; $('prior').hidden = !pr;
+}
+const CW = 640, CH = 250, cp = { l: 40, r: 12, t: 10, b: 26 };
+const cx = d => cp.l + d / sim.days * (CW - cp.l - cp.r);
+function axes(yTicks, yf) { let s = ''; for (let d = 0; d <= sim.days; d += (sim.days > 20 ? 5 : 2)) s += `<line x1="${cx(d)}" y1="${cp.t}" x2="${cx(d)}" y2="${CH - cp.b}" stroke="rgba(42,37,32,.1)"/><text x="${cx(d)}" y="${CH - 8}" fill="var(--ink-dim)" font-size="11" text-anchor="middle">${d}日</text>`;
+  for (const [v, lab] of yTicks) s += `<line x1="${cp.l}" y1="${yf(v)}" x2="${CW - cp.r}" y2="${yf(v)}" stroke="rgba(42,37,32,.1)"/><text x="${cp.l - 5}" y="${yf(v) + 3}" fill="var(--ink-dim)" font-size="11" text-anchor="end">${lab}</text>`; return s; }
+const path = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+function drawCharts() {
+  const R = sim.rec, yN = v => CH - cp.b - (Math.max(0, v) / 9.5) * (CH - cp.t - cp.b);
+  let s = axes([[0, '1'], [3, '10³'], [6, '10⁶'], [9, '10⁹']], yN);
+  if (sim.addT && sim.c.type === 'kimoto') s += `<line x1="${cx(sim.addT)}" y1="${cp.t}" x2="${cx(sim.addT)}" y2="${CH - cp.b}" stroke="var(--ok)" stroke-dasharray="3 3"/><text x="${cx(sim.addT) + 4}" y="${cp.t + 10}" fill="var(--ok)" font-size="11">酵母を添加</text>`;
+  for (const k of ORDER) s += `<path d="${path(R.filter((r, i) => i % 2 === 0).map(r => [cx(r.t), yN(r.N[k] < 1 ? 0 : Math.log10(r.N[k]))]))}" fill="none" stroke="${INK[k]}" stroke-width="2"/>`;
+  s += `<line id="phN" x1="${cp.l}" y1="${cp.t}" x2="${cp.l}" y2="${CH - cp.b}" stroke="var(--ink)" stroke-width="1.2" opacity=".7"/>`;
+  $('chN').innerHTML = s;
+  const mx = { T: 25, nitrite: Math.max(10, Math.ceil(sim.peak.v / 5) * 5), acid: Math.max(5, Math.ceil(Math.max(...R.map(r => r.E.acid)))), ethanol: 16, sugar: 30 };
+  const yE = f => CH - cp.b - f * (CH - cp.t - cp.b);
+  let e = axes([[0, '0'], [0.5, '½'], [1, '最大']], yE);
+  const ser = [['T', 'var(--temp)', r => sim.tempAt(r.t) / mx.T], ['sugar', 'var(--sugar)', r => r.E.sugar / mx.sugar], ['nitrite', 'var(--no2)', r => r.E.nitrite / mx.nitrite],
+               ['acid', 'var(--acid)', r => r.E.acid / mx.acid], ['ethanol', 'var(--etoh)', r => r.E.ethanol / mx.ethanol]];
+  for (const [k, c, f] of ser) e += `<path d="${path(R.map(r => [cx(r.t), yE(Math.min(1.02, f(r)))]))}" fill="none" stroke="${c}" stroke-width="${k === 'nitrite' || k === 'acid' ? 2.4 : 1.6}"/>`;
+  e += `<text x="${CW - cp.r}" y="${cp.t + 10}" fill="var(--ink-dim)" font-size="11" text-anchor="end">最大＝品温25℃・亜硝酸${mx.nitrite}ppm・酸度${mx.acid}・アル16%・糖30%</text>`;
+  e += `<line id="phE" x1="${cp.l}" y1="${cp.t}" x2="${cp.l}" y2="${CH - cp.b}" stroke="var(--ink)" stroke-width="1.2" opacity=".7"/>`;
+  $('chE').innerHTML = e;
+}
+for (const id of ['chN', 'chE']) $(id).addEventListener('click', ev => { const r = $(id).getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * CW; pk.seek((x - cp.l) / (CW - cp.l - cp.r) * sim.days); });
+$('more').addEventListener('toggle', () => pk.redraw());
+
+// ---- 造り方の切り替え ----
+const NOTE = { kimoto: '生酛（きもと）：自然の乳酸菌に酸をつくらせる。日数は長め', sokujo: '速醸（そくじょう）：乳酸を最初から入れる。手早い' };
+function markType() {
+  $('typeSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === type ? 'true' : 'false'));
+  $('typeNote').textContent = NOTE[type];
+  $('ex').hidden = type !== 'kimoto';
+}
+$('typeSeg').addEventListener('click', ev => { const b = ev.target.closest('button[data-t]'); if (!b || b.dataset.t === type) return; type = b.dataset.t; markType(); build(true); });
+
+const pk = Kura.peek({
+  canvas: $('cv'), unit: '日',
+  draw, interp, list: $('list'), end: $('end'), presets: $('ex'),
+  onPick: key => { preset = key; build(true); }, aspect: 16 / 11, seconds: 45,
+});
+markType(); build(false);
 })();
-function renderKojiCard(){
-  const el=$('#kojiCard'); if(!el) return;
-  let html='';
-  if(riceName){ html+=`<div class="goal" style="border-color:var(--gold);margin-top:1.2rem">🌾 <b>${_c.has('rice')?'選んだ米':'今年の米'}</b>：<b class="gold">${riceName}</b></div>`; }
-  if(kojiInfo){
-    const hazeName=kojiInfo.haze==='sou'?'総破精':'突き破精';
-    const n = nutri>=1.05?'糖化力たっぷり＝酵母の栄養が豊富。よく湧く。'
-            : nutri<=0.75?'糖化力が弱め＝栄養不足で酵母が伸びにくい。':'標準的な栄養。';
-    html+=`<div class="goal" style="border-color:var(--gold);margin-top:.6rem">🌾 <b>前工程の麹</b>：糖化力 <b class="gold">${kojiInfo.toka}</b> ／ ${hazeName}<br>`+
-      `<span style="color:var(--ink-dim);font-size:.82rem">→ この糖化力が酛の栄養になる。${n}</span></div>`;
-  }
-  el.innerHTML=html;
-}
-
-function pickType(t,el){ type=t; document.querySelectorAll('.target-row .t').forEach(x=>x.classList.toggle('on',x===el)); }
-// brewからの酒母型指定をUIに反映
-(function initTypeUI(){ document.querySelectorAll('.target-row .t').forEach(x=>x.classList.toggle('on',x.dataset.t===type)); })();
-function toggleGuide(){ showGuide=!showGuide; $('#guideTog').textContent='お手本：'+(showGuide?'ON':'OFF'); draw(); }
-
-// 型ごとの初期値・お手本（赤本準拠）
-function idealT(d){
-  if(type==='sokujo'){ return d<4 ? 18+d*0.5 : 20; }                       // 速醸：18→20℃で保持（最高20℃）
-  return d<7 ? 8 : (d<12 ? 8+(d-7)*1.8 : (d<24?17:18));                    // 生酛：打瀬7日(冷)→暖気で15-17→終盤18
-}
-const maxDay=()=> type==='sokujo'?15:32;                                    // 速醸〜15日 / 生酛〜30日
-
-function startGame(){
-  yeast=1; zatsu=0.5; day=0; maxTemp=0; maxZatsu=0;
-  acid = type==='sokujo'?62:5;
-  amino = type==='kimoto'?8:3;
-  temp = type==='sokujo'?18:8;
-  rec=[{day:0,temp,yeast,acid,zatsu}];
-  $('#temp').textContent=temp;
-  $('#intro').style.display='none'; $('#game').style.display='block';
-  draw(); refresh();
-}
-function adjT(d){ temp=Math.max(5,Math.min(28,temp+d)); $('#temp').textContent=temp; }
-
-function stepDay(){
-  const dt=0.1;
-  for(let i=0;i<10;i++){
-    yeast += MK.rY*yeast*g(temp,MK.tOptY,MK.tWidY)*nutri*(1-yeast/100)*dt;
-    if(type==='kimoto') acid += MK.kAcid*g(temp,MK.tOptL,MK.tWidL)*(1-acid/95)*dt;   // 乳酸菌は冷温のみ
-    const lowA=Math.max(0,(MK.protectTh-acid)/MK.protectTh);
-    const warmth=Math.max(0,Math.min(1,(temp-MK.zWarmT0)/MK.zWarmSpan));             // 打瀬(冷)=0、昇温で野生酵母/雑菌が活発
-    zatsu += MK.rZ*zatsu*warmth*lowA*(1-zatsu/100)*dt;                               // 酸不足×昇温=早湧き
-    amino += MK.kAmino*(0.35+g(temp,MK.tOptY,MK.tWidY)*0.65)*(1-amino/100)*dt;
-    if(temp>22){ yeast -= MK.kHeat*(temp-22)*yeast/100*dt; if(yeast<0)yeast=0; }      // 22℃超で酛焼け（赤本：最高20℃）
-    if(temp>maxTemp)maxTemp=temp;
-    if(zatsu>maxZatsu)maxZatsu=zatsu;
-  }
-  day+=1;
-  rec.push({day,temp,yeast,acid,zatsu});
-}
-function advance(){ if(day>=maxDay())return; stepDay(); draw(); refresh(); }
-
-function phaseName(){
-  if(type==='kimoto'){ if(day<7)return'打瀬（酸を育てる）'; if(day<12)return'暖気入れ'; if(yeast<70)return'酵母育成'; return'湧付き'; }
-  if(day<2)return'仕込み'; if(day<5)return'湧付き前'; if(yeast<70)return'酵母育成'; return'湧付き';
-}
-// 各工程の解説（赤本 第Ⅵ章準拠）
-function phaseDesc(){
-  if(type==='kimoto'){
-    if(day<7)  return'<b>打瀬（うたせ）</b>：低温（〜9℃）で寝かせる。硝酸還元菌→乳酸菌の順に働き、乳酸（酸）が育つ。この酸が後で酵母を雑菌から守る。焦って温めない。';
-    if(day<12) return'<b>暖気入れ（だき）</b>：暖気樽で少しずつ昇温。酸ができたのを見計らって、酵母が動ける温度へ。早すぎると野生酵母に負ける（早湧き）。';
-    if(yeast<70)return'<b>酵母育成</b>：15〜17℃で酵母が旺盛に増殖。炭酸ガスで物料が膨れてくる（膨れ）。';
-    return'<b>湧付き</b>：酵母が最高潮に湧いた。使用時ボーメ7〜8が目安。よく湧いた酛は醪で力強く発酵する。';
-  }
-  if(day<2)   return'<b>仕込み</b>：乳酸をあらかじめ添加。最初から酸で守られ、安全・手早い（速醸＝速く醸す）。';
-  if(day<5)   return'<b>湧付き前</b>：18〜20℃で酵母を育てる。生酛の微生物の遷移を省いた分、短期間で仕上がる。';
-  if(yeast<70)return'<b>酵母育成</b>：酵母が増殖し膨れてくる。品温は最高20℃前後まで。';
-  return'<b>湧付き</b>：酵母が湧きそろった。使用時ボーメ7〜8が目安。育成5日＋枯らし5日で計〜15日。';
-}
-function vigorOf(){ return Math.max(0,Math.min(100, yeast*(1-0.9*zatsu/100))); }
-
-function refresh(){
-  $('#day').textContent=day;
-  $('#phase').textContent=phaseName();
-  $('#phaseDesc').innerHTML=phaseDesc();
-  $('#roY').textContent=Math.round(yeast);
-  $('#roA').textContent=Math.round(acid);
-  $('#roT').innerHTML=temp+'<small>℃</small>';
-  const enough = (type==='sokujo'? day>=11 : day>=24) || yeast>=85;
-  $('#finishBtn').disabled = !enough;
-  checkWarn();
-}
-function checkWarn(){
-  const w=$('#warn'); let msg='',cls='';
-  if(zatsu>25){ msg='🦠 野生酵母が早湧き！酸ができる前に温めた？ このままだと腐造。';cls='danger'; }
-  else if(type==='kimoto' && acid<MK.protectTh && temp>12 && yeast<40){ msg='⚠ まだ酸が足りない。暖気は酸ができてから。温めると野生酵母に負ける。';cls='caution'; }
-  else if(temp>22){ msg='🔥 熱すぎる。酵母が弱る（焼け酛）。酒母は最高20℃前後で。';cls='caution'; }
-  else if(day>5 && yeast<12 && temp<11){ msg='❄ 冷たすぎて酵母が動かない。（酸ができたら）暖気を入れて育てよう。';cls='caution'; }
-  else if(yeast>=85){ msg='✅ よく湧いた。酛おろし（仕上げ）の頃合い。';cls='caution'; }
-  if(msg){w.textContent=msg;w.className='warn show '+cls;}else{w.className='warn';}
-}
-
-function draw(){
-  const svg=$('#chart'),W=620,H=280,pad={l:34,r:38,t:14,b:24},XM=maxDay();
-  const x=d=>pad.l+(d/XM)*(W-pad.l-pad.r);
-  const yL=v=>H-pad.b-((v-0)/100)*(H-pad.t-pad.b);         // 酵母・酸 0-100
-  const yT=v=>H-pad.b-((v-5)/(28-5))*(H-pad.t-pad.b);      // 品温 5-28
-  let s='';
-  // 保護ライン（酸=protectTh）
-  s+=`<line x1="${pad.l}" y1="${yL(MK.protectTh)}" x2="${W-pad.r}" y2="${yL(MK.protectTh)}" stroke="rgba(242,180,58,.3)" stroke-dasharray="4 3"/>`;
-  s+=`<text x="${W-pad.r}" y="${yL(MK.protectTh)-3}" fill="rgba(242,180,58,.6)" font-size="8" text-anchor="end">酸の守り</text>`;
-  for(let d=0;d<=XM;d+=(XM>18?4:2)){ s+=`<line x1="${x(d)}" y1="${pad.t}" x2="${x(d)}" y2="${H-pad.b}" stroke="rgba(255,255,255,.04)"/><text x="${x(d)}" y="${H-pad.b+15}" fill="#a8a091" font-size="8" text-anchor="middle">${d}</text>`; }
-  if(showGuide){
-    let gp=''; for(let d=0;d<=XM;d++){ gp+=(d?'L':'M')+x(d).toFixed(1)+' '+yT(idealT(d)).toFixed(1)+' '; }
-    s+=`<path d="${gp}" fill="none" stroke="var(--temp)" stroke-width="1.5" stroke-dasharray="3 4" opacity=".35"/>`;
-    s+=`<text x="${x(XM*0.5)}" y="${yT(idealT(Math.round(XM*0.5)))-6}" fill="var(--temp)" font-size="8" opacity=".55">お手本の品温</text>`;
-  }
-  const P2=(sel,fn)=>rec.map((r,i)=>(i?'L':'M')+x(r.day).toFixed(1)+' '+fn(r[sel]).toFixed(1)).join(' ');
-  // 雑菌（赤・危険域）
-  if(maxZatsu>3) s+=`<path d="${P2('zatsu',yL)}" fill="none" stroke="var(--zatsu)" stroke-width="2" opacity=".7" stroke-dasharray="2 2"/>`;
-  s+=`<path d="${P2('acid',yL)}" fill="none" stroke="var(--acid)" stroke-width="2" opacity=".8"/>`;
-  s+=`<path d="${P2('temp',yT)}" fill="none" stroke="var(--temp)" stroke-width="2" opacity=".85"/>`;
-  s+=`<path d="${P2('yeast',yL)}" fill="none" stroke="var(--yeast)" stroke-width="2.5"/>`;
-  const last=rec[rec.length-1];
-  s+=`<circle cx="${x(last.day)}" cy="${yL(last.yeast)}" r="3.5" fill="var(--yeast)"/>`;
-  svg.innerHTML=s;
-}
-
-// vigor → 醪の酵母立ち上がり t0/tau（無指定なら醪側で 2.5/0.55）
-function vigorToYeastParams(v){
-  const REF=60;
-  const t0=Math.max(1.6,Math.min(4.5, 2.5*Math.pow(REF/Math.max(v,1),0.55)));
-  const tau=Math.max(0.40,Math.min(1.1, 0.55*Math.pow(REF/Math.max(v,1),0.35)));
-  return {t0:+t0.toFixed(2),tau:+tau.toFixed(2)};
-}
-function restart(){ const p=new URLSearchParams(riceParam); if(kojiInfo){p.set('toka',kojiInfo.toka);p.set('haze',kojiInfo.haze);} if(_c.get('yeast'))p.set('yeast',_c.get('yeast'));
-  location.href='moto.html'+(p.toString()?`?${p}`:''); }
-
-function finish(){
-  const vigor=Math.round(vigorOf());
-  const sando=(type==='sokujo'?0.9:1.3)+acid/100*0.6;      // 酸度（表示）
-  const aminodo=0.9+amino/100*1.4;                          // アミノ酸度（表示）
-  const yp=vigorToYeastParams(vigor);
-  const typeName=type==='sokujo'?'速醸':'生酛・山廃';
-  let stars=3,grade='',comment='';
-  if(maxZatsu>=40){ grade='腐らせ酛…';stars=1;comment='酸ができる前に温めてしまい、雑菌に負けた。生酛は打瀬でしっかり酸を育ててから暖気を。'; }
-  else if(vigor>=85 && (type==='sokujo'||acid>=55)){ grade='会心の酛！';stars=5;comment=type==='sokujo'?'雑味なく、元気な酵母がたっぷり湧いた理想の速醸酛。':'打瀬で酸を育て、暖気で酵母を湧かせた見事な生酛。骨太で複雑。'; }
-  else if(vigor>=65){ grade='good酛';stars=4;comment='大きな失敗なく、しっかり酵母の湧いた酛に仕上がった。'; }
-  else if(vigor>=40){ grade='まずまず酛';stars=3;comment='ひとまず酛にはなった。湧きがもう一段ほしいところ。'; }
-  else{ grade='育て損ね';stars=2;comment='酵母が湧ききらなかった。温度が低すぎたか、暖気が足りない。'; }
-
-  $('#game').style.display='none'; $('#result').style.display='block';
-  $('#rgrade').textContent=grade;
-  $('#rstars').textContent='★★★★★☆☆☆☆☆'.slice(5-stars,10-stars);
-  $('#rcomment').textContent=comment;
-  $('#rspec').innerHTML=
-    `<div class="s"><div class="l">造り</div><div class="v" style="font-size:.98rem">${typeName}</div></div>`+
-    `<div class="s"><div class="l">酵母の元気さ</div><div class="v">${vigor} / 100</div></div>`+
-    `<div class="s"><div class="l">酸度</div><div class="v">${sando.toFixed(1)}</div></div>`+
-    `<div class="s"><div class="l">アミノ酸度</div><div class="v">${aminodo.toFixed(1)}</div></div>`;
-  $('#rbridge').innerHTML=`🔗 この酛の<b>元気さ ${vigor}</b> が、次の「醪」の酵母の立ち上がり（t0=${yp.t0}）を決める。元気なら早くきれいに切れ、弱いと糖が溜まって暴れやすい。`;
-  const p=new URLSearchParams(riceParam);
-  if(kojiInfo){ p.set('toka',kojiInfo.toka); p.set('haze',kojiInfo.haze); }
-  if(_c.get('yeast')){ p.set('yeast',_c.get('yeast')); }
-  p.set('moto',type); p.set('vigor',vigor); p.set('acid',Math.round(acid)); p.set('amino',Math.round(amino));
-  $('#rcta').innerHTML=`<a class="btn" href="play.html?${p.toString()}">🍶 この酛で醪を仕込む →</a>`;
-}
-
-renderKojiCard();
 </script>
 </body>
 </html>

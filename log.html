@@ -6,54 +6,50 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>仕込み記録簿｜実仕込みのもろみ経過</title>
 <style>
-  :root{
-    --bg:#0b0a0d;--bg2:#141118;--ink:#f6f1e6;--ink-dim:#a8a091;
-    --blood:#ff2e17;--gold:#f2b43a;--line:rgba(246,241,230,.14);
-    --baume:#f2b43a;--alc:#ff2e17;--temp:#5fa8ff;
-  }
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:"Hiragino Sans",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.6}
   .wrap{max-width:760px;margin:0 auto;padding:1.4rem 1.2rem 4rem}
-  .blood{color:var(--blood)}.gold{color:var(--gold)}
+  .blood{color:var(--main)}.gold{color:var(--gold)}
 
   header.top{padding:1.6rem 0 .4rem}
-  header.top .kick{letter-spacing:.35em;color:var(--gold);font-size:.68rem;font-weight:800}
+  header.top .kick{letter-spacing:.08em;color:var(--gold);font-size:.72rem;font-weight:800}
   header.top h1{font-weight:900;font-size:clamp(1.6rem,6vw,2.2rem);margin-top:.5rem}
   header.top p{color:var(--ink-dim);font-size:.86rem;margin-top:.6rem;max-width:34rem}
-  a.back{display:inline-block;margin-top:1rem;font-size:.78rem;color:var(--ink-dim);text-decoration:none;border:1px solid var(--line);border-radius:100px;padding:.35rem .9rem}
-  a.back:hover{border-color:var(--gold);color:var(--gold)}
+  a.back{display:inline-block;margin-top:1rem;font-size:.78rem;color:var(--ink-dim);text-decoration:none;border:1px solid var(--edge);border-radius:100px;padding:.35rem .9rem}
+  a.back:hover{border-color:var(--main);color:var(--main)}
 
-  .btn{display:inline-block;font-weight:800;letter-spacing:.05em;color:#0b0a0d;background:var(--blood);border:none;border-radius:100px;padding:.85rem 1.6rem;cursor:pointer;font-size:.9rem}
-  .btn:hover{background:#ff4526}
-  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
-  .btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
-  .btn.sm{padding:.5rem 1rem;font-size:.78rem}
-  .btn.danger{background:transparent;color:#ff8a76;border:1px solid rgba(255,46,23,.4)}
-  .btn.danger:hover{background:rgba(255,46,23,.1)}
+  .btn{display:inline-block;font-weight:800;letter-spacing:.05em;color:var(--on-main);background:var(--main);border:none;border-radius:100px;padding:.85rem 1.6rem;cursor:pointer;font-size:.9rem}
+  .btn:hover{background:var(--main-hov)}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--edge);box-shadow:none}
+  .btn.ghost:hover{border-color:var(--main);color:var(--main)}
+  .btn.sm{padding:.5rem 1rem;font-size:.82rem}
+  .btn.danger{background:transparent;color:var(--red);border:1px solid var(--red)}
+  .btn.danger:hover{background:rgba(179,38,30,.08)}
   .btn:disabled{opacity:.35;cursor:not-allowed}
 
   /* ===== LIST ===== */
   #listView .actionsTop{margin:1.4rem 0}
   .batchList{display:flex;flex-direction:column;gap:.8rem;margin-top:1.2rem}
-  .bcard{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:1rem 1.2rem;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1rem}
-  .bcard:hover{border-color:var(--gold)}
+  .bcard{background:var(--bg2);border:1px solid var(--edge);border-radius:14px;padding:1rem 1.2rem;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+  .bcard:hover{border-color:var(--main)}
   .bcard .bn{font-weight:800;font-size:1.02rem}
   .bcard .bm{font-size:.76rem;color:var(--ink-dim);margin-top:.3rem}
+  .bcard .bmain{min-width:0;overflow-wrap:anywhere}
   .bcard .bstat{text-align:right;font-size:.78rem;white-space:nowrap}
-  .bcard .bstat .tag{display:inline-block;border-radius:100px;padding:.2rem .7rem;font-size:.68rem;font-weight:800;margin-bottom:.3rem}
-  .tag.ing{background:rgba(95,168,255,.15);color:var(--temp)}
-  .tag.done{background:rgba(242,180,58,.15);color:var(--gold)}
+  .bcard .bstat .tag{display:inline-block;font-size:.72rem;font-weight:800;margin-bottom:.3rem}
+  .tag.ing{color:var(--temp)}
+  .tag.done{color:var(--gold)}
   .empty{color:var(--ink-dim);font-size:.86rem;border:1px dashed var(--line);border-radius:14px;padding:2rem;text-align:center;margin-top:1.2rem}
   .ioRow{display:flex;gap:.7rem;margin-top:2rem;flex-wrap:wrap}
 
   /* ===== DETAIL ===== */
   .metaGrid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:1rem}
   .metaGrid .full{grid-column:1/-1}
-  label{display:block;font-size:.7rem;color:var(--ink-dim);font-weight:700;margin-bottom:.3rem;letter-spacing:.03em}
+  label{display:block;font-size:.72rem;color:var(--ink-dim);font-weight:700;margin-bottom:.3rem;letter-spacing:.03em}
   input[type=text],input[type=number],input[type=date],textarea,select{
-    width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+    width:100%;background:var(--bg2);border:1px solid var(--edge);border-radius:8px;color:var(--ink);
     padding:.55rem .7rem;font-size:.88rem;font-family:inherit}
-  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold)}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--main)}
   textarea{resize:vertical;min-height:3rem}
 
   .chart-wrap{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:.8rem;margin-top:1.4rem}
@@ -61,7 +57,7 @@
   .legend{display:flex;gap:1rem;flex-wrap:wrap;font-size:.72rem;margin-top:.5rem;color:var(--ink-dim);align-items:center}
   .legend i{width:14px;height:3px;border-radius:2px;display:inline-block;margin-right:.3rem;vertical-align:middle}
   .legend i.dash{background:repeating-linear-gradient(90deg,var(--ink-dim) 0 4px,transparent 4px 7px)}
-  .guidetog{margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--ink-dim);border-radius:100px;padding:.25rem .7rem;font-size:.7rem;font-weight:700;cursor:pointer}
+  .guidetog{margin-left:auto;background:transparent;border:1px solid var(--edge);color:var(--ink-dim);border-radius:100px;padding:.25rem .7rem;font-size:.7rem;font-weight:700;cursor:pointer}
 
   .entryForm{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:1rem;margin-top:1.2rem}
   .entryForm h3{font-size:.86rem;margin-bottom:.7rem}
@@ -70,20 +66,28 @@
 
   table.entries{width:100%;border-collapse:collapse;margin-top:1rem;font-size:.82rem}
   table.entries th,table.entries td{padding:.5rem .5rem;border-bottom:1px solid var(--line);text-align:center}
-  table.entries th{color:var(--ink-dim);font-weight:700;font-size:.7rem}
+  table.entries th{color:var(--ink-dim);font-weight:700;font-size:.72rem}
   table.entries td.memo{text-align:left;color:var(--ink-dim);font-size:.76rem;max-width:10rem}
-  table.entries .delEntry{color:var(--ink-dim);cursor:pointer;font-size:.9rem}
-  table.entries .delEntry:hover{color:var(--blood)}
+  table.entries .delEntry{color:var(--ink-dim);cursor:pointer;font-size:.9rem;background:none;border:none;font-family:inherit;padding:12px;min-width:44px;min-height:44px;line-height:1}
+  table.entries .delEntry:hover{color:var(--red)}
 
-  .pressBox{border:1px dashed rgba(242,180,58,.5);border-radius:12px;padding:1rem;margin-top:1.4rem;background:rgba(242,180,58,.05)}
+  .pressBox{border:1px dashed rgba(138,90,8,.6);border-radius:12px;padding:1rem;margin-top:1.4rem;background:rgba(242,180,58,.1)}
   .specGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem;margin-top:1rem}
   .specGrid .s{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:.7rem}
-  .specGrid .s .l{font-size:.64rem;color:var(--ink-dim)}
+  .specGrid .s .l{font-size:.72rem;color:var(--ink-dim)}
   .specGrid .s .v{font-weight:900;font-size:1.05rem;margin-top:.1rem}
 
   .note{font-size:.76rem;color:var(--ink-dim);margin-top:.6rem;line-height:1.7}
+  details.src summary{cursor:pointer;font-size:.76rem;color:var(--ink-dim);padding:.6rem 0;min-height:44px}
+  details.src .note{margin-top:0}
   .row{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.2rem}
   #fileInput{display:none}
+  @media(max-width:640px){
+    .bcard{flex-wrap:wrap}
+    .bcard .bstat{flex-basis:100%;text-align:left;white-space:normal}
+    .bcard .bstat br{display:none}
+    .bcard .bstat .tag{margin:0 .5rem 0 0}
+  }
   @media(max-width:480px){
     .metaGrid{grid-template-columns:1fr}
     .entryGrid{grid-template-columns:1fr 1fr}
@@ -91,28 +95,30 @@
     table.entries th,table.entries td{padding:.4rem .3rem}
   }
 </style>
+<link rel="stylesheet" href="shared.css">
 </head>
 <body>
+<nav class="road" id="road" data-here="log" aria-label="造りの道のり"></nav>
+<script src="shared.js"></script>
 
 <div class="wrap">
   <header class="top">
-    <div class="kick">MOROMI LOGBOOK</div>
-    <h1>🧾 仕込み記録簿</h1>
-    <p>シミュレーターとは別の、<b style="color:var(--ink)">実際の仕込みを記録する</b>ための道具。留後日数ごとに品温・ボーメを入れると、酒類総合研究所の実施仕込の実測の目安と重ねてグラフにします。<b style="color:var(--gold)">この端末のブラウザ内に保存</b>されます（バックアップはJSONで書き出し可）。</p>
-    <a class="back" href="index.html">← トップへ戻る</a>
+    <div class="kick">造り手むけ</div>
+    <h1>仕込み記録簿</h1>
+    <p>シミュレーターとは別の、<b style="color:var(--ink)">実際の仕込みを記録する</b>道具。日ごとの品温とボーメを入れると、酒類総合研究所の実測の目安と重ねてグラフにします。</p>
   </header>
 
   <!-- ===== LIST VIEW ===== -->
   <section id="listView">
     <div class="actionsTop"><button class="btn" onclick="newBatch()">＋ 新しい仕込みを記録する</button></div>
     <div class="batchList" id="batchList"></div>
-    <div class="empty" id="emptyMsg" style="display:none">まだ記録がありません。「＋ 新しい仕込みを記録する」から始めてください。</div>
+    <div class="empty" id="emptyMsg" style="display:none">まだ記録がありません。</div>
     <div class="ioRow">
-      <button class="btn ghost sm" onclick="exportAll()">⬇ JSONでバックアップ</button>
-      <button class="btn ghost sm" onclick="document.getElementById('fileInput').click()">⬆ JSONを読み込む</button>
+      <button class="btn ghost sm" onclick="exportAll()">ファイルに書き出す</button>
+      <button class="btn ghost sm" onclick="document.getElementById('fileInput').click()">ファイルから読み込む</button>
       <input type="file" id="fileInput" accept="application/json" onchange="importFile(event)">
     </div>
-    <div class="note">iPhoneのSafariは、しばらく開かないと記録を消すことがあります。ときどき「JSONでバックアップ」を。</div>
+    <div class="note">記録はこの端末のブラウザの中に残ります。iPhoneのSafariは、しばらく開かないと記録を消すことがあります。ときどき「ファイルに書き出す」を。</div>
   </section>
 
   <!-- ===== DETAIL VIEW ===== -->
@@ -135,10 +141,13 @@
       <div class="legend">
         <span><i style="background:var(--temp)"></i>品温℃（この記録）</span>
         <span><i style="background:var(--baume)"></i>ボーメ度（この記録）</span>
-        <button class="guidetog" id="guideTog" onclick="toggleGuide()">実測の目安：ON</button>
+        <button class="guidetog" id="guideTog" onclick="toggleGuide()">目安を消す</button>
       </div>
     </div>
-    <div class="note">📐 帯と点は<b>酒類総合研究所の実施仕込<span id="refN2"></span>件の実測</b>（酒類醸造講習の総米20kg・60%山田錦・速醸・純米。異常4件を除く）。帯の高さは実測、①②の横位置（日）は教科書の目安です。点線＝中央値、濃い帯＝真ん中の半数、薄い帯＝全件の幅。①最高ボーメ（留後3〜4日目。清酒製造技術 p.265）②最高品温（醪日数の1/3〜2/3。同 p.263）③上槽時のボーメ（点＝各仕込。日本酒度から換算、同 p.270）。</div>
+    <div class="note">帯と点は<b>酒類総合研究所の実施仕込<span id="refN2"></span>件の実測</b>。点線＝中央値、濃い帯＝真ん中の半数、薄い帯＝全件の幅。①最高ボーメ ②最高品温 ③上槽時のボーメ（点＝各仕込）。</div>
+    <details class="src"><summary>目安の出どころ</summary>
+      <div class="note">酒類醸造講習の総米20kg・60%山田錦・速醸・純米。異常4件を除く。帯の高さは実測、①②の横位置（日）は教科書の目安です。①留後3〜4日目（清酒製造技術 p.265）②醪日数の1/3〜2/3（同 p.263）③日本酒度から換算（同 p.270）。</div>
+    </details>
 
     <div class="entryForm" id="entryForm">
       <h3>今日の記録を追加</h3>
@@ -148,20 +157,20 @@
         <div><label>ボーメ度</label><input type="number" id="eB" step="0.1"></div>
         <div><label>酸度</label><input type="number" id="eSando" step="0.1"></div>
         <div><label>アミノ酸度</label><input type="number" id="eAmino" step="0.1"></div>
-        <div><label>日本酒度（任意・実測時）</label><input type="number" id="eNihon" step="0.1"></div>
+        <div><label>日本酒度</label><input type="number" id="eNihon" step="0.1"></div>
         <div class="full"><label>メモ（手入れ・気づいたこと）</label><input type="text" id="eMemo"></div>
       </div>
       <div class="row"><button class="btn sm" onclick="addEntry()">記録を追加</button></div>
     </div>
 
     <table class="entries" id="entriesTable" style="display:none">
-      <thead><tr><th>日</th><th>品温</th><th>ボーメ</th><th>BMD</th><th>酸度</th><th>アミノ</th><th>メモ</th><th></th></tr></thead>
+      <thead><tr><th>日</th><th>品温</th><th>ボーメ</th><th>BMD</th><th>酸度</th><th>アミノ</th><th>日本酒度</th><th>メモ</th><th></th></tr></thead>
       <tbody id="entriesBody"></tbody>
     </table>
 
     <div class="pressBox" id="pressBox">
       <div id="pressPrompt">
-        <h3 style="font-size:.9rem;margin-bottom:.6rem">🍶 搾り（上槽）を記録する</h3>
+        <h3 style="font-size:.9rem;margin-bottom:.6rem">搾り（上槽）を記録する</h3>
         <div class="entryGrid">
           <div><label>搾った日（留後日数）</label><input type="number" id="pDay" step="1" min="0"></div>
           <div><label>アルコール分 %</label><input type="number" id="pAlc" step="0.1"></div>
@@ -173,7 +182,7 @@
         <div class="row"><button class="btn sm" onclick="doPress()">搾ったことを記録する</button></div>
       </div>
       <div id="pressedSpec" style="display:none">
-        <h3 style="font-size:.9rem;margin-bottom:.4rem">🍶 搾り済み</h3>
+        <h3 style="font-size:.9rem;margin-bottom:.4rem">搾り済み</h3>
         <div class="specGrid" id="specGrid"></div>
         <div class="row" id="unpressAsk"><button class="btn ghost sm" onclick="askUnpress(true)">記録を修正する（搾りを取り消す）</button></div>
         <div id="unpressConfirm" style="display:none">
@@ -229,6 +238,7 @@ function saveAll(list, bad=badRows){ localStorage.setItem(LSKEY, JSON.stringify(
 let batches = loadAll();
 let curId = null, showGuide = true;
 
+function ymdLocal(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function uid(){ return 'b'+Date.now()+Math.random().toString(36).slice(2,7); }
 function $(s){ return document.querySelector(s); }
 function current(){ return batches.find(b=>b.id===curId); }
@@ -247,7 +257,7 @@ function renderList(){
       : (last ? `留後${last.day}日 ／ 品温${last.T ?? '—'}℃ ／ ボーメ${last.baume ?? '—'}` : '記録なし');
     const meta = [b.rice, b.moto==='kimoto'?'生酛':(b.moto==='sokujo'?'速醸':''), b.koji].filter(Boolean).join(' ／ ');
     return `<div class="bcard" onclick="openBatch('${b.id}')">
-      <div><div class="bn">${esc(b.name||'（無題の仕込み）')}</div><div class="bm">${esc(meta||'—')}　${b.startDate?esc(b.startDate)+'開始':''}</div></div>
+      <div class="bmain"><div class="bn">${esc(b.name||'（無題の仕込み）')}</div><div class="bm">${esc(meta||'—')}　${b.startDate?esc(b.startDate)+'開始':''}</div></div>
       <div class="bstat">${status}<br>${snap}</div>
     </div>`;
   }).join('');
@@ -256,7 +266,7 @@ function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;'
 function fmtSign(n){ if(n===undefined||n===null||n==='') return '—'; return (n>0?'+':'')+n; }
 
 function newBatch(){
-  const b={ id:uid(), name:'', startDate:new Date().toISOString().slice(0,10), rice:'', moto:'', koji:'', note:'', entries:[], pressed:null };
+  const b={ id:uid(), name:'', startDate:ymdLocal(), rice:'', moto:'', koji:'', note:'', entries:[], pressed:null };
   batches.push(b); saveAll(batches); openBatch(b.id);
 }
 function showList(){ document.getElementById('detailView').style.display='none'; document.getElementById('listView').style.display='block'; curId=null; renderList(); }
@@ -281,7 +291,7 @@ function openBatch(id){
   });
 });
 
-function toggleGuide(){ showGuide=!showGuide; $('#guideTog').textContent='実測の目安：'+(showGuide?'ON':'OFF'); drawChart(); }
+function toggleGuide(){ showGuide=!showGuide; $('#guideTog').textContent=showGuide?'目安を消す':'目安を出す'; drawChart(); }
 
 function addEntry(){
   const b=current(); if(!b) return;
@@ -305,8 +315,8 @@ function renderEntries(){
   tbl.style.display='table';
   body.innerHTML=b.entries.map((e,i)=>{
     const bmd=(e.baume!=null)?(e.day*e.baume).toFixed(1):'—';
-    return `<tr><td>${e.day}</td><td>${e.T??'—'}</td><td>${e.baume??'—'}</td><td>${bmd}</td><td>${e.sando??'—'}</td><td>${e.amino??'—'}</td>
-      <td class="memo">${esc(e.memo||'')}</td><td><span class="delEntry" onclick="delEntry(${i})">✕</span></td></tr>`;
+    return `<tr><td>${e.day}</td><td>${e.T??'—'}</td><td>${e.baume??'—'}</td><td>${bmd}</td><td>${e.sando??'—'}</td><td>${e.amino??'—'}</td><td>${e.nihon??'—'}</td>
+      <td class="memo">${esc(e.memo||'')}</td><td>${b.pressed?'':`<button class="delEntry" aria-label="この行を消す" onclick="delEntry(${i})">✕</button>`}</td></tr>`;
   }).join('');
 }
 
@@ -336,12 +346,12 @@ function doPress(){
   if(!isFinite(day)){ alert('搾った日を入力してください'); return; }
   const num=v=>{ const x=parseFloat(v); return isFinite(x)?x:null; };
   b.pressed={ day, alc:num($('#pAlc').value), nihon:num($('#pNihon').value), sando:num($('#pSando').value), amino:num($('#pAmino').value), memo:$('#pMemo').value||'' };
-  saveAll(batches); renderPressBox(); drawChart();
+  saveAll(batches); renderPressBox(); renderEntries(); drawChart();
 }
 function askUnpress(on){ $('#unpressAsk').style.display=on?'none':'flex'; $('#unpressConfirm').style.display=on?'block':'none'; }
 function unpress(){
   const b=current(); if(!b||!b.pressed) return;
-  const p=b.pressed; b.pressed=null; saveAll(batches); renderPressBox(); drawChart();
+  const p=b.pressed; b.pressed=null; saveAll(batches); renderPressBox(); renderEntries(); drawChart();
   // 取り消す前の値を入力欄に戻す（直してから押し直せるように）
   const v=x=>(x===undefined||x===null)?'':x;
   $('#pDay').value=v(p.day); $('#pAlc').value=v(p.alc); $('#pNihon').value=v(p.nihon);
@@ -367,17 +377,25 @@ function refLayer(x,yT,yB){
   s+=band(3, 4, R.maxB, yB, 'var(--baume)');                    // ①最高ボーメ：留後3〜4日目（赤本p.265）
   s+=band(R.days.q1-.5, R.days.q3+.5, R.endB, yB, 'var(--baume)'); // ③上槽時のボーメ：醪日数の四分位の幅
   R.pts.forEach(p=>{ s+=`<circle cx="${x(p[1]).toFixed(1)}" cy="${yB(p[2]).toFixed(1)}" r="3" fill="none" stroke="var(--baume)" stroke-width="1.4" opacity=".7"/>`; });
+  // 注記の①②③を、それぞれの帯の上端の上に出す
+  const mk=(d,v,y,t,c)=>`<text x="${x(d).toFixed(1)}" y="${(y(v)-6).toFixed(1)}" fill="${c}" font-size="18" text-anchor="middle">${t}</text>`;
+  s+=mk(3.5,R.maxB.max,yB,'①','var(--baume)')+mk(D/2,R.maxT.max,yT,'②','var(--temp)')+mk((R.days.q1+R.days.q3)/2,R.endB.max,yB,'③','var(--baume)');
   return s;
 }
 function drawChart(){
   const b=current(); if(!b) return;
-  const svg=$('#chart'), W=620,H=280, pad={l:38,r:38,t:16,b:26}, XMAX=32;
+  const svg=$('#chart'), W=620,H=280, pad={l:38,r:38,t:16,b:32};
+  const maxD=Math.max(0,...b.entries.map(e=>e.day),(b.pressed&&b.pressed.day!=null)?b.pressed.day:0);
+  const XMAX=maxD>30?maxD+2:32;
   const x=d=>pad.l+(d/XMAX)*(W-pad.l-pad.r);
   const yT=v=>H-pad.b-((v-5)/(24-5))*(H-pad.t-pad.b);
   const yB=v=>H-pad.b-((v-(-6))/(10-(-6)))*(H-pad.t-pad.b);
   let s='';
-  for(let d=0;d<=30;d+=5){ s+=`<line x1="${x(d)}" y1="${pad.t}" x2="${x(d)}" y2="${H-pad.b}" stroke="rgba(255,255,255,.05)"/><text x="${x(d)}" y="${H-pad.b+16}" fill="#a8a091" font-size="9" text-anchor="middle">${d}</text>`; }
-  s+=`<line x1="${pad.l}" y1="${yB(0)}" x2="${W-pad.r}" y2="${yB(0)}" stroke="rgba(242,180,58,.22)" stroke-dasharray="4 3"/>`;
+  for(let d=0;d<=XMAX-2;d+=5){ s+=`<line x1="${x(d)}" y1="${pad.t}" x2="${x(d)}" y2="${H-pad.b}" stroke="rgba(42,37,32,.1)"/><text x="${x(d)}" y="${H-pad.b+20}" fill="var(--ink-dim)" font-size="18" text-anchor="middle">${d}</text>`; }
+  s+=`<text x="${W-pad.r+6}" y="${H-pad.b+20}" fill="var(--ink-dim)" font-size="18" text-anchor="start">日</text>`;
+  [5,10,15,20].forEach(v=>{ s+=`<text x="${pad.l-6}" y="${(yT(v)+4).toFixed(1)}" fill="var(--temp)" font-size="18" text-anchor="end">${v}</text>`; });
+  [-5,0,5,10].forEach(v=>{ s+=`<text x="${W-pad.r+6}" y="${(yB(v)+4).toFixed(1)}" fill="var(--baume)" font-size="18" text-anchor="start">${v<0?'−'+(-v):v}</text>`; });
+  s+=`<line x1="${pad.l}" y1="${yB(0)}" x2="${W-pad.r}" y2="${yB(0)}" stroke="rgba(138,90,8,.45)" stroke-dasharray="4 3"/>`;
   if(showGuide) s+=refLayer(x,yT,yB);
   const tPts=b.entries.filter(e=>e.T!=null), bPts=b.entries.filter(e=>e.baume!=null);
   if(tPts.length){
@@ -391,8 +409,8 @@ function drawChart(){
     bPts.forEach(e=>{ s+=`<circle cx="${x(e.day)}" cy="${yB(e.baume)}" r="3" fill="var(--baume)"/>`; });
   }
   if(b.pressed && b.pressed.day!=null){
-    s+=`<line x1="${x(b.pressed.day)}" y1="${pad.t}" x2="${x(b.pressed.day)}" y2="${H-pad.b}" stroke="rgba(255,46,23,.5)" stroke-dasharray="2 3"/>`;
-    s+=`<text x="${x(b.pressed.day)}" y="${pad.t+9}" fill="rgba(255,138,118,.85)" font-size="8" text-anchor="middle">搾り</text>`;
+    s+=`<line x1="${x(b.pressed.day)}" y1="${pad.t}" x2="${x(b.pressed.day)}" y2="${H-pad.b}" stroke="var(--main)" stroke-dasharray="2 3"/>`;
+    s+=`<text x="${x(b.pressed.day)}" y="${pad.t+14}" fill="var(--main)" font-size="18" text-anchor="middle">搾り</text>`;
   }
   svg.innerHTML=s;
 }
@@ -404,7 +422,7 @@ function exportAll(){
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');
-  const ts=new Date().toISOString().slice(0,10);
+  const ts=ymdLocal();
   a.href=url; a.download=`仕込み記録_${ts}.json`; a.click();
   URL.revokeObjectURL(url);
 }
@@ -433,7 +451,7 @@ function importFile(ev){
       catch(e){ const q=new Error('保存できる容量を超えたため、読み込めませんでした。いまの記録はそのままです'); q.plain=true; throw q; }
       batches=nextB; badRows=nextBad; renderList();
       alert(`${added}件の仕込みを読み込みました（重複はスキップ）。`+(kept?`読めない形の${kept}件は、消さずに保存してあります。`:''));
-    }catch(e){ alert(e.plain ? e.message : '読み込みに失敗しました：'+e.message); }
+    }catch(e){ alert(e.plain ? e.message : (e instanceof SyntaxError ? '読み込めませんでした。書き出したファイルか確かめてください。' : '読み込みに失敗しました：'+e.message)); }
     ev.target.value='';
   };
   reader.readAsText(file);
