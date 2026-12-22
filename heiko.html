@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>糖は、少しずつ。｜並行複発酵</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px;margin:0 auto;padding:1rem 1rem 3rem}
+  header h1{font-size:clamp(1.25rem,5.2vw,1.8rem);font-weight:900;letter-spacing:.02em;line-height:1.35}
+  header p{color:var(--ink-dim);font-size:.88rem;margin:.3rem 0 .7rem}
+  h1 span,.nb{display:inline-block}
+  .foot{margin-top:1rem;font-size:.74rem;color:var(--ink-dim);line-height:1.75}
+</style>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="road" id="road" data-here="log" aria-label="造りの道のり"></nav>
+<script src="shared.js"></script>
+<script src="ehon.js"></script>
+<main class="wrap">
+  <header>
+    <h1><span>蒸留しないのに、</span><span>日本酒の原酒はなぜ</span><span>20度近くになる？</span></h1>
+    <p>理由のひとつは、糖が少しずつできること。「もし、最初から全部が糖だったら」と見比べる。</p>
+  </header>
+  <div class="pk light"><canvas id="cv" role="img" aria-label="2つのタンクの絵。左は、最初から全部が糖だった場合。金の四角の糖がぎっしりで、緑の酵母が鈍り、出だしが遅れる。右は、ふつうの日本酒。白くて丸い麹菌から糖が少しずつ出て、酵母がすぐに食べ、泡が立ち、藤色のしずくのアルコールが増えていく"></canvas></div>
+  <div class="keys" id="keys"></div>
+  <div class="pk-end" id="end"></div>
+  <p class="foot">教材用の模型の計算で、実測ではありません。0日目は仕込みを終えた日です。左は、計算した幅の中で、いちばん進みが良い場合です。左がこの先どこまで増えるかは、この模型では決まりません。<br>出典：『日本酒の基』四版／『清酒製造技術』増補改訂第3版</p>
+</main>
+<script>
+(function () {
+'use strict';
+// 0〜7日目の計算値（node heiko/build.js が書く。手で直さない）。a=アルコール%、g=糖 g/100mL、r=溶けうるでんぷんの残り（0日目を1とする。米の粒の数に使う）
+// R＝ふつうの日本酒。L＝最初から全部が糖だった場合のうち、アルコールがいちばん多くなる側（帯の上端）と、糖がいちばん減る側（帯の下端）
+const DATA = /*DATA*/{"R":{"a":[1.7,2.12,2.98,4.37,6.11,7.79,9.26,10.52],"g":[3.49,7.18,10.46,11.72,11.64,11.17,10.65,10.11],"r":[1,0.82,0.68,0.57,0.47,0.37,0.29,0.22]},"L":{"a":[0.83,0.93,1.09,1.31,1.67,2.26,3.21,4.62],"g":[31.36,31.18,30.93,30.54,29.94,28.95,27.33,24.95]}}/*END*/;
+const { cl, mix, sm, K, TAU } = Ehon, DAYS = 7;
+const val = (a, d) => { const i = Math.min(DAYS - 1, Math.floor(d)); return mix(a[i], a[i + 1], d - i); };
+const gain = (a, d) => { const f = x => a[Math.min(DAYS, x + 1)] - a[Math.min(DAYS - 1, x)], i = Math.min(DAYS - 1, Math.floor(d)); return mix(f(i), f(Math.min(DAYS - 1, i + 1)), d - i); };   // 1日に増えるアルコール＝泡の勢い
+const GMAX = Math.max(...DATA.R.a.slice(1).map((x, i) => x - DATA.R.a[i]));
+// 置き場：横4×縦4の升目（0〜15）。同じ種類が固まらないように決めてある
+const POS = { R: { y: [4, 3, 9, 14], k: [1, 11], s: [6, 12, 0, 15], a: [8, 13, 2, 7, 10, 5] },
+              L: { y: [5, 2, 11, 12], s: [0, 7, 9, 14, 3, 4, 10, 15, 1, 8, 13], a: [13, 6, 1] } };
+let st = {};
+function tank(c, b, x0, x1, side, d, k, t) {
+  const D = DATA[side], P = POS[side], right = side === 'R', T = 124, B = 542, S = 236, L = x0 + 12, R = x1 - 12;
+  const act = cl(gain(D.a, d) / GMAX), sl = (key, n, v) => Ehon.slots(st, side + key, n, v, k);
+  const xy = (q, sp) => { const a = q % 4, w = q >> 2; return [L + 14 + (R - L - 28) * (a + .5 + ((q * 5) % 3 - 1) * .06) / 4 + Math.sin(t * .8 * sp + q * 2.1) * 6 * sp, 292 + w * (right ? 54 : 60) + (a % 2) * 14 + Math.cos(t * .7 * sp + q * 1.6) * 5 * sp]; };
+  const put = (q, z, r, sp, f) => { const p = xy(q, sp); b.at(p[0], p[1], z, r, f); };
+  c.save(); c.beginPath(); b.pot(L, R, T, B, 52); c.closePath(); c.fillStyle = K.air; c.fill(); c.clip();
+  const n = Math.max(6, Math.round((R - L) / 42)), fh = act * 76;
+  b.foam(t + 3, fh * 1.25, L, R, n - 1, S - 4, 38, false, 1.3);
+  b.wave(L, R, S, 2 + 4 * act, t, B + 20, right ? Ehon.hex(K.liq0, K.liq1, cl(val(D.a, d) / 14)) : '#f0dfa9');
+  const nb = Math.round(act * 5);
+  for (let i = 0; i < nb; i++) { const u = (i * .37 % 1 + t * (.12 + .2 * act)) % 1; b.at(L + 30 + (R - L - 60) * ((i * .618 + .1) % 1), mix(500, S + 8, u), Math.min(1, u * 6) * (1 - sm(.92, 1, u)), 0, () => b.bub(7 + i % 3 * 2.5)); }
+  if (right) { const m = Math.max(4, Math.round((R - L - 30) / 58));
+    sl('r', m * 2 - 1, val(D.r, d) * (m * 2 - 1)).forEach((z, i) => { const up = i >= m, w = up ? m - 1 : m; b.at(L + 18 + (R - L - 36) * (Ehon.spread(up ? i - m : i, w) + .5) / w, (up ? 494 : 521) + (i * 7 % 5 - 2) * 2, z, (i * 37 % 11 - 5) * .1, () => b.rice(22, 13.5)); });
+    sl('k', P.k.length, P.k.length).forEach((z, i) => put(P.k[i], z, 0, 1, () => b.moko(0, 0, 26, t * 1.4 + i))); }
+  sl('s', P.s.length, val(D.g, d) / 3).forEach((z, i) => put(P.s[i], z, i + t * .25 * (i % 2 ? 1 : -1) * (right ? 1 : .3), right ? 1 : .4, () => b.sugar(14)));
+  sl('a', P.a.length, val(D.a, d) / 2).forEach((z, i) => put(P.a[i], z, Math.sin(t + i) * .09, 1, () => b.drop(1)));
+  // 酵母：右は麹から出た糖をすぐ食べる。左は濃い糖の中で、傾いてゆっくり
+  const per = right ? 2.8 : 7, dull = right ? 0 : 1 - act;
+  P.y.forEach((q, i) => { const p = xy(q, right ? 1 : .35), u = (t / per + i * .27) % 1; let sx = 1, sy = 1;
+    if (t && act > (right ? .04 : .3) && u > .42 && u < .78) { const w = (u - .42) / .36, z = Math.sin(w * Math.PI * 3) * (1 - w) * .16; sx += z; sy -= z; }
+    b.at(p[0], p[1], [sx * (1 + dull * .05), sy * (1 - dull * .1)], dull * .5 + Math.sin(t * (right ? .6 : .3) + i) * (right ? .14 : .05), () => b.yeast(26));
+    if (t && act > (right ? .04 : .3) && u < .46) { const w = u / .44, e = w * w * (3 - 2 * w), f = right ? xy(P.k[i % 2], 1) : [p[0] + (i % 2 ? 58 : -58), p[1] + 30]; b.at(mix(f[0], p[0], e), mix(f[1], p[1], e) - Math.sin(e * Math.PI) * 16, Math.min(1, w * 5) * (1 - sm(.86, 1, w)), e * 3, () => b.sugar(14)); } });
+  b.waveLine(L, R, S, 2 + 4 * act, t);
+  b.foam(t, fh, L, R, n, S + 4, 36, true, 0);
+  c.restore();
+  b.line(() => b.pot(L, R, T, B, 52), 7); b.line(() => { c.moveTo(L - 12, T); c.lineTo(L, T); c.moveTo(R, T); c.lineTo(R + 12, T); }, 7);
+}
+function draw(c, W, H, s, now, info) {
+  if (info.fresh) st = {};
+  const still = info.still, k = still || info.fresh ? 1 : Math.min(1, info.dt * 5), t = still ? 0 : now / 1000, d = info.t;
+  Ehon.stage(c, W, H, 640, false, [.78, 190, 190], (b, w, px) => {
+    const g = 14, h = w / 2, F = z => c.font = '800 ' + z + 'px "Hiragino Sans","Yu Gothic",sans-serif';
+    [['L', g, h - g / 2, '最初から全部が糖なら'], ['R', h + g / 2, w - g, 'ふつうの日本酒']].forEach(([side, x0, x1, name]) => {
+      tank(c, b, x0, x1, side, d, k, t);
+      const m = (x0 + x1) / 2, a = val(DATA[side].a, d);
+      c.textAlign = 'center'; c.fillStyle = K.ink; F(Math.max(26, 13 * px)); c.fillText(name, m, 104);
+      F(Math.max(30, 15 * px)); c.fillText('アルコール 約' + Math.round(a) + '%', m, 594); c.textAlign = 'left';
+    });
+  });
+}
+Ehon.keys(document.getElementById('keys'), [['米', .95, b => b.rice(27, 17)], ['麹菌', 1, b => b.moko(0, 0, 25, 0, 5)], ['糖', 1, b => b.sugar(19)], ['酵母', .62, b => b.at(-6, 6, 1, 0, () => b.yeast())], ['アルコール', 1, b => b.drop(1.05)]]);
+const pk = Kura.peek({ canvas: document.getElementById('cv'), unit: '日', draw, end: document.getElementById('end'), aspect: innerWidth < 600 ? 1 : 16 / 10, seconds: 22 });
+pk.load({ t: [0, DAYS], s: [{}, {}] }, [
+  { t: 0, text: '左は、最初から糖がぎっしり。右は、まだ米が多い' },
+  { t: 1.5, text: '右は、麹菌が米を少しずつ糖に変え、酵母がすぐ食べる' },
+  { t: 3.5, text: '左は、糖が濃すぎて酵母が鈍り、出だしが遅れている' },
+  { t: 5, text: '右は泡が高く、アルコールもどんどん増える' },
+  { t: 7, text: '左も、ようやく進みはじめた' },
+], { kind: 'ok', title: '先に進んだのは、ふつうの日本酒', text: '米のでんぷんが少しずつ糖になるので、酵母は濃い糖で鈍らずに働ける。これが並行複発酵（へいこうふくはっこう）。' });
+})();
+</script>
+</body>
+</html>
