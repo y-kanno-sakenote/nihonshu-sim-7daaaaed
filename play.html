@@ -37,7 +37,34 @@
   .ro .v small{font-size:.7rem;color:var(--ink-dim)}
   .phasedesc{margin-top:.6rem;line-height:1.65}
   .spec{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.2rem .9rem}
+  .spec span{min-width:0;overflow-wrap:anywhere} .spec b{flex:none}
   .spec div{display:flex;justify-content:space-between;gap:.5rem;border-bottom:1px solid var(--line);padding:.2rem 0}
+  .awa{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:.5rem}
+  .awa button{padding:0 0 .2rem;border:1px solid var(--edge);border-radius:10px;background:none;color:var(--ink-dim);font:inherit;font-size:.74rem;font-weight:700;cursor:pointer;overflow:hidden;min-height:44px}
+  .awa canvas{display:block;width:100%;height:auto;border-radius:8px}
+  .awa button[aria-current="true"]{border-color:var(--main);box-shadow:inset 0 0 0 1px var(--main);color:var(--main);background:var(--bg2)}
+  .awa button:disabled{opacity:.35;cursor:default}
+  .awa button:focus-visible{outline:2px solid var(--main);outline-offset:1px}
+  h3.sub{margin-top:1.2rem}
+  .zukan{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.7rem}
+  .zk{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:.8rem .9rem;font-size:.8rem;line-height:1.75}
+  .zk h4{font-size:.9rem;display:flex;gap:.45rem;align-items:center;margin-bottom:.25rem}
+  .zk canvas{width:28px;height:28px;flex:none}
+  .zk h4 i{width:11px;height:11px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px var(--edge)}
+  .src{font-size:.7rem;color:var(--ink-faint);margin-top:.35rem;line-height:1.5;overflow-wrap:anywhere}
+  .gauge{display:grid;grid-template-columns:5.4rem minmax(0,1fr) 3.9rem;gap:.45rem;align-items:center;font-size:.76rem;margin:.28rem 0}
+  .gauge .bar{height:7px;border-radius:4px;background:var(--bg3);overflow:hidden}
+  .gauge .bar i{display:block;height:100%;border-radius:4px}
+  .gauge .v{text-align:right;font-family:ui-monospace,monospace;font-weight:700;font-size:.72rem}
+  .cond{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.35rem .9rem;font-size:.76rem}
+  .cond div{display:flex;justify-content:space-between;gap:.5rem;border-bottom:1px solid var(--line);padding:.2rem 0}
+  /* さらにくわしく見る（数字と論文） */
+  details.kw details.kw{margin-top:1.4rem}
+  .more-in.top{margin-top:.8rem}
+  .tb{width:100%;border-collapse:collapse;font-size:.76rem;line-height:1.55}
+  .tb th,.tb td{text-align:left;padding:.3rem .5rem .3rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .tb th{color:var(--ink-dim);font-weight:700} .tb td:first-child{color:var(--ink);font-weight:700;white-space:nowrap}
+  .zk sup,.tb sup,.sp sup,.cond sup{font-size:.72em;line-height:0}
   .foot{line-height:1.8;margin-top:1rem}
   .foot p+p,.foot ul,.foot #kojiCard{margin-top:.6rem}
   .foot ul{padding-left:1.1rem}
@@ -57,7 +84,8 @@
 
   <div class="look">
     <div class="look-pic">
-      <div class="pk light"><canvas id="cv" role="img" aria-label="醪のタンクの断面。底の白い粒が米、漂う白くて丸い玉が麹菌、金の四角が糖、緑が酵母、藤色のしずくがアルコール、上の白い泡が発酵の勢い。右端は品温の目盛り"></canvas></div>
+      <div class="pk light"><canvas id="cv" role="img" aria-label="醪のタンクの断面。底の白い粒が米、漂う白くて丸い玉が麹菌、金の四角が糖、緑が酵母、藤色のしずくがアルコール、上の泡は、筋泡・水泡・岩泡・高泡・落泡・玉泡・地と形を変える。右端は品温の目盛り"></canvas></div>
+      <div class="awa" id="awa" role="group" aria-label="泡の移り変わり。押すとその段へ飛ぶ"></div>
       <div class="keys" id="keys"></div>
     </div>
     <div class="look-side">
@@ -83,7 +111,16 @@
   </div>
 
   <details class="kw" id="more"><summary>くわしく見る</summary>
-    <div class="more-in">
+    <h3 class="sub">醪にかかわる微生物</h3>
+    <div class="zukan" id="zukan"></div>
+    <div class="card foot">
+      <p><b>泡が高く積もるわけ</b><br>
+      酵母が泡のまわりに付き、のりのように泡どうしをつなぐので、高く積もる。高泡の泡には、同じ重さの液の5〜10倍の酵母がいる。</p>
+      <p>いまは、泡に付かない「泡なし酵母」もよく使われる。高い泡は立たず、小さな泡が出ても2〜3日で引く。</p>
+      <p>この頁の絵は泡の出る酵母の場合で、筋泡や岩泡という呼び名は、いまの酒造りではあまり使われなくなっている。</p>
+      <div class="src">出典：『清酒製造技術』p.264-265／『酒造講本』p.175-177／『日本酒の基』製法 p.28-29／日本醸造協会誌 97(7) 2002 p.474・102(10) 2007 p.759</div>
+    </div>
+    <div class="more-in" style="margin-top:.8rem">
       <div class="card">
         <h3>ボーメ・アルコール・品温の移り変わり</h3>
         <svg class="chart" id="chart" viewBox="0 0 620 300" role="img" aria-label="ボーメ度・アルコール・品温のグラフ。押すとその日へ飛ぶ"></svg>
@@ -93,6 +130,7 @@
           <span><i style="background:var(--temp)"></i>品温℃</span>
           <span><i style="background:repeating-linear-gradient(90deg,var(--temp) 0 3px,transparent 3px 6px);opacity:.7"></i>お手本の品温</span>
         </div>
+        <div class="src">ボーメ度＝醪の濃さの目安。糖で上がり、アルコールで下がる。</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:1rem">
         <div class="card"><h3>いまのタンク</h3>
@@ -107,22 +145,40 @@
       </div>
     </div>
     <div class="card foot">
-      <p><b>泡の段</b>（醪の表面の様子。この絵では、発酵の勢いとアルコールから段を決めている）</p>
-      <ul>
-        <li><b>筋泡（すじあわ）</b>：表面に筋のような泡が出はじめる。</li>
-        <li><b>水泡（みずあわ）</b>：石けん泡のような、うすい膜の泡。</li>
-        <li><b>岩泡（いわあわ）</b>：水泡を過ぎて泡が高くなり、岩のような形に。高泡の入り口で、品温が急に上がりやすい。</li>
-        <li><b>高泡（たかあわ）</b>：岩泡がさらに高くなり、表面の凹凸がなくなった状態。泡が最も高い時期。</li>
-        <li><b>落泡（おちあわ）</b>：泡が落ちつく。ここから地にかけて発酵がいちばん強く、ボーメがよく切れる。</li>
-        <li><b>玉泡（たまあわ）</b>：玉のような泡がまばらに残る。</li>
-        <li><b>地（じ）</b>：泡が消えて液面が見える。</li>
-      </ul>
       <div id="kojiCard"></div>
       <p><b>このタンクについて</b><br>
-      醪発酵モデル v1.0 で、狙いの品温の列から搾る日までを一気に計算し、その記録を再生している。
-      高泡のころからは、発酵の熱が狙いの品温に少し上乗せされる。外の天気の揺れは、この頁では入れていない。
-      計算は三段仕込みの<b>留添</b>を終えた時点から始まる。実際の醪には留添の時点ですでに糖があるが、ここでは「糖化が発酵に先行してボーメが立ち上がる」流れを見せるため、糖ゼロから計算している。</p>
+      米が溶けて糖になり、酵母が糖をアルコールに変える、というしくみで、狙いの品温の列から搾る日までを計算し、その記録を再生している。
+      教科書の経過に合わせた「もっともらしいタンク」であって、実際のタンクの予測ではない。</p>
     </div>
+
+    <details class="kw" id="deep"><summary>さらにくわしく見る（数字と論文）</summary>
+      <div class="more-in">
+        <div class="card">
+          <h3>米・糖・発酵の移り変わり</h3>
+          <svg class="chart" id="chart2" viewBox="0 0 620 300" role="img" aria-label="米の残り・糖・発酵の勢い・酵母の増え方のグラフ。押すとその日へ飛ぶ"></svg>
+          <div class="legend">
+            <span><i style="background:#8a7f70"></i>溶け残った米</span><span><i style="background:#c98a00"></i>糖</span>
+            <span><i style="background:var(--main)"></i>発酵の勢い</span><span><i style="background:#1f8f57"></i>酵母の増え方</span>
+          </div>
+          <div class="src">それぞれ、このタンクでの最大を100%とした模型の値。</div>
+          <h3 style="margin-top:1.1rem">このタンクの条件（模型の設定値）</h3>
+          <div class="cond" id="cond"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:1rem">
+          <div class="card"><h3>いまのタンクの中身（模型の値）</h3><div id="gauges"></div></div>
+          <div class="card"><h3>泡の段：資料とこのタンク</h3><table class="tb" id="awaTb"></table>
+            <div class="src">留（とめ）＝三段仕込みの最後の仕込み。岩泡・高泡・落泡・玉泡の始まりは、期間を足して出した目安。出典：『酒造講本』p.175-177・180／『清酒製造技術』p.264</div></div>
+        </div>
+      </div>
+      <h3 class="sub">微生物の図鑑（論文の数字）</h3>
+      <div class="zukan" id="zukan2"></div>
+      <div class="card foot">
+        <p><b>模型のしくみ</b><br>
+        醪発酵モデル v1.0。糖のふえ方＝米が溶ける速さ（残った米の量×品温）、糖のへり方＝発酵の速さ（酵母の数×糖の量×品温×アルコールによる鈍り）。ボーメ度は、糖で上がりアルコールで下がる、として出している。</p>
+        <p>高泡のころからは、発酵の熱が狙いの品温に少し上乗せされる。外の天気の揺れは、この頁では入れていない。</p>
+        <p>計算は三段仕込みの<b>留添（とめぞえ）</b>を終えた時点から始まる。実際の醪には留添の時点ですでに糖があるが、ここでは「糖化が発酵に先行してボーメが立ち上がる」流れを見せるため、糖ゼロから計算している。</p>
+      </div>
+    </details>
   </details>
 </main>
 
@@ -362,19 +418,19 @@ const STAGE_PLAIN={
   '水泡':'石けん泡のような、うすい泡が張った（水泡）',
   '岩泡':'泡が高くなり、岩のような形に（岩泡）',
   '高泡':'泡がいちばん高くなった（高泡）',
-  '落泡':'泡が落ちついてきた（落泡）',
-  '玉泡':'玉のような泡がまばらに残る（玉泡）',
-  '地':'泡が消えて、液面が見えてきた（地）',
+  '落泡':'泡が大きく軽くなり、低くなってきた（落泡）',
+  '玉泡':'玉のような泡になった（玉泡）',
+  '地':'泡が消えてきた（地）',
 };
 const STAGE_DESC={
   '仕込み直後':'<b>仕込み直後</b>：三段仕込みの留添が終わり、米が溶けて糖になる働きと、糖が酒になる働きが同時に始まる。',
-  '筋泡':'<b>筋泡</b>：表面に筋のような泡が出はじめる。',
-  '水泡':'<b>水泡</b>：石けん泡のような、うすい膜の泡。',
-  '岩泡':'<b>岩泡</b>：水泡を過ぎて泡が高くなり、岩のような形に。高泡の入り口で、品温が急に上がりやすい。',
-  '高泡':'<b>高泡</b>：岩泡がさらに高くなり、表面の凹凸がなくなった状態。泡が最も高い時期。',
-  '落泡':'<b>落泡</b>：泡が落ちつく。ここから地にかけて発酵がいちばん強く、ボーメがよく切れる。',
-  '玉泡':'<b>玉泡</b>：玉のような泡がまばらに残る。',
-  '地':'<b>地</b>：泡が消えて液面が見える。',
+  '筋泡':'<b>筋泡</b>：まっすぐな泡の筋が、数本あらわれる。',
+  '水泡':'<b>水泡</b>：石けん泡のような、うすくて白い泡が広がる。',
+  '岩泡':'<b>岩泡</b>：粘りが出て盛り上がり、岩のようにごつごつする。品温が急に上がりやすい時期。',
+  '高泡':'<b>高泡</b>：泡がいちばん高い。少し黄色みを帯び、でこぼこが消えて、細かく粘る。',
+  '落泡':'<b>落泡</b>：泡が大きく軽くなり、低くなっていく。',
+  '玉泡':'<b>玉泡</b>：白くかすんだ、玉のような泡。だんだん小さくなる。',
+  '地':'<b>地</b>：泡が消える。しわや、ふたのような層が残ることもある。',
 };
 // 旧頁の警告の文 → 1画面目の言葉（専門の数字は入れない）
 const WARN_PLAIN=[
@@ -437,7 +493,7 @@ function build(peak, press, play){
   if($('road').getAttribute('data-here')!=='play') Kura.road('play');
   const end=endOf(sim, press); end.name=sakeName();
   pk.load(R, eventsOf(sim, temps, peak, end.kind==='ok'), end, {play});
-  drawChart(); renderSpec();
+  fitAwa(); drawChart(); renderDeep(peak); renderSpec();
 }
 function interp(a,b,f){
   const o={};
@@ -458,6 +514,32 @@ const {cl:c01, mix, sm, K, TAU} = Ehon;
 // 液の中の置き場：横8×縦3の升目（0〜23）。同じ種類が固まらないように決めてある
 const POS={y:[0,11,22,5,17], k:[2,20,15], s:[9,13,7,18,3,23], a:[12,6,16,19,1,14,10,21,8]};
 let st={};
+// ===== 泡の形（段ごと）。形の根拠＝『日本酒の基』2.製法 p.28-29／『酒造講本』p.175-177 =====
+// h=積もった泡の高さ、rough=表面のでこぼこ、big=泡の大きさ、ki=黄み、筋・水・玉=ばらの泡の出かた（0〜1）
+const FOAM_KANA={'筋泡':'すじあわ','水泡':'みずあわ','岩泡':'いわあわ','高泡':'たかあわ','落泡':'おちあわ','玉泡':'たまあわ','地':'じ'};
+const SHAPE={'筋泡':{suji:1},'水泡':{mizu:1},'岩泡':{h:66,rough:1},'高泡':{h:100,ki:1},'落泡':{h:46,big:1},'玉泡':{tama:1}};
+const FKEYS=['h','rough','big','ki','suji','mizu','tama'];
+function FOAM_EASE(name,k){ const g=SHAPE[name]||{}, a=st.fo||(st.fo={}); for(const q of FKEYS){ const v=g[q]||0; a[q]=a[q]==null||k>=1 ? v : a[q]+(v-a[q])*Math.min(1,k*.7); } return a; }
+const ROCK=[.5,.92,.62,1,.55,.86,.68,1,.52,.8];
+function foamTop(c,b,L,R,S,a,t,tama=1){   // tama=玉の大きさ（玉泡は大きい玉から小さい玉へ）
+  const W=R-L, K=Ehon.K, z=(v,i)=>c01(v*1.6-(i%5)*.12);
+  if(a.h>.5){                                   // 積もった泡：岩泡は大小のかたまりがごつごつ、高泡と落泡は細かい泡が平らにそろう
+    const lo=S+8*Math.min(1,a.h/24), n=Math.max(9,Math.round(W/30)|1), C=[], F=[];
+    for(let i=0;i<n;i++){ const u=(i+.5)/n, q=u*(ROCK.length-1), v=mix(ROCK[Math.floor(q)],ROCK[Math.min(ROCK.length-1,Math.floor(q)+1)],q%1),
+      top=a.h*mix(.94+.06*Math.sin(u*Math.PI), v*1.2, a.rough), r=Math.min(a.h*mix(.5,.8,a.big), mix(mix(19,38,a.big)+i%3*2, 17+(i*7%4)*7, a.rough));
+      C.push([L+W*u+Math.sin(t*.7+i)*2, S-top+r+Math.sin(t*1.1+i*1.3)*2*Math.min(1,a.h/24), i%2 ? r*(1-a.big) : r]); }   // 落泡へは、1つおきに縮み、残りが太る（数を途中で変えない）
+    c.save(); c.beginPath(); c.rect(L-40,S-400,W+80,400+lo-S); c.clip();   // 液の中へはみ出さない
+    b.cloud(C,Ehon.hex(K.white,'#fff0c4',a.ki),true,lo); c.restore();
+    // 岩泡の線と、細かい泡の目は、少しずつ入れ替わる
+    if(a.rough>.04) C.forEach((q,i)=>{ if(i%2===0) b.at(q[0],q[1]+q[2]*.9,Math.min(1,a.rough*1.2),0,()=>b.line(()=>c.arc(0,0,q[2]*.8,3.3,6.1),3.5)); });
+    for(let i=0;i<9;i++){ const v=(i*.38+.2)%1, r=6+i%3*3, g=c01(1-a.rough*2.5)*c01(1-a.big*2)*c01((a.h*(1-v)-r-14)/10); if(g>.04) b.at(L+W*(i+.5)/9, S-a.h*v*.7-4, g, 0, ()=>b.line(()=>c.arc(0,0,r,0,TAU),3)); }
+  }
+  const ball=(x,y,r,s,seed)=>b.at(x+Math.sin(t*.9+seed)*2,y+Math.sin(t*1.3+seed*2)*1.6,s,0,()=>{ b.bub(r); if(r>12) b.line(()=>c.arc(0,0,r*.6,3.5,4.6),3.5); });
+  for(let g=0;g<3;g++) for(let i=0;i<6;i++) ball(L+W*[.2,.5,.8][g]+(i-2.5)*13,S-3+(i%2)*3,6.5+(i*3+g)%3,z(a.suji,i),g*6+i);   // 筋泡：数本の筋
+  const m=Math.round(W/27); for(let i=0;i<m*2-1;i++){ const up=i>=m; ball(L+W*((up?i-m+1:i+.5))/m, up?S-19:S-4, 12+(i*5%3), z(a.mizu,i), i); }   // 水泡：表面いっぱいの、うすい泡
+  for(let i=0;i<7;i++){ const r=[22,15,26,17,21,13,18][i]; ball(L+W*(i+.5)/7+(i*3%5-2)*4,S-r*.55*tama,r*tama,z(a.tama,i),i+3); }   // 玉泡：ばらばらの玉
+}
+function tamaSize(d){ const a=stg.indexOf('玉泡'), n=stg.lastIndexOf('玉泡')-a+1; return a<0 ? 1 : mix(1.15,.6,c01((d-sim.rec[a].day)/n)); }
 function draw(c, W, H, s, now, info){
   if(info.fresh) st={};
   const still=info.still, k=(still||info.fresh) ? 1 : Math.min(1, info.dt*5), t=now/1000;
@@ -469,7 +551,6 @@ function draw(c, W, H, s, now, info){
           ye=Ehon.slots(st,'y',5,yeast*5,k), ko=Ehon.slots(st,'k',3,c01(rest*2.2-.3)*3,k), su=Ehon.slots(st,'s',6,s.G/12*6,k), al=Ehon.slots(st,'a',9,s.E/P.Emax*9,k);
     const put=(q,z,r,f)=>{ const a=q%8, d=q>>3; b.at(L+32+bw*(a+.5+((q*5)%7-3)*.05)/8+Math.sin(t*.8+q*2.1)*6, 257+d*54+(a%2)*16+Math.cos(t*.7+q*1.6)*5, z, r, f); };
     c.save(); c.beginPath(); b.pot(L,R,T,B,56); c.closePath(); c.fillStyle=K.air; c.fill(); c.clip();
-    b.foam(t+3,fk*104,L,R,9,S-4,42,false,1.3);
     b.wave(L,R,S,2+4*fk,t,B+20,Ehon.hex(K.liq0,K.liq1,c01(s.E/16)));
     const nb=Math.round(fk*7);                                    // 上がる泡（止めた絵では液の中に置くだけ）
     for(let i=0;i<nb;i++){ const u=((i*.37)%1+t*(.1+.25*fk)*(.7+i%3*.25))%1; b.at(L+40+(R-L-80)*((i*.618+.1)%1)+Math.sin(t*2+i)*4, mix(400,S+8,u), !t?1:Math.min(1,u*6)*(1-sm(.92,1,u)), 0, ()=>b.bub(7+i%3*2.5)); }
@@ -479,14 +560,16 @@ function draw(c, W, H, s, now, info){
     al.forEach((z,i)=>put(POS.a[i],z*.95,Math.sin(t+i)*.09,()=>b.drop(.95)));
     ye.forEach((z,i)=>put(POS.y[i],z,Math.sin(t*.6+i)*.14,()=>b.yeast(25)));
     b.waveLine(L,R,S,2+4*fk,t);
-    b.foam(t,fk*84,L,R,11,S+4,38,true,0);                          // 液面の泡：勢いが強いほど高く積もる
+    foamTop(c,b,L,R,S,FOAM_EASE(s.stg,k),t,tamaSize(info.t));                        // 液面の泡：段ごとに形を変える
     c.restore();
     b.line(()=>b.pot(L,R,T,B,56),7); b.line(()=>{c.moveTo(L-15,T);c.lineTo(L,T);c.moveTo(R,T);c.lineTo(R+15,T)},7);
+    if(s.stg && FOAM_KANA[s.stg]!=null){ const f=Math.max(27,15*px); c.fillStyle=K.ink; c.textAlign='center'; c.font='800 '+f+'px "Hiragino Sans","Yu Gothic",sans-serif'; c.fillText(FOAM_KANA[s.stg] ? s.stg+'（'+FOAM_KANA[s.stg]+'）' : s.stg, (L+R)/2+30, 54); c.textAlign='left'; }
     Ehon.thermo(c,b,w-66,118,462,(s.T-5)/19,s.T>=20?2:s.T>13?1:0,s.T.toFixed(1)+'℃',px,false);
   });
+  if(awaB) markAwa(s.stg);
   if($('more').open) updateMore(s, info.t);
 }
-Ehon.keys($('keys'),[['米',.95,b=>b.rice(27,17)],['麹菌',1,b=>b.moko(0,0,25,0,5)],['糖',1,b=>b.sugar(19)],['酵母',.62,b=>b.at(-6,6,1,0,()=>b.yeast())],['アルコール',1,b=>b.drop(1.05)],['泡',1,b=>b.bub(19)]]);
+Ehon.keys($('keys'),[['米',.95,b=>b.rice(27,17)],['麹菌',1,b=>b.moko(0,0,25,0,5)],['糖',1,b=>b.sugar(19)],['酵母',.62,b=>b.at(-6,6,1,0,()=>b.yeast())],['アルコール',1,b=>b.drop(1.05)]]);
 
 // ===== くわしく見る =====
 const CW=620, CH=300, pad={l:38,r:38,t:16,b:26};
@@ -516,6 +599,7 @@ function updateMore(s, t){
   $('roE').innerHTML=s.E.toFixed(1)+'<small>%</small>';
   $('roC').innerHTML=s.T.toFixed(1)+'<small>℃</small>';
   $('phaseDesc').innerHTML=STAGE_DESC[s.stg]||'';
+  updateDeep(s,t);
   const ph=$('ph'); if(ph){ ph.setAttribute('x1',cx(t)); ph.setAttribute('x2',cx(t)); }
 }
 function renderSpec(){
@@ -530,9 +614,60 @@ function renderSpec(){
   if(w.aroma!=null) rows.push(['吟醸香（'+yeastInfo.name+'）', w.aroma>=64?'華やか':w.aroma>=40?'ほどよい':'穏やか']);
   el.innerHTML='<div class="spec">'+rows.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')+'</div>';
 }
-$('more').addEventListener('toggle', ()=>pk.redraw());
+for(const id of ['more','deep']) $(id).addEventListener('toggle', ()=>pk.redraw());
+
+// ===== さらにくわしく見る =====
+const yeastAt=t=>1/(1+Math.exp(-(t-P.t0)/P.tau));
+let MX={G:1,co2:1};
+const GAU=[['品温','var(--temp)',(s)=>s.T/24,(s)=>s.T.toFixed(1)+'℃'],['溶け残った米','#8a7f70',(s)=>s.Sr/P.Sr0,(s)=>Math.round(s.Sr/P.Sr0*100)+'%'],
+  ['糖','#c98a00',(s)=>s.G/MX.G,(s)=>Math.round(s.G/MX.G*100)+'%'],['アルコール','var(--alc)',(s)=>s.E/21,(s)=>s.E.toFixed(1)+'%'],
+  ['酵母の増え方','#1f8f57',(s,t)=>yeastAt(t),(s,t)=>Math.round(yeastAt(t)*100)+'%'],['発酵の勢い','var(--main)',(s)=>s.co2/MX.co2,(s)=>Math.round(s.co2/MX.co2*100)+'%']];
+$('gauges').innerHTML=GAU.map((g,i)=>`<div class="gauge"><span class="l">${g[0]}</span><span class="bar"><i id="gb${i}" style="background:${g[1]}"></i></span><span class="v" id="gv${i}"></span></div>`).join('');
+function updateDeep(s,t){ GAU.forEach((g,i)=>{ $('gb'+i).style.width=Math.max(0,Math.min(100,g[2](s,t)*100))+'%'; $('gv'+i).textContent=g[3](s,t); }); const ph=$('ph2'); if(ph){ ph.setAttribute('x1',cx(t)); ph.setAttribute('x2',cx(t)); } }
+function renderDeep(peak){
+  const rec=sim.rec, Sr=sim.extra.map(x=>x.Sr), H=CH; MX={G:Math.max(...rec.map(r=>r.G),1e-6),co2:Math.max(...rec.map(r=>r.co2),1e-6)};
+  const y=v=>H-pad.b-v*(H-pad.t-pad.b), line=(f,col)=>`<path d="${rec.map((r,i)=>(i?'L':'M')+cx(r.day).toFixed(1)+' '+y(f(r,i)).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2.3"/>`;
+  let g=''; for(let d=0;d<=XMAX;d+=5) g+=`<line x1="${cx(d)}" y1="${pad.t}" x2="${cx(d)}" y2="${H-pad.b}" stroke="rgba(42,37,32,.1)"/><text x="${cx(d)}" y="${H-pad.b+18}" fill="var(--ink-dim)" font-size="15" text-anchor="middle">${d}日</text>`;
+  for(const v of [0,.5,1]) g+=`<line x1="${pad.l}" y1="${y(v)}" x2="${CW-pad.r}" y2="${y(v)}" stroke="rgba(42,37,32,.1)"/><text x="${pad.l-5}" y="${y(v)+5}" fill="var(--ink-dim)" font-size="11.5" text-anchor="end">${v*100}%</text>`;
+  $('chart2').innerHTML=g+line((r,i)=>Sr[i]/P.Sr0,'#8a7f70')+line(r=>r.G/MX.G,'#c98a00')+line(r=>yeastAt(r.day),'#1f8f57')+line(r=>r.co2/MX.co2,'var(--main)')+`<line id="ph2" x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H-pad.b}" stroke="var(--ink)" stroke-width="1.2" opacity=".7"/>`;
+  $('cond').innerHTML=[['いちばん高い品温の狙い',(+peak).toFixed(1).replace('.0','')+'℃'],['溶ける米の量（標準80）',P.Sr0],['米が溶ける速さ（標準10）',P.kdiss],['発酵の速さ（標準11.5）',+(P.kferm*aminoVig).toFixed(2)],['酵母が半分まで増える日',P.t0+'日目'],['アルコールの上限',P.Emax+'%']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+  const DAY={'筋泡':'2〜3日目','水泡':'3〜4日目','岩泡':'5日目ごろから1〜2日','高泡':'6日目ごろから5〜7日','落泡':'12日目ごろから2〜3日','玉泡':'14〜15日目ごろから','地':'玉泡が消えたあと'};
+  $('awaTb').innerHTML='<tr><th>段</th><th>資料<br>（留の日＝1日目）</th><th>このタンク<br>（留の日＝0日）</th></tr>'+Object.keys(DAY).map(n=>{ const a=stg.indexOf(n), b=stg.lastIndexOf(n); return `<tr><td>${n}</td><td>${DAY[n]}</td><td>${a<0?'出ない':rec[a].day+(b>a?'〜'+rec[b].day:'')+'日'}</td></tr>`; }).join('');
+}
+$('chart2').addEventListener('click', ev=>{ const b=$('chart2').getBoundingClientRect(), xx=(ev.clientX-b.left)/b.width*CW; pk.seek((xx-pad.l)/(CW-pad.l-pad.r)*XMAX); });
 
 // ===== つまみ（いちばん高い温度）=====
+// 微生物の図鑑（くわしい欄）。文と出典は sake-kb で裏取り済み（2026-12-23）。限定の言葉（おもに・ほとんど・ことも）を落とさない
+const ZUKAN=[
+  ['清酒酵母','糖をアルコールと泡に変える主役。仕込みのたびに薄まっても数日で増え、多いときは1mLに2〜3億。終わりが近づくと、一般にアルコールで弱るので、温度を下げて守る。','『清酒製造技術』p.231・233・264／『酒造講本』p.128',b=>b.at(-6,6,.8,0,()=>b.yeast())],
+  ['麹菌','育つのは、おもに麹づくりの間。醪で米を溶かして糖にするのは、麹菌が麹に残した酵素。','『日本酒の基』製法 p.13／『酒造講本』p.94／『清酒製造技術』p.180',b=>b.moko(0,0,27,0,5)],
+  ['酛（もと）から来た菌','生酛（きもと）や山廃（やまはい）では、酛で先に働く硝酸還元菌は酛のうちに消え、乳酸菌もアルコールと温度でほとんど死ぬ。順調な醪では、15日目以降はごくわずかになる。','『日本酒の基』原料 p.36／日本醸造協会誌 84(8) 1989 p.527／『清酒製造技術』p.239',b=>rod(b,'#7fc4ea')],
+  ['腐造（ふぞう）をおこす乳酸菌','はじめに酵母が足りないと増え、醪がすっぱくなる（腐造）。酛の酸と、三段に分けて酵母を薄めすぎない仕込みが守りになる。','『清酒製造技術』p.231・409／日本醸造協会誌 108(4) 2013 p.294／『日本酒の基』製法 p.26',b=>rod(b,'#e8806f')],
+  ['野生酵母','酒母や麹から、まれに水から入り、酸が増えたり、糖の減りが鈍ったりする。泡が粘り、終わりに厚いふたが残ることも。','『清酒製造技術』p.320-321／『酒造講本』p.206-207',b=>b.shape(()=>b.c.ellipse(0,0,29,19,-.4,0,TAU),'#e3a0c8')],
+];
+// 数字の図鑑（さらにくわしく見る）。原文は Vault「醪の微生物と泡_裏取り表」
+const S10=n=>'10<sup>'+n+'</sup>', ZUKAN2=[
+  ['清酒酵母','#1f8f57',`留の仕込み直後は1mLに${S10(7)}ほど、数日で${S10(8)}台に戻り、最終的に2〜3×${S10(8)}。吟醸醪16社の測定では、添の水麹の時から、留の後10日目までに20〜100倍に増え、その後20日目まではほぼ横ばいか、やや減った。一般にアルコール18%以上で弱るが、耐性のある酵母もいる。`,'『清酒製造技術』p.231・233／日本醸造協会誌 93(9) 1998 p.763／『酒造講本』p.128'],
+  ['麹菌と酵素','#8a7f70','米のデンプンをブドウ糖にするのは、おもに麹のアミラーゼ。醪に溶けている酸素は、仕込みから数時間で数ppbまで減り、その後も0〜5ppbのまま。','『酒造講本』p.94／『清酒製造技術』p.266'],
+  ['酛から来た菌','#2b86bd',`硝酸還元菌は、酸度1.0以上（pH4.5以下）で死ぬ。乳酸菌は、正常な醪なら15日目以降に1mLあたり${S10(2)}個以下になる。`,'日本醸造協会誌 84(8) 1989 p.527／『清酒製造技術』p.239'],
+  ['腐造をおこす乳酸菌','#c4503c',`活性の低い酵母を使うと、はじめの酵母が1mLに1×${S10(8)}以下と足りず、アルコールができるのも遅れて、酸をつくる菌が盛んに増える。5〜8℃の低温でも育つものや、アルコール10%以上でも死なないものがいる。`,'日本醸造協会誌 108(4) 2013 p.294／『清酒製造技術』p.182・326'],
+  ['野生酵母','#9455c4','ボーメの切れが、とくに醪の前半で鈍る。泡が粘ってゆっくり落ち、終わりに厚いふたをつくる。','『清酒製造技術』p.320-321'],
+  ['泡なし酵母','#6f757b','泡が立たないほかは、もとの酵母と性質がほとんど変わらないとされる。醪の酸がやや少ない、とする教科書もある。','日本醸造協会誌 97(7) 2002 p.474／『清酒製造技術』p.199'],
+];
+$('zukan2').innerHTML=ZUKAN2.map(z=>`<div class="zk"><h4><i style="background:${z[1]}"></i>${z[0]}</h4><p>${z[2]}</p><div class="src">出典：${z[3]}</div></div>`).join('');
+function rod(b,col){ b.shape(()=>b.c.roundRect(-30,-11,60,22,11),col); }
+$('zukan').innerHTML=ZUKAN.map(z=>`<div class="zk"><h4><canvas width="84" height="84" aria-hidden="true"></canvas>${z[0]}</h4><p>${z[1]}</p><div class="src">出典：${z[2]}</div></div>`).join('');
+[...$('zukan').querySelectorAll('canvas')].forEach((v,i)=>{ const c=v.getContext('2d'), b=Ehon.brush(c,false); b.c=c; c.lineCap=c.lineJoin='round'; c.translate(40,40); ZUKAN[i][3](b); });
+// 泡の移り変わりの帯：7つの小さな絵。押すとその段の始まりへ飛ぶ
+const AWA=['筋泡','水泡','岩泡','高泡','落泡','玉泡','地'];
+$('awa').innerHTML=AWA.map(n=>`<button type="button" data-n="${n}"><canvas width="132" height="96" aria-hidden="true"></canvas><span>${n}</span></button>`).join('');
+const awaB=[...$('awa').children];
+awaB.forEach((el,i)=>{ const c=el.firstChild.getContext('2d'), b=Ehon.brush(c,false), g=SHAPE[AWA[i]]||{}, a={}; FKEYS.forEach(q=>a[q]=g[q]||0);
+  c.lineCap=c.lineJoin='round'; c.scale(.5,.5); c.fillStyle=K.bg; c.fillRect(0,0,264,192); c.fillStyle=Ehon.hex(K.liq0,K.liq1,i/6); c.fillRect(0,132,264,60); b.line(()=>{c.moveTo(-5,132);c.lineTo(270,132)},6); foamTop(c,b,0,264,132,a,0); });
+let awaNow='';
+function markAwa(n){ if(n===awaNow) return; awaNow=n; awaB.forEach(el=>el.setAttribute('aria-current', el.dataset.n===n ? 'true' : 'false')); }
+function fitAwa(){ awaB.forEach(el=>{ el.disabled=!stg.includes(el.dataset.n); }); }
+$('awa').addEventListener('click',ev=>{ const el=ev.target.closest('button'); if(!el) return; const i=stg.indexOf(el.dataset.n); if(i>=0) pk.seek(sim.rec[i].day+.02); });
 const peakEl=$('peak'), peakOut=$('peakOut');
 function showPeak(v){ peakOut.textContent=String(+v)+'℃'; }
 peakEl.addEventListener('input', ()=>showPeak(peakEl.value));

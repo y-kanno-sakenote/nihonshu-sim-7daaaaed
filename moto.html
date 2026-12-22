@@ -47,15 +47,31 @@
   .cond span{color:var(--ink-dim)}
   .why2{font-size:.8rem;color:var(--ink-dim)}
   .why2 b{color:var(--ink)}
-  .zukan{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.7rem}
-  .zk{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:.75rem .85rem;font-size:.78rem}
-  .zk h4{font-size:.86rem;display:flex;gap:.45rem;align-items:center;margin-bottom:.3rem}
+  .zukan{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.7rem}
+  .zk{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:.8rem .9rem;font-size:.8rem;line-height:1.75}
+  .zk h4{font-size:.9rem;display:flex;gap:.45rem;align-items:center;margin-bottom:.25rem}
+  .zk canvas{width:28px;height:28px;flex:none}
   .zk h4 i{width:11px;height:11px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px var(--edge)}
-  .zk p{color:var(--ink-dim);line-height:1.6}
-  .zk .src{font-size:.72rem;color:var(--ink-faint);margin-top:.35rem}
-  .foot{font-size:.76rem;color:var(--ink-dim);line-height:1.8}
+  .src{font-size:.72rem;color:var(--ink-faint);margin-top:.35rem;line-height:1.5;overflow-wrap:anywhere}
+  .lead2{font-size:.78rem;color:var(--ink-dim);margin:.2rem 0 .6rem}
+  .readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+  @media(max-width:359px){.readout{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .ro{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.5rem .2rem;text-align:center}
+  .ro .l{color:var(--ink-dim)}
+  .ro .v{font-weight:900;font-size:1.05rem;margin-top:.1rem;color:var(--ink)}
+  .ro .v small{font-size:.7rem;color:var(--ink-dim)}
+  .phasedesc{margin-top:.6rem;line-height:1.65;font-size:.8rem;color:var(--ink-dim)}
+  /* さらにくわしく見る（数字と論文） */
+  details.kw details.kw{margin-top:1.4rem}
+  .more-in.top{margin-top:.8rem}
+  .tb{width:100%;border-collapse:collapse;font-size:.76rem;line-height:1.55}
+  .tb th,.tb td{text-align:left;padding:.3rem .5rem .3rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .tb th{color:var(--ink-dim);font-weight:700} .tb td:first-child{color:var(--ink);font-weight:700;white-space:nowrap}
+  .why2 sup,.src sup,.zk sup,.tb sup,.sp sup,.cond sup{font-size:.72em;line-height:0}
+  .foot{font-size:.8rem;margin-top:.8rem;color:var(--ink-dim);line-height:1.8}
   .foot b{color:var(--ink)}
-  .foot p+p{margin-top:.5rem}
+  .foot p+p{margin-top:.6rem}
+  h3.sub{margin-top:1.2rem}
 </style>
 <link rel="stylesheet" href="shared.css">
 </head>
@@ -100,36 +116,71 @@
   </div>
 
   <details class="kw" id="more"><summary>くわしく見る</summary>
-    <div class="more-in">
-      <div class="card">
-        <h3>菌の数の移り変わり（対数）</h3>
-        <svg class="ch" id="chN" viewBox="0 0 640 250" role="img" aria-label="菌の数の移り変わりのグラフ。押すとその日へ飛ぶ"></svg>
-        <div class="legend" id="legN"></div>
-        <h3 style="margin-top:.9rem">環境の移り変わり</h3>
-        <svg class="ch" id="chE" viewBox="0 0 640 250" role="img" aria-label="品温・亜硝酸・酸度・アルコール・糖の移り変わりのグラフ。押すとその日へ飛ぶ"></svg>
-        <div class="legend">
-          <span><i style="background:var(--temp)"></i>品温 ℃</span><span><i style="background:var(--no2)"></i>亜硝酸 ppm</span>
-          <span><i style="background:var(--acid)"></i>酸度</span><span><i style="background:var(--etoh)"></i>アルコール %</span><span><i style="background:var(--sugar)"></i>糖 %</span>
-        </div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:1rem">
-        <div class="card"><h3>いまのタンクの環境</h3><div id="gauges"></div></div>
-        <div class="card"><h3>いまの菌の数（1gあたり）</h3><div id="species"></div></div>
-        <div class="card"><h3>模型の判定</h3><div class="why2" id="why2"></div><div class="cond" id="cond"></div></div>
-      </div>
-    </div>
-    <h3 class="sub" style="margin-top:1.2rem">菌の図鑑</h3>
+    <h3 class="sub">酛にかかわる微生物</h3>
+    <p class="lead2">生酛（きもと）・山廃（やまはい）の酛で見られる菌を中心に。</p>
     <div class="zukan" id="zukan"></div>
     <div class="card foot">
-      <p><b>このタンクについて</b><br>
-      菌どうしを直接つなぐ係数は使わず、菌は環境（品温・糖・硝酸・亜硝酸・酸度・アルコール）を変え、その環境で各菌が増えたり減ったりする、というしくみだけで動かしています。
-      菌の入れ替わりの順番、亜硝酸と酸度の目安、早湧きの4つの原因は赤本『清酒製造技術』第Ⅵ章、菌数・亜硝酸・酸度の推移は日本醸造協会誌の論文（佐藤ら2016、溝口2013、藤原ら2013、山本1989 ほか）に合わせました。
-      <b>既知の結果と矛盾しない「もっともらしいタンク」であって、実際のタンクの予測ではありません。</b></p>
-      <p>亜硝酸が野生酵母を抑えるしくみは、論文によって見解が分かれています（亜硝酸と乳酸の相乗とする説と、濃い糖と酸が主な原因とする説）。ここでは赤本の「亜硝酸・濃い糖・低温・酸の4つが重なると野生酵母が淘汰される」という説明をとっています。
-      どの例でも、酸が足りないときは杜氏が乳酸を足す処置を入れています。</p>
-      <p id="prior"></p>
-      <p>式と出典：<a href="v3/moto_eco.js">v3/moto_eco.js</a></p>
+      <p><b>菌が入れ替わるわけ</b><br>
+      前の菌は、次に増えた菌がつくるもので消えていく。硝酸還元菌は乳酸菌の酸で、乳酸菌は酵母のアルコールや温度の上昇などで。</p>
+      <p>亜硝酸がどこまで野生酵母を抑えているかは、論文で見方が分かれる。亜硝酸だけでなく、酸・濃い糖・低温との重なりで死ぬと説明する教科書もある。</p>
+      <p>速醸（そくじょう）は、はじめに乳酸を加えるので、乳酸菌が育つのを待たない。そのぶん早く、10日〜2週間ほどで仕上がる。</p>
+      <div class="src">出典：日本醸造協会誌 111(3) 2016 p.167・84(8) 1989 p.527・107(7) 2012 p.517-518・93(2) 1998 p.90／『清酒製造技術』p.191-192／『日本酒の基』製法 p.21</div>
     </div>
+    <div class="more-in top">
+      <div class="card">
+        <h3>菌の数の移り変わり</h3>
+        <svg class="ch" id="chN" viewBox="0 0 640 250" role="img" aria-label="菌の数の移り変わりのグラフ。押すとその日へ飛ぶ"></svg>
+        <div class="legend" id="legN"></div>
+        <div class="src">1gあたりの数。10<sup>6</sup>＝100万、10<sup>9</sup>＝10億。</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:1rem">
+        <div class="card"><h3>いまのタンク</h3>
+          <div class="readout">
+            <div class="ro"><div class="l">品温</div><div class="v" id="roT"></div></div>
+            <div class="ro"><div class="l">亜硝酸</div><div class="v" id="roN"></div></div>
+            <div class="ro"><div class="l">酸度</div><div class="v" id="roA"></div></div>
+            <div class="ro"><div class="l">アルコール</div><div class="v" id="roE"></div></div>
+          </div>
+          <div class="phasedesc" id="phaseDesc"></div>
+        </div>
+        <div class="card"><h3>できた酛</h3><div class="why2" id="why2"></div></div>
+      </div>
+    </div>
+    <div class="card foot">
+      <p id="prior"></p>
+      <p><b>このタンクについて</b><br>
+      菌は品温・糖・酸などの環境を変え、その環境で増えたり減ったりする、というしくみで計算し、その記録を再生している。
+      教科書や論文と矛盾しない「もっともらしいタンク」であって、実際のタンクの予測ではない。</p>
+    </div>
+
+    <details class="kw" id="deep"><summary>さらにくわしく見る（数字と論文）</summary>
+      <div class="more-in">
+        <div class="card">
+          <h3>環境の移り変わり</h3>
+          <svg class="ch" id="chE" viewBox="0 0 640 250" role="img" aria-label="品温・亜硝酸・酸度・アルコール・糖の移り変わりのグラフ。押すとその日へ飛ぶ"></svg>
+          <div class="legend">
+            <span><i style="background:var(--temp)"></i>品温 ℃</span><span><i style="background:var(--no2)"></i>亜硝酸 ppm</span>
+            <span><i style="background:var(--acid)"></i>酸度</span><span><i style="background:var(--etoh)"></i>アルコール %</span><span><i style="background:var(--sugar)"></i>糖 %</span>
+          </div>
+          <h3 style="margin-top:1.1rem">このタンクの条件（模型の設定値）</h3>
+          <div class="cond" id="cond" style="margin-top:0"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:1rem">
+          <div class="card"><h3>いまのタンクの中身（模型の値）</h3><div id="gauges"></div></div>
+          <div class="card"><h3>いまの菌の数（1gあたり）</h3><div id="species"></div><div class="src">10<sup>3</sup>＝千、10<sup>6</sup>＝100万。</div></div>
+        </div>
+      </div>
+      <h3 class="sub">微生物の図鑑（論文の数字）</h3>
+      <p class="lead2">直糖・Bé（ボーメ）＝糖の濃さの目安。膨れ（ふくれ）＝炭酸ガスで酛が盛り上がること。</p>
+      <div class="zukan" id="zukan2"></div>
+      <div class="card foot">
+        <p><b>模型のしくみ</b><br>
+        菌どうしを直接つなぐ係数は使わない。菌が環境（品温・糖・硝酸・亜硝酸・酸度・アルコール）を変え、その環境で各菌が増減する。
+        菌の入れ替わりの順番、亜硝酸と酸度の目安、早湧きの原因は『清酒製造技術』第Ⅵ章、菌数・亜硝酸・酸度の推移は日本醸造協会誌の論文（佐藤ら2016、溝口2013、藤原ら2013、山本1989 ほか）に合わせた。</p>
+        <p>亜硝酸が野生酵母を抑えるしくみは、教科書の「亜硝酸・濃い糖・低温・酸が重なると淘汰される」という説明をとっている。どの例でも、酸が足りないときは杜氏が乳酸を足す処置を入れている。</p>
+        <p>式と出典：<a href="v3/moto_eco.js">v3/moto_eco.js</a></p>
+      </div>
+    </details>
   </details>
 </main>
 
@@ -195,7 +246,8 @@ function build(play) {
   const c = type === 'kimoto' ? M.generate(1, 'kimoto', { ...PRESETS[preset] }) : M.generate(1, 'sokujo', SOKUJO_FIX);
   sim = M.simulate(c, { recEvery: 0.1 });
   const end = endOf(sim);
-  pk.load({ t: sim.rec.map(r => r.t), s: sim.rec }, plainEvents(sim), end, { play });
+  EVS = plainEvents(sim);
+  pk.load({ t: sim.rec.map(r => r.t), s: sim.rec }, EVS, end, { play });
   pk.mark(type === 'kimoto' ? preset : '');
   drawCharts(); renderMore(); setNext(end.kind);
 }
@@ -278,33 +330,49 @@ const INK = { pseudo: '#2b86bd', entero: '#3d63d6', leuco: '#a07c00', sakei: '#c
 const GAUGES = [
   { k: 'T', l: '品温', max: 24, c: 'var(--temp)', f: fr => fr.T, u: v => v.toFixed(1) + '℃' },
   { k: 'sugar', l: '糖', max: 30, c: 'var(--sugar)', f: fr => fr.E.sugar, u: v => v.toFixed(1) + '%' },
-  { k: 'acid', l: '酸度', max: 12, c: 'var(--acid)', f: fr => fr.E.acid, u: v => v.toFixed(2) },
+  { k: 'acid', l: '酸度', max: 12, c: 'var(--acid)', f: fr => fr.E.acid, u: v => v.toFixed(1) },
   { k: 'pH', l: 'pH', max: 7, c: 'var(--acid)', f: fr => fr.pH, u: v => v.toFixed(2), inv: true },
   { k: 'no2', l: '亜硝酸', max: 30, c: 'var(--no2)', f: fr => fr.E.nitrite, u: v => v.toFixed(1) + 'ppm' },
   { k: 'et', l: 'アルコール', max: 16, c: 'var(--etoh)', f: fr => fr.E.ethanol, u: v => v.toFixed(1) + '%' },
 ];
 $('gauges').innerHTML = GAUGES.map(g => `<div class="gauge"><span class="l">${g.l}</span><span class="bar"><i id="g_${g.k}" style="background:${g.c}"></i></span><span class="v" id="gv_${g.k}"></span></div>`).join('');
-$('species').innerHTML = ORDER.map(k => `<div class="sp" id="sp_${k}"><span class="dot" style="background:${INK[k]}"></span><span class="nm">${SP[k].short}<span class="bar"><i id="sb_${k}" style="background:${INK[k]}"></i></span></span><span class="v" id="sv_${k}"></span></div>`).join('');
-$('zukan').innerHTML = ORDER.map(k => `<div class="zk"><h4><i style="background:${INK[k]}"></i>${SP[k].name}</h4><p>${SP[k].note}</p><div class="src">出典：${SP[k].src}</div></div>`).join('');
-$('legN').innerHTML = ORDER.map(k => `<span><i style="background:${INK[k]}"></i>${SP[k].short}</span>`).join('');
+
+// やさしい図鑑（くわしく見る）。文と出典は sake-kb で裏取り済み（2026-12-23）。限定の言葉（おもに・ふつう・ほとんど・ことがある）を落とさない
+const pair = (p, q) => (b, c) => { b.at(0, -14, 1, 0, () => germ(b, c, p, BODY[p])); b.at(0, 15, 1, 0, () => germ(b, c, q, BODY[q])); };
+const ZUKAN = [
+  ['硝酸還元菌', 'おもに仕込み水から入り、寒いうちに働く。水の硝酸を亜硝酸に変え、乳酸が増えると死ぬ。増えすぎると亜硝酸まで壊し、早湧き（はやわき）を招くことがある型もいる。', '『清酒製造技術』p.190-191／日本醸造協会誌 93(5) 1998 p.336', pair('pseudo', 'entero')],
+  ['乳酸菌', '寒くても育つ菌。ふつうは丸い形の菌が先に増え、細長い形の菌に入れ替わる。乳酸で酛をすっぱくし、酵母がアルコールをつくるころ、ほとんど死ぬ。', '『清酒製造技術』p.190-191／日本醸造協会誌 108(6) 2013 p.383-384・84(8) 1989 p.527', pair('leuco', 'sakei')],
+  ['野生酵母', 'おもに麹から入る。亜硝酸・濃い糖・低温・酸が重なると、清酒酵母を加える前にほとんど死ぬ。この重なりが崩れると生き残り、先に湧くことがある（早湧き）。産膜酵母も、同じころに消える。', '『清酒製造技術』p.190-192／日本醸造協会誌 93(5) 1998 p.336', (b, c) => b.at(-4, 5, 1.3, 0, () => germ(b, c, 'wild', BODY.wild))],
+  ['清酒酵母', '生酛・山廃では、亜硝酸が消えて酛の中身が整ってから加えるのがふつう。速醸では仕込みのはじめにたくさん加え、数で野生酵母を抑える。', '『清酒製造技術』p.192・209／日本醸造協会誌 90(3) 1995 p.180・93(5) 1998 p.336', (b, c) => b.at(-6, 6, 1.1, 0, () => germ(b, c, 'sake', BODY.sake))],
+];
+$('zukan').innerHTML = ZUKAN.map(z => `<div class="zk"><h4><canvas width="84" height="84" aria-hidden="true"></canvas>${z[0]}</h4><p>${z[1]}</p><div class="src">出典：${z[2]}</div></div>`).join('');
+[...$('zukan').querySelectorAll('canvas')].forEach((v, i) => { const c = v.getContext('2d'), b = Ehon.brush(c, false); c.lineCap = c.lineJoin = 'round'; c.translate(40, 42); ZUKAN[i][3](b, c); });
+const sup = s => s.replace(/10\^([\d.]+)/g, '10<sup>$1</sup>'), LEG = { entero: '硝酸還元菌（亜硝酸を壊す型）', leuco: '丸い乳酸菌', sakei: '細長い乳酸菌' }, FULL = { entero: '亜硝酸を壊す型・腸内細菌型', leuco: '球状（丸い）乳酸菌 Leuconostoc', sakei: '桿状（細長い）乳酸菌 Lactobacillus sakei' };
+$('zukan2').innerHTML = ORDER.map(k => `<div class="zk"><h4><i style="background:${INK[k]}"></i>${FULL[k] || SP[k].name}</h4><p>${sup(SP[k].note)}。</p><div class="src">出典：${sup(SP[k].src).replace(/赤本 ?/g, '『清酒製造技術』')}</div></div>`).join('');
+$('species').innerHTML = ORDER.map(k => `<div class="sp" id="sp_${k}"><span class="dot" style="background:${INK[k]}"></span><span class="nm">${LEG[k] || SP[k].short}<span class="bar"><i id="sb_${k}" style="background:${INK[k]}"></i></span></span><span class="v" id="sv_${k}"></span></div>`).join('');
+$('legN').innerHTML = ORDER.map(k => `<span><i style="background:${INK[k]}"></i>${LEG[k] || SP[k].short}</span>`).join('');
+let EVS = [];
 function updateMore(fr, t) {
+  $('roT').innerHTML = fr.T.toFixed(1) + '<small>℃</small>'; $('roN').innerHTML = fr.E.nitrite.toFixed(1) + '<small>ppm</small>';
+  $('roA').textContent = fr.E.acid.toFixed(1); $('roE').innerHTML = fr.E.ethanol.toFixed(1) + '<small>%</small>';
+  const ev = EVS.filter(e => e.t <= t + 1e-6).pop(); $('phaseDesc').textContent = ev ? Math.floor(ev.t) + '日目：' + ev.text + '。' : '';
   for (const g of GAUGES) { const v = g.f(fr); $('g_' + g.k).style.width = Math.max(0, Math.min(100, 100 * (g.inv ? (7 - v) / 3.5 : v / g.max))) + '%'; $('gv_' + g.k).textContent = g.u(v); }
   for (const k of ORDER) { const n = fr.N[k], l = n < 1 ? 0 : Math.log10(n);
-    $('sb_' + k).style.width = Math.min(100, l / 9.2 * 100) + '%'; $('sv_' + k).textContent = n < 1 ? 'いない' : '10^' + l.toFixed(1);
+    $('sb_' + k).style.width = Math.min(100, l / 9.2 * 100) + '%'; $('sv_' + k).innerHTML = n < 1 ? 'いない' : sup('10^' + l.toFixed(1));
     $('sp_' + k).classList.toggle('gone', n < 1); }
   for (const id of ['phN', 'phE']) { const el = $(id); if (el) { el.setAttribute('x1', cx(t)); el.setAttribute('x2', cx(t)); } }
 }
 function renderMore() {
   const v = sim.verdict, c = sim.c;
-  $('why2').innerHTML = `<b>${v.label}</b>：${v.why}`;
+  $('why2').innerHTML = pk.revealed() ? `<b>${v.label}</b>：${sup(v.why)}。` : '最後まで再生するか「先に見る」を押すと出ます。';
   const cond = c.type === 'kimoto' ? [
     ['仕込水の硝酸', c.waterNitrate < 3 ? `${c.waterNitrate.toFixed(1)}ppm（ほぼなし）` : `${c.waterNitrate.toFixed(0)}ppm`],
-    ['硝酸還元菌', c.pseudo0 < 50 ? 'ほとんどいない' : c.enteroShare > 0.3 ? `亜硝酸を壊す型が${Math.round(c.enteroShare * 100)}%` : 'Pseudomonas 型が主体'],
+    ['硝酸還元菌', c.pseudo0 < 50 ? 'ほとんどいない' : c.enteroShare > 0.3 ? `亜硝酸を壊す型が${Math.round(c.enteroShare * 100)}%` : 'ふつうの型が主体'],
     ['乳酸菌', c.labScarce ? '少ない' : 'ふつう'],
-    ['打瀬の品温', c.utaseT.toFixed(1) + '℃'], ['初暖気', c.firstDanki.toFixed(1) + '日目'],
+    ['打瀬（うたせ＝はじめの低温の時期）の品温', c.utaseT.toFixed(1) + '℃'], ['初暖気（はつだき＝温めはじめ）', c.firstDanki.toFixed(1) + '日目'],
     ['野生酵母（最初）', '10^' + Math.log10(c.wild0).toFixed(1) + '/g'],
   ] : [['乳酸', '最初に添加（酸度3.0）'], ['清酒酵母', '最初に10^' + Math.log10(c.yeastDose * 2).toFixed(1) + '/g'], ['野生酵母（最初）', '10^' + Math.log10(c.wild0).toFixed(1) + '/g']];
-  $('cond').innerHTML = cond.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
+  $('cond').innerHTML = cond.map(([a, b]) => `<div><span>${a}</span><b>${sup(b)}</b></div>`).join('');
   let pr = '';
   if (riceName) pr += `前の工程から：${_c.has('rice') ? '選んだ米' : '今年の米'}＝${riceName}`;
   if (kojiInfo) pr += `${pr ? '／' : '前の工程から：'}麹の糖化力 ${kojiInfo.toka}（${kojiInfo.haze === 'sou' ? '総破精' : '突き破精'}）。この頁の模型は麹の値を使わず、そのまま醪へ渡す`;
@@ -333,7 +401,7 @@ function drawCharts() {
   $('chE').innerHTML = e;
 }
 for (const id of ['chN', 'chE']) $(id).addEventListener('click', ev => { const r = $(id).getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * CW; pk.seek((x - cp.l) / (CW - cp.l - cp.r) * sim.days); });
-$('more').addEventListener('toggle', () => pk.redraw());
+for (const id of ['more', 'deep']) $(id).addEventListener('toggle', () => pk.redraw());
 
 // ---- 造り方の切り替え ----
 const NOTE = { kimoto: '生酛（きもと）：自然の乳酸菌に酸をつくらせる。日数は長め', sokujo: '速醸（そくじょう）：乳酸を最初から入れる。手早い' };
@@ -347,7 +415,7 @@ $('typeSeg').addEventListener('click', ev => { const b = ev.target.closest('butt
 const pk = Kura.peek({
   canvas: $('cv'), unit: '日',
   draw, interp, list: $('list'), end: $('end'), presets: $('ex'),
-  onPick: key => { preset = key; build(true); }, aspect: 16 / 11, seconds: 45,
+  onPick: key => { preset = key; build(true); }, onReveal: () => renderMore(), aspect: 16 / 11, seconds: 45,
 });
 markType(); build(false);
 })();
