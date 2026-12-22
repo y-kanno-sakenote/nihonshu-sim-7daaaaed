@@ -355,7 +355,7 @@ let EVS = [];
 function updateMore(fr, t) {
   $('roT').innerHTML = fr.T.toFixed(1) + '<small>℃</small>'; $('roN').innerHTML = fr.E.nitrite.toFixed(1) + '<small>ppm</small>';
   $('roA').textContent = fr.E.acid.toFixed(1); $('roE').innerHTML = fr.E.ethanol.toFixed(1) + '<small>%</small>';
-  const ev = EVS.filter(e => e.t <= t + 1e-6).pop(); $('phaseDesc').textContent = ev ? Math.floor(ev.t) + '日目：' + ev.text + '。' : '';
+  const ev = EVS.filter(e => e.t <= t + 1e-6).pop(); $('phaseDesc').textContent = ev ? ev.text + '。' : '';
   for (const g of GAUGES) { const v = g.f(fr); $('g_' + g.k).style.width = Math.max(0, Math.min(100, 100 * (g.inv ? (7 - v) / 3.5 : v / g.max))) + '%'; $('gv_' + g.k).textContent = g.u(v); }
   for (const k of ORDER) { const n = fr.N[k], l = n < 1 ? 0 : Math.log10(n);
     $('sb_' + k).style.width = Math.min(100, l / 9.2 * 100) + '%'; $('sv_' + k).innerHTML = n < 1 ? 'いない' : sup('10^' + l.toFixed(1));

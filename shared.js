@@ -456,7 +456,7 @@
       var key = grp.join(',');
       if(key !== capKey){
         capKey = key;
-        cap.innerHTML = grp.map(function(g){ return '<div><b>'+fmt(EV[g].t)+'</b>'+EV[g].text+'</div>'; }).join('');
+        cap.innerHTML = grp.map(function(g){ return '<div>'+EV[g].text+'</div>'; }).join('');   /* 日数は絵の左上だけに出す（字幕にも出すと、いまの日と食い違って見える）*/
       }
       if(o.list && key+'|'+cur !== curEv){
         curEv = key+'|'+cur;

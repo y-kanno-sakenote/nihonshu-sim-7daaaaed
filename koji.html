@@ -39,12 +39,36 @@
   .cond b{font-variant-numeric:tabular-nums;text-align:right}
   .why2{font-size:.8rem;color:var(--ink-dim);margin-bottom:.5rem}
   .why2 b{color:var(--ink)}
-  .steps{list-style:none;font-size:.78rem;color:var(--ink-dim);line-height:1.7}
-  .steps li+li{margin-top:.45rem}
-  .steps b{color:var(--ink)}
-  .foot{font-size:.76rem;color:var(--ink-dim);line-height:1.8}
+  .gauge{display:grid;grid-template-columns:4.6rem minmax(0,1fr) 3.9rem;gap:.45rem;align-items:center;font-size:.76rem;margin:.28rem 0}
+  .gauge .bar{height:7px;border-radius:4px;background:var(--bg3);overflow:hidden}
+  .gauge .bar i{display:block;height:100%;border-radius:4px}
+  .gauge .v{text-align:right;font-family:ui-monospace,monospace;font-weight:700;font-size:.72rem}
+  .gauge .l{color:var(--ink-dim)}
+  .zukan{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.7rem}
+  .zk{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:.8rem .9rem;font-size:.8rem;line-height:1.75}
+  .zk h4{font-size:.9rem;display:flex;gap:.45rem;align-items:center;margin-bottom:.25rem}
+  .zk canvas{width:28px;height:28px;flex:none}
+  .zk h4 i{width:11px;height:11px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px var(--edge)}
+  .src{font-size:.72rem;color:var(--ink-faint);margin-top:.35rem;line-height:1.5;overflow-wrap:anywhere}
+  .lead2{font-size:.78rem;color:var(--ink-dim);margin:.2rem 0 .6rem}
+  .readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+  .ro{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.5rem .2rem;text-align:center}
+  .ro .l{color:var(--ink-dim)}
+  .ro .v{font-weight:900;font-size:1.05rem;margin-top:.1rem;color:var(--ink)}
+  .ro .v small{font-size:.7rem;color:var(--ink-dim)}
+  .phasedesc{margin-top:.6rem;line-height:1.65;font-size:.8rem;color:var(--ink-dim)}
+  /* さらにくわしく見る（数字と論文） */
+  details.kw details.kw{margin-top:1.4rem}
+  .more-in.top{margin-top:.8rem}
+  .tb{width:100%;border-collapse:collapse;font-size:.76rem;line-height:1.55}
+  .tb th,.tb td{text-align:left;padding:.3rem .5rem .3rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .tb th{color:var(--ink-dim);font-weight:700} .tb td:first-child{color:var(--ink);font-weight:700;white-space:nowrap}
+  .why2 sup,.src sup,.zk sup,.tb sup,.sp sup,.cond sup{font-size:.72em;line-height:0}
+  .tb td:last-child{white-space:nowrap;padding-right:0} .tb .etc td{white-space:normal}
+  .foot{font-size:.8rem;margin-top:.8rem;color:var(--ink-dim);line-height:1.8}
   .foot b{color:var(--ink)}
-  .foot p+p{margin-top:.5rem}
+  .foot p+p{margin-top:.6rem}
+  h3.sub{margin-top:1.2rem}
 </style>
 <link rel="stylesheet" href="shared.css">
 </head>
@@ -89,44 +113,81 @@
   </div>
 
   <details class="kw" id="more"><summary>くわしく見る</summary>
-    <div class="more-in">
+    <h3 class="sub">麹にかかわる微生物</h3>
+    <div class="zukan" id="zukan"></div>
+    <div class="card foot">
+      <p><b>手入れをするわけ</b><br>
+      麹菌は育つと熱を出す。いちばん盛んなころに熱がこもると、1時間に6℃以上も上がり、放っておくと麹菌が増えられない熱さになる。</p>
+      <p>そこで手でほぐす。熱と湿気が逃げ、新しい空気が入り、温度や育ちのむらがそろう。</p>
+      <p>後半は水分を飛ばしていく。この時期に乾かすと、菌糸が米の中へ伸びやすいことが試験で確かめられている。</p>
+      <div class="src">出典：『清酒製造技術』p.173／『酒造講本』p.105／『日本酒の基』製法 p.16／日本醸造協会誌 116(3) 2021 p.144</div>
+    </div>
+    <div class="card foot">
+      <p><b>総破精（そうはぜ）と突き破精（つきはぜ）</b><br>
+      総破精は、菌糸が米の表面を覆い、内部にまで回った麹。糖にする力が強く、濃い酒をめざすときに使う。
+      突き破精は、表面の菌糸はまばらだが、内部には回っている麹。総破精より糖にする力は弱いとされ、軽い酒をめざすときに使う。種麹を減らして造る。</p>
+      <div class="src">出典：『日本酒の基』製法 p.17／『清酒製造技術』p.153／『酒造講本』p.219</div>
+    </div>
+    <div class="more-in top">
       <div class="card">
         <h3>品温と麹菌の育ち</h3>
         <svg class="ch" id="chart" viewBox="0 0 620 260" role="img" aria-label="品温と麹菌の育ちのグラフ。押すとその時間へ飛ぶ"></svg>
         <div class="legend">
-          <span><i style="background:var(--temp)"></i>品温 ℃</span>
+          <span><i style="background:var(--temp)"></i>品温 ℃（左の目盛り）</span>
           <span><i style="background:var(--growth)"></i>麹菌の育ち（0〜100）</span>
-          <span><i style="background:#f6dfae;height:8px"></i>32〜40℃</span>
+          <span><i style="background:#f6dfae;height:8px"></i>模型の目安の品温 32〜40℃</span>
         </div>
       </div>
       <div style="display:flex;flex-direction:column;gap:1rem">
-        <div class="card"><h3>いまの麹</h3><div class="cond" id="now"></div></div>
-        <div class="card"><h3>模型の判定</h3><div class="why2" id="why2"></div><div class="cond" id="cond"></div></div>
+        <div class="card"><h3>いまの麹</h3>
+          <div class="readout">
+            <div class="ro"><div class="l">品温</div><div class="v" id="roT"></div></div>
+            <div class="ro"><div class="l">麹菌の育ち</div><div class="v" id="roG"></div></div>
+            <div class="ro"><div class="l">糖にする力</div><div class="v" id="roE"></div></div>
+          </div>
+          <div class="phasedesc" id="phaseDesc"></div>
+        </div>
+        <div class="card"><h3>できた麹</h3><div class="why2" id="why2" style="margin-bottom:0"></div></div>
       </div>
     </div>
-    <div class="card">
-      <h3>手入れの目安（箱麹）</h3>
-      <ol class="steps">
-        <li><b>切返し</b>：床もみ後10〜12時間。積んでおいた蒸米をくずし、固まりをほぐす。</li>
-        <li><b>盛り</b>：切返し後8〜10時間で品温はもみ上げ温度にもどり、破精（はぜ）が見え始める。箱に小分けにする。</li>
-        <li><b>仲仕事</b>：盛り後7〜9時間、品温35〜36℃のころ。ほぐして温度とむらをそろえる。終わると品温は1〜1.5℃下がる。</li>
-        <li><b>仕舞仕事</b>：仲仕事後6〜7時間、品温38〜39℃のころ。品温を37℃に整え、4〜5cmの厚さにする。</li>
-        <li><b>積替え</b>：仕舞仕事後3〜4時間で目的の最高温度に達したら、重ねた箱の上下を入れ替える。温度が急に上がるときは手入れをすることもある。</li>
-        <li><b>出麹</b>：全製麹時間は、掛麹で43時間前後、酒母麹で48時間。</li>
-      </ol>
-      <p class="foot" style="margin-top:.6rem">出典：『清酒製造技術』（日本醸造協会）p.175〜176</p>
-    </div>
     <div class="card foot">
-      <p><b>総破精と突き破精</b><br>
-      総破精は、菌糸が米の表面を覆い、内部にまで回った麹。糖化力が強く、濃醇な酒をめざすときに使う。
-      突き破精は、表面の菌糸はまばらだが、内部には回っている麹。総破精より糖化力が弱く、軽快な酒をめざすときに使う。（『日本酒の基』2.製法 p.17）</p>
-      <p><b>この絵の模型について</b><br>
-      品温・麹菌の育ち・水分・糖化力（酵素）の4つを、15分きざみで計算しています。菌の育ちは品温35℃前後で速く、育った菌の量に応じて熱が出ます。
-      手入れでは品温が下がって少し乾き、布を外すと冷めやすく乾きやすくなります。品温が41℃を超えると糖化力が付きにくくなり、42℃を超えた時間を「焼け」として数えます。
-      平均の水分が多ければ総破精、少なければ突き破精とします。手入れの時刻は例ごとに決めた台本で、模型はそれを最初から最後まで一気に計算したものです。
-      <b>実際の麹室の予測ではありません。</b>模型の中の菌の育ちは、実際の麹より早く進みます。</p>
       <p id="prior"></p>
+      <p><b>この麹について</b><br>
+      麹菌が育つと熱が出て、手入れをすると冷める、というしくみで46時間分を計算し、その記録を再生している。
+      教科書の温度に合わせた「もっともらしい麹」であって、実際の麹室の予測ではない。</p>
     </div>
+
+    <details class="kw" id="deep"><summary>さらにくわしく見る（数字と論文）</summary>
+      <div class="more-in">
+        <div class="card">
+          <h3>糖化力（糖にする力）と水分の移り変わり</h3>
+          <svg class="ch" id="chart2" viewBox="0 0 620 260" role="img" aria-label="糖化力と水分のグラフ。押すとその時間へ飛ぶ"></svg>
+          <div class="legend">
+            <span><i style="background:#c98a00"></i>糖化力</span><span><i style="background:var(--main)"></i>水分</span>
+          </div>
+          <div class="src">どちらも0〜100の模型の値。実際の酵素力価や水分%ではない。</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:1rem">
+          <div class="card"><h3>いまの麹の中身（模型の値）</h3><div id="gauges"></div></div>
+          <div class="card"><h3>できた麹の値（模型の値）</h3><div class="cond" id="cond"></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>手入れの目安：資料とこの麹</h3>
+        <table class="tb" id="teTb"></table>
+        <div class="src">箱麹の標準の例。床もみ＝広げた蒸米に種麹をふって混ぜる作業。もみ上げ温度＝床もみが終わったときの蒸米の温度。酒母麹＝酛に使う麹、掛麹＝醪に使う麹。出典：『清酒製造技術』p.175-176／『酒造講本』p.103／『日本酒の基』製法 p.14・18</div>
+      </div>
+      <h3 class="sub">微生物の図鑑（論文の数字）</h3>
+      <div class="zukan" id="zukan2"></div>
+      <div class="card foot">
+        <p><b>模型のしくみ</b><br>
+        品温・麹菌の育ち・水分・糖化力（酵素）の4つを、15分きざみで計算している。菌の育ちは品温35℃前後で速く、育った菌の量に応じて熱が出る。
+        手入れでは品温が下がって少し乾き、布を外すと冷めやすく乾きやすくなる。手入れの時刻は例ごとに決めた台本。</p>
+        <p>この模型では、品温が41℃を超えると糖化力が付きにくくなり、42℃を超えた時間を「焼け」として数える。平均の水分が多ければ総破精、少なければ突き破精とする。どちらも模型の中の決まりで、実際の造り分けは種麹の量などで行う。</p>
+        <p id="rice2"></p>
+        <p>模型の中の菌の育ちは、実際の麹より早く進む。</p>
+      </div>
+    </details>
   </details>
 </main>
 
@@ -298,9 +359,10 @@ function build(play){
   ev.push({t:END_H, kind:'dekoji', text:'出麹。麹室から出す'});
   res = judge(target, vinTokaFactor());
   R = rec2;
+  EVS = [...ev].sort((a, b) => a.t - b.t);
   pk.load(rec2, ev, endOf(res), {play});
   pk.mark(preset);
-  drawChart(); renderMore(); setNext();
+  drawChart(); drawChart2(); renderMore(); setNext();
 }
 
 // 結末の一言（星・点数・評価名は出さない）
@@ -383,8 +445,8 @@ function drawChart(){
   let s = '';
   s += `<rect x="${cp.l}" y="${yT(40)}" width="${CW - cp.l - cp.r}" height="${yT(32) - yT(40)}" fill="#f6dfae" opacity=".75"/>`;
   s += `<line x1="${cp.l}" y1="${yT(42)}" x2="${CW - cp.r}" y2="${yT(42)}" stroke="var(--red)" opacity=".7" stroke-dasharray="4 3"/>`;
-  s += `<text x="${CW - cp.r}" y="${yT(42) - 3}" fill="var(--red)" font-size="16" text-anchor="end">焼け 42℃</text>`;
-  for (let h = 0; h <= 45; h += 6) s += `<line x1="${cx(h)}" y1="${cp.t}" x2="${cx(h)}" y2="${CH - cp.b}" stroke="rgba(42,37,32,.1)"/><text x="${cx(h)}" y="${CH - cp.b + 17}" fill="var(--ink-dim)" font-size="16" text-anchor="middle">${h}</text>`;
+  s += `<text x="${cp.l + 4}" y="${yT(42) - 4}" fill="var(--red)" font-size="16">焼け 42℃</text>`;
+  for (let h = 0; h <= 45; h += 12) s += `<line x1="${cx(h)}" y1="${cp.t}" x2="${cx(h)}" y2="${CH - cp.b}" stroke="rgba(42,37,32,.1)"/><text x="${cx(h)}" y="${CH - cp.b + 17}" fill="var(--ink-dim)" font-size="16" text-anchor="middle">${h}${h ? '時間' : ''}</text>`;
   for (const v of [30, 35, 40, 45]) s += `<text x="${cp.l - 5}" y="${yT(v) + 5}" fill="var(--ink-dim)" font-size="14" text-anchor="end">${v}</text>`;
   const path = f => R.t.map((t, i) => (i ? 'L' : 'M') + cx(t).toFixed(1) + ' ' + f(R.s[i]).toFixed(1)).join(' ');
   s += `<path d="${path(r => yG(r.growth))}" fill="none" stroke="var(--growth)" stroke-width="2"/>`;
@@ -393,23 +455,62 @@ function drawChart(){
   $('chart').innerHTML = s;
 }
 $('chart').addEventListener('click', ev => { const r = $('chart').getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * CW; pk.seek((x - cp.l) / (CW - cp.l - cp.r) * END_H); });
+let EVS = [];
+// 図鑑2つ（くわしく見る／さらに）。文と出典は sake-kb で裏取り済み（2026-12-23・Vault「麹の微生物_裏取り表」）。限定の言葉と試験の条件を落とさない
+const rod = (b, c, col) => [[-13, -12, .5], [12, 0, -.4], [-10, 15, .1]].forEach(([x, y, q]) => b.at(x, y, 1, q, () => b.shape(() => c.roundRect(-14, -6.5, 28, 13, 6.5), col)));
+const ZUKAN = [
+  ['麹菌', '蒸米に種麹（胞子）をふって育てるカビ。米の表面や中へ菌糸を伸ばし、デンプンやタンパク質を分ける酵素をつくる。', '『清酒製造技術』p.153-154・168-169／『日本酒の基』原料 p.28・製法 p.14', b => b.moko(0, 0, 27, 0, 5)],
+  ['納豆菌の仲間', '布や道具から蒸米に移る菌。湿りすぎや高い温度で増えやすく、麹がぬるぬるになって質が落ちる（ぬるり麹・すべり麹）。清潔にし、種麹をむらなくふって防ぐ。', '『清酒製造技術』p.181-183／『酒造講本』p.114-115／日本醸造協会誌 89(12) 1994 p.962', (b, c) => rod(b, c, '#e8806f')],
+  ['野生酵母', '空気中や布、道具にいて、麹に付く。麹といっしょに酛（もと）へ入るので、酛で抑える。麹に付く酵母の多くは醪では増えずに消えるが、増える種類もいる。', '『酒造講本』p.116・132／『清酒製造技術』p.182・193', (b, c) => { b.shape(() => c.arc(15, -15, 10, 0, TAU), '#c98bc0'); b.shape(() => c.arc(-4, 5, 21, 0, TAU), '#c98bc0'); }],
+  ['乳酸菌', '麹にも付く菌。酸を出す菌が増えすぎた麹は、醪がすっぱくなる失敗（腐造）につながるおそれがある。一方、生酛（きもと）で先に育つ丸い乳酸菌は、麹に比較的多くいる。', '『酒造講本』p.115・206／『清酒製造技術』p.181-183／日本醸造協会誌 105(3) 2010 p.125', (b, c) => { b.shape(() => c.arc(12, 0, 13, 0, TAU), '#f7cf6b'); b.shape(() => c.arc(-12, 0, 13, 0, TAU), '#f7cf6b'); }],
+];
+$('zukan').innerHTML = ZUKAN.map(z => `<div class="zk"><h4><canvas width="84" height="84" aria-hidden="true"></canvas>${z[0]}</h4><p>${z[1]}</p><div class="src">出典：${z[2]}</div></div>`).join('');
+[...$('zukan').querySelectorAll('canvas')].forEach((v, i) => { const c = v.getContext('2d'), b = Ehon.brush(c, false); c.lineCap = c.lineJoin = 'round'; c.translate(40, 42); ZUKAN[i][3](b, c); });
+const ZUKAN2 = [
+  ['麹菌', '#1f8f57', '菌糸がよく育つのは35〜38℃くらい。種麹は白米100kgに100gが標準で、吟醸用では15〜30gに減らすことがある。菌の量をそろえて比べた教科書の試験では、糖化の酵素は37.5℃、タンパク質を分ける酵素は32.5〜35℃で多かった。', '『清酒製造技術』p.153-154・168-169・175／『酒造講本』p.219'],
+  ['納豆菌の仲間', '#c4503c', '培地での試験では、40℃以上でいちばん速く増える。蒸米の2割に種麹が付いていないと、むらなく付けた時の1,000倍に増えたという報告がある。胞子は熱や殺菌に強く、麹室に住みつくと退治しにくい。', '日本醸造協会誌 83(11) 1988 p.732・89(11) 1994 p.876・89(12) 1994 p.962／『清酒製造技術』p.181-183'],
+  ['野生酵母', '#9455c4', 'ある教科書の例では、野生酵母の多い酒母麹で1gに約1,000個、水や蒸米と混ぜた直後の酛で約100個。山廃の仕込みはじめは1gに千〜1万個とする教科書もある。速醸で足す乳酸では止まらないので、清酒酵母をたくさん入れて数で勝たせる。', '『酒造講本』p.116・132／『清酒製造技術』p.191・193'],
+  ['乳酸菌とほかの細菌', '#a07c00', 'ある蔵の米麹では、1gに酸を出す菌が約3,000個、細菌が約8万個いた（そやし水＝乳酸発酵させた酸っぱい仕込水の試験に使った麹）。麹の汚れぐあいをみる検査の「細菌酸度」は、培養液10mLあたり、正常な麹で1mL以下、酸を出す菌に汚染された麹で2mL以上。', '日本醸造協会誌 109(5) 2014 p.391／『清酒製造技術』p.181-183'],
+];
+$('zukan2').innerHTML = ZUKAN2.map(z => `<div class="zk"><h4><i style="background:${z[1]}"></i>${z[0]}</h4><p>${z[2]}</p><div class="src">出典：${z[3]}</div></div>`).join('');
+const GAU = [['品温', 'var(--temp)', s => (s.temp - 20) / 30, s => s.temp.toFixed(1) + '℃'], ['最高品温', 'var(--red)', s => (s.maxT - 20) / 30, s => s.maxT.toFixed(1) + '℃'], ['麹菌の育ち', 'var(--growth)', s => s.growth / 100, s => Math.round(s.growth) + '/100'],
+  ['水分', 'var(--main)', s => s.moisture / 100, s => Math.round(s.moisture) + '/100'], ['糖化力', '#c98a00', s => s.enzyme / 100, s => Math.round(s.enzyme) + '/100'], ['布', 'var(--ink-faint)', null, s => s.cloth ? 'かけた' : '外した']];
+$('gauges').innerHTML = GAU.map((g, i) => `<div class="gauge"><span class="l">${g[0]}</span>${g[2] ? `<span class="bar"><i id="gb${i}" style="background:${g[1]}"></i></span>` : '<span></span>'}<span class="v" id="gv${i}"></span></div>`).join('');
+const STEPS = [['kiri', '切返し', '床もみ後10〜12時間。積んでおいた蒸米をくずし、固まりをほぐす。'], ['mori', '盛り', '切返し後8〜10時間で品温はもみ上げ温度にもどり、破精（はぜ）が見え始める。箱に小分けにする。'],
+  ['naka', '仲仕事', '盛り後7〜9時間、品温35〜36℃のころ。ほぐして温度とむらをそろえる。終わると品温は1〜1.5℃下がる。'], ['shimai', '仕舞仕事', '仲仕事後6〜7時間、品温38〜39℃のころ。品温を37℃に整え、4〜5cmの厚さにする。'],
+  ['tsumi', '積替え', '仕舞仕事後3〜4時間で目的の最高温度に達したら、重ねた箱の上下を入れ替える。温度が急に上がるときは手入れをすることもある。'], ['', '出麹', '始めから終わりまでの全製麹時間は、掛麹で43時間前後、酒母麹で48時間。']];
+function drawChart2(){
+  let g = ''; for (let h = 0; h <= 45; h += 12) g += `<line x1="${cx(h)}" y1="${cp.t}" x2="${cx(h)}" y2="${CH - cp.b}" stroke="rgba(42,37,32,.1)"/><text x="${cx(h)}" y="${CH - cp.b + 17}" fill="var(--ink-dim)" font-size="16" text-anchor="middle">${h}${h ? '時間' : ''}</text>`;
+  for (const v of [0, 50, 100]) g += `<line x1="${cp.l}" y1="${yG(v)}" x2="${CW - cp.r}" y2="${yG(v)}" stroke="rgba(42,37,32,.1)"/><text x="${cp.l - 5}" y="${yG(v) + 5}" fill="var(--ink-dim)" font-size="14" text-anchor="end">${v}</text>`;
+  const path = f => R.t.map((t, i) => (i ? 'L' : 'M') + cx(t).toFixed(1) + ' ' + yG(f(R.s[i])).toFixed(1)).join(' ');
+  $('chart2').innerHTML = g + `<path d="${path(r => r.moisture)}" fill="none" stroke="var(--main)" stroke-width="2.2"/><path d="${path(r => r.enzyme)}" fill="none" stroke="#c98a00" stroke-width="2.5"/><line id="ph2" x1="${cp.l}" y1="${cp.t}" x2="${cp.l}" y2="${CH - cp.b}" stroke="var(--ink)" stroke-width="1.2" opacity=".7"/>`;
+  const ops = SCRIPT[preset][target], at = k => { const o = ops.find(o => o.k === k); return o ? o.h + '時間' + (o.late ? '<br>（遅れた）' : '') : 'しない'; }, te = ops.filter(o => o.k === 'te').map(o => o.h + '時間');
+  $('teTb').innerHTML = '<tr><th>作業</th><th>資料<br>（前の作業から）</th><th>この麹<br>（始めてから）</th></tr>' + STEPS.map(([k, n, x]) => `<tr><td>${n}</td><td>${x}</td><td>${k ? at(k) : END_H + '時間'}</td></tr>`).join('') + (te.length ? `<tr class="etc"><td>ほかの手入れ</td><td colspan="2" style="text-align:right">${te.join('・')}</td></tr>` : '');
+}
+$('chart2').addEventListener('click', ev => { const r = $('chart2').getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * CW; pk.seek((x - cp.l) / (CW - cp.l - cp.r) * END_H); });
 function updateMore(s, t){
   const el = $('ph'); if (el) { el.setAttribute('x1', cx(t)); el.setAttribute('x2', cx(t)); }
-  $('now').innerHTML = [['品温', s.temp.toFixed(1) + '℃'], ['ここまでの最高品温', s.maxT.toFixed(1) + '℃'], ['麹菌の育ち', Math.round(s.growth) + ' / 100'],
-    ['水分', Math.round(s.moisture)], ['糖化力（酵素）', Math.round(s.enzyme) + ' / 100'], ['布', s.cloth ? 'かけている' : '外している']]
-    .map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
+  $('roT').innerHTML = s.temp.toFixed(1) + '<small>℃</small>'; $('roG').innerHTML = Math.round(s.growth) + '<small>/100</small>'; $('roE').innerHTML = Math.round(s.enzyme) + '<small>/100</small>';
+  const ev = EVS.filter(e => e.t <= t + 1e-6).pop(); $('phaseDesc').textContent = ev ? ev.text + '。' : '';
+  const e2 = $('ph2'); if (e2) { e2.setAttribute('x1', cx(t)); e2.setAttribute('x2', cx(t)); }
+  GAU.forEach((g, i) => { if (g[2]) $('gb' + i).style.width = Math.max(0, Math.min(100, g[2](s) * 100)) + '%'; $('gv' + i).textContent = g[3](s); });
 }
 function renderMore(){
-  const r = res, why = { burnt:'42℃を超えた時間が4時間以上', weak:'糖化力が45に届かない', fair:'42℃を超えた時間か最高品温が目安を超えた',
-    good: r.matched ? '焼けずに育った（糖化力は70に少し届かない）' : '焼けずに育ったが、型が狙いとちがう', best:'焼けずに育ち、型も狙いどおり' }[r.rank];
-  $('why2').innerHTML = `<b>${endOf(r).title}</b>：${why}`;
+  if (!pk.revealed()) { $('why2').textContent = '最後まで再生するか「先に見る」を押すと出ます。'; $('cond').innerHTML = '<span style="grid-column:1/-1">最後まで再生するか「先に見る」を押すと出ます。</span>'; }
+  else renderResult();
+  $('prior').innerHTML = `<b>${riceSrc.chosen ? '選んだ米' : '今年の米'}</b>：${riceSrc.name}`;
+  $('rice2').innerHTML = `<b>${riceSrc.chosen ? '選んだ米' : '今年の米'}</b>：${riceSrc.name}。${riceSrc.c}米の違いは、次の頁へ渡す糖化力にだけ効かせている。`;
+}
+function renderResult(){
+  const r = res, why = { burnt:'42℃を超えた時間が4時間以上', weak:'糖にする力が45に届かない', fair:'42℃を超えた時間か最高品温が目安を超えた',
+    good: r.matched ? '焼けずに育った（糖にする力は70に少し届かない）' : '焼けずに育ったが、型が狙いとちがう', best:'焼けずに育ち、型も狙いどおり' }[r.rank];
+  $('why2').innerHTML = `<b>${endOf(r).title}</b>：${why}。`;
   const hand = SCRIPT[preset][target].filter(o => o.a === 'ten').length;
   $('cond').innerHTML = [['麹の型', STYLE[r.style] + (r.matched ? '（狙いどおり）' : '（狙いとちがう）')], ['糖化力（次の頁へ渡す値）', r.toka + ' / 100'],
     ['最高品温', r.maxT.toFixed(1) + '℃'], ['42℃を超えた時間', r.overheatHr.toFixed(1) + '時間'], ['平均の水分', r.avgMoist.toFixed(1) + '（31以上で総破精）'], ['手入れの回数', hand + '回']]
     .map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
-  $('prior').innerHTML = `<b>${riceSrc.chosen ? '選んだ米' : '今年の米'}</b>：${riceSrc.name}。${riceSrc.c}${riceSrc.d < 1 ? '硬い・淡麗な米は糖化力が出にくい。' : riceSrc.d > 1 ? '溶けやすい米は糖化力が乗りやすい。' : ''}（米の違いは、次の頁へ渡す糖化力にだけ効かせています）`;
 }
-$('more').addEventListener('toggle', () => pk.redraw());
+for (const id of ['more', 'deep']) $(id).addEventListener('toggle', () => pk.redraw());
 
 // ===== 狙いの切り替え =====
 const AIM_NOTE = { sou:'総破精（そうはぜ）：粒ごと白く。濃い酒むき', tsuki:'突き破精（つきはぜ）：表面はまばらに白く、中へ食い込む。軽い酒むき' };
@@ -423,7 +524,7 @@ $('aimSeg').addEventListener('click', ev => { const b = ev.target.closest('butto
 const pk = Kura.peek({
   canvas: $('cv'), unit: '時間',
   draw, interp, list: $('list'), end: $('end'), presets: $('ex'),
-  onPick: key => { preset = key; build(true); }, aspect: 16 / 11, seconds: 45, captionHold: 2.4,
+  onPick: key => { preset = key; build(true); }, aspect: 16 / 11, seconds: 45, captionHold: 2.4, onReveal: () => renderMore(),
 });
 markAim(); build(false);
 })();
