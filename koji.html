@@ -76,6 +76,7 @@
 <nav class="road" id="road" data-here="koji" aria-label="造りの道のり"></nav>
 <script src="shared.js"></script>
 <script src="ehon.js"></script>
+<script src="mine.js"></script>
 <script src="refs.js"></script>
 
 <main class="wrap">
@@ -378,9 +379,9 @@ function build(play){
   res = judge(target, vinTokaFactor());
   R = rec2;
   EVS = [...ev].sort((a, b) => a.t - b.t);
-  pk.load(rec2, ev, endOf(res), {play});
+  const end = endOf(res); pk.load(rec2, ev, end, {play});
   pk.mark(preset);
-  drawChart(); drawChart2(); renderMore(); setNext();
+  drawChart(); drawChart2(); renderMore(); setNext(end.kind); mineNow();
 }
 
 // 結末の一言（星・点数・評価名は出さない）
@@ -396,11 +397,13 @@ function endOf(r){
 }
 
 // ===== 次の頁（moto.html）へ渡す値：旧頁の finish() と同じ組み立て =====
-function setNext(){
+function setNext(kind){
   const p=new URLSearchParams(riceSrc.param);
   p.set('toka',res.toka); p.set('haze',res.style); if(res.style!==target) p.set('aim',target);   // 道のりで戻った時に、めざす麹が変わらないように
   if(_carry.get('yeast')) p.set('yeast',_carry.get('yeast'));
-  for(const k of ['moto','temp','fin']) if(_carry.get(k)) p.set(k,_carry.get(k));   // この頁では使わず、先へ渡すだけ
+  for(const k of ['moto','moto0','temp','fin']) if(_carry.get(k)) p.set(k,_carry.get(k));   // この頁では使わず、先へ渡すだけ
+  if(Mine.ok && target!==AIM0) p.set('haze0',AIM0);   // 配合の型を、できあがりの頁と「配合どおりに戻す」が使う
+  if(Mine.ok && kind!=='ok') p.set('kend',kind);   // うまくいかなかった事を、できあがりの頁へ伝える
   $('rcta').innerHTML=`<a class="btn" href="moto.html?${p}">酛へ進む</a>`;
 }
 
@@ -669,6 +672,13 @@ function markWay(){
   $('wayNote').textContent = WAY[way].note; $('cv').setAttribute('aria-label', ALT.replace('途中から箱に小分けされる', WAY[way].alt));
 }
 $('waySeg').addEventListener('click', ev => { const b = ev.target.closest('button[data-w]'); if (!b || b.dataset.w === way) return; way = b.dataset.w; markWay(); build(true); });
+
+// ===== 配合から来た時：選び直しと失敗例は畳み、上の帯に「あなたの酒」を出す（mine.js）=====
+const AIM0 = Mine.plan.haze || target, back = Mine.fold([$('ex'), $('aimSeg').parentNode], '失敗例・麹の型', () => { target = AIM0; preset = 'good'; markAim(); build(true); });
+function mineNow(){
+  back(target !== AIM0 || preset !== 'good');
+  Mine.say(STYLE[target] + 'の麹をめざす' + (preset === 'good' ? '' : '（' + (preset === 'late' ? '手入れが遅れる' : target === 'sou' ? '冷やしすぎる' : '布をかけたままの') + '例）'), {haze: res.style});
+}
 
 const pk = Kura.peek({
   canvas: $('cv'), unit: '時間',

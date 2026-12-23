@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>できあがり｜あなたの一本</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto;padding:1rem 1rem 3rem}
+  .eyebrow{font-size:.78rem;font-weight:800;letter-spacing:.2em;color:var(--gold);text-align:center}
+  .view{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .view canvas{display:block;width:100%;height:min(80vw,440px)}
+  @media(min-width:900px){.view canvas{height:500px}}
+  h1{font-size:clamp(1.3rem,5.4vw,1.7rem);font-weight:900;line-height:1.35;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
+  .got{font-weight:800;margin-top:.3rem;text-wrap:pretty}
+  .got.ok{color:var(--ok)} .got.mid{color:var(--gold)} .got.ng{color:var(--red)}
+  .card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:.9rem 1rem}
+  h2{font-size:.82rem;font-weight:800;color:var(--gold);margin-bottom:.6rem}
+  .why{font-size:.86rem;margin-top:.8rem;text-wrap:pretty}
+  .note{font-size:.72rem;color:var(--ink-dim);margin-top:.5rem}
+  .btn{display:inline-block;text-decoration:none;font-weight:800;color:var(--on-main);background:var(--main);border-radius:100px;box-shadow:0 8px 26px rgba(31,78,121,.24)}
+  .btn:hover{background:var(--main-hov)}
+  .way{list-style:none}
+  .way li{display:grid;grid-template-columns:44px 3.2rem minmax(0,1fr);gap:.6rem;align-items:center;padding:.35rem 0;border-bottom:1px dashed var(--line);font-size:.86rem}
+  .way li:last-child{border-bottom:none}
+  .way canvas{width:44px;height:44px}
+  .way b{font-size:.78rem;color:var(--ink-dim);font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
+  .way small{display:block;font-size:.76rem;color:var(--red)} .way small.mid{color:var(--gold)}
+</style>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="road" id="road" data-here="sake" aria-label="造りの道のり"></nav>
+<script src="shared.js"></script>
+<script src="ehon.js"></script>
+<script src="mine.js"></script>
+<main class="wrap">
+  <p class="eyebrow">できあがり</p>
+  <div class="look" id="has">
+    <div class="look-pic"><div class="view"><canvas id="cv" role="img"></canvas></div></div>
+    <div class="look-side">
+      <div><h1 id="name"></h1><p class="got" id="got"></p></div>
+      <div class="card"><h2 id="mt"></h2><div class="meters" id="bars"></div><p class="why" id="why"></p><p class="note">配合から見た目安で、実際の成分ではない。</p></div>
+      <div class="navrow"><a class="btn" href="brew.html">もう一本、醸す</a></div>
+    </div>
+    <div class="look-log"><div class="card"><h2>この酒ができるまで</h2><ol class="way" id="way"></ol></div></div>
+  </div>
+  <div id="none" hidden style="text-align:center;margin-top:3rem"><h1>まだ、お酒がない</h1><p style="margin-top:.6rem">配合を決めて醸すと、ここにできあがる。</p><div class="navrow"><a class="btn" href="brew.html">醸してみる</a></div></div>
+</main>
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id), {now, plan, T, u} = Mine;
+if(!Mine.ok){ $('has').hidden = true; $('has').style.display = 'none'; $('none').hidden = false; document.querySelector('.eyebrow').hidden = true; return; }
+
+// ===== 言葉 =====
+const m = Mine.meters(now), bk = Mine.bucket(now), bk0 = Mine.bucket(plan), mend = Mine.own({stop:1, weak:1, hot:1, early:1}, u.get('mend') || '') ? u.get('mend') : '', vig = parseFloat(u.get('vigor')), kend = u.get('kend');
+const slipped = [kend === 'ng' && '麹', vig <= 30 && '酛'].filter(Boolean).join('と');   // 途中でうまくいかなかった工程
+const BAD = {
+  stop:  ['ng', '発酵が止まり、糖の残った重たい酒に'],
+  weak:  ['ng', '発酵が荒れ、雑味の乗った濃い酒に'],
+  hot:   ['ng', '発酵が荒れ、雑味の乗った濃い酒に'],
+  early: ['mid', '発酵しきらず、軽めの酒に']};
+$('name').innerHTML = Mine.nameHTML(now);
+const moved = ['haze', 'moto', 'temp'].some(k => now[k] !== plan[k]);   // 札は同じでも、配合とちがう造りになった
+const got = mend ? BAD[mend] : slipped ? ['mid', slipped + 'でつまずいたが、' + Mine.WORD[bk] + 'に'] : bk === bk0 ? ['ok', (moved ? '狙いに近い、' : '狙いどおり。') + Mine.WORD[bk]] : ['mid', '狙いは「' + Mine.LABEL[bk0] + '」。できたのは、' + Mine.WORD[bk]];
+$('got').className = 'got ' + got[0]; $('got').textContent = got[1];
+$('mt').textContent = mend ? 'うまく発酵していたら、こんな味' : 'この酒の味わい';
+Mine.bars($('bars'), m, Mine.meters(plan)); $('why').innerHTML = Mine.why(now, plan).join('<br>');
+
+// ===== できるまで：選んだ物と、うまくいかなかった事 =====
+const how = {tsuri:'袋吊り', kikai:'圧搾機'}[Mine.own({tsuri:1, kikai:1}, u.get('how') || '') ? u.get('how') : ''] || '槽（ふね）';
+const peak0 = Mine.PEAK[plan.temp], peak = Mine.peak != null ? Mine.peak : peak0 || 16, red = t => [t, ''], gold = t => [t, 'mid'];
+const off = now.haze !== Mine.aim, slip = off ? `めざした${T.haze[Mine.aim].n}から、ずれた` : '';
+const ROW = [
+  ['米', 'rice', now.rice, T.rice[now.rice].n],
+  ['精米', 'polish', now.polish, T.polish[now.polish].pct + '%を残して磨いた'],
+  ['麹', 'haze', now.haze, now.haze && T.haze[now.haze].n + (Mine.aim !== plan.haze && now.haze !== plan.haze ? `（配合では${T.haze[plan.haze].n}）` : ''), kend === 'ng' ? red(off ? `うまく育たず、めざした${T.haze[Mine.aim].n}にならなかった` : 'うまく育たなかった') : slip ? gold(slip) : kend === 'warn' ? gold('熱の上がりすぎた時間があった') : 0],
+  ['酛', 'moto', now.moto, now.moto && T.moto[now.moto].n + (now.moto !== plan.moto ? `（配合では${T.moto[plan.moto].n}）` : ''), vig <= 30 ? red('清酒酵母が、主役になりきれなかった') : vig <= 65 ? gold('野生酵母が、少し生き残った') : 0],
+  ['酵母', 'yeast', now.yeast, now.yeast && T.yeast[now.yeast].n],
+  ['醪', 'temp', now.temp, `いちばん高い温度は${peak}℃` + (peak0 && peak !== peak0 ? `（配合では${peak0}℃）` : ''), {stop:red('途中で発酵が止まった'), weak:red('酛の酵母が弱く、発酵が荒れた'), hot:red('温度を上げて急いだので、発酵が荒れた'), early:gold('発酵が落ち着く前に搾った')}[mend]],
+  ['搾り', 'how', how, how + 'で搾った'],
+  ['仕上げ', 'fin', now.fin, now.fin && T.fin[now.fin].n]].filter(r => r[2]);
+$('way').innerHTML = ROW.map(r => `<li><canvas aria-hidden="true"></canvas><b>${r[0]}</b><span>${r[3]}${r[4] ? `<small class="${r[4][1]}">${r[4][0]}</small>` : ''}</span></li>`).join('');
+$('way').querySelectorAll('canvas').forEach((cv, i) => { const r = ROW[i]; if(r[1] !== 'how') return Mine.icon(cv, r[1], r[2]);
+  cv.width = cv.height = 132; const c = cv.getContext('2d'); c.scale(1.1, 1.1); c.translate(58, 58); c.lineCap = c.lineJoin = 'round';
+  const b = Ehon.brush(c, false, .7); b.shape(() => { c.moveTo(-26, -40); c.lineTo(26, -40); c.quadraticCurveTo(40, 8, 0, 10); c.quadraticCurveTo(-40, 8, -26, -40); c.closePath(); }, '#f0dfae'); b.at(0, 34, .62, 0, () => b.shape(() => { c.moveTo(0, -26); c.bezierCurveTo(6, -14, 17, -4, 17, 8); c.arc(0, 8, 17, 0, Math.PI); c.bezierCurveTo(-17, -4, -6, -14, 0, -26); c.closePath(); }, Mine.SAKE.nama, 6)); });
+
+// ===== 絵：瓶に注がれ、栓とラベルが付き、猪口が出る。1回だけ動いて、あとは水面だけがゆれる =====
+const cv = $('cv'), {K, TAU, cl, sm, mix} = Ehon, col = Mine.SAKE[now.fin === 'nama' ? 'nama' : 'stable'], FONT = '"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif', LN = getComputedStyle(document.documentElement).getPropertyValue('--main').trim();
+const back = x => { x = cl(x); return x <= 0 ? 0 : 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2; };
+const tate = (c, s, x, y, size, col) => { c.font = '800 ' + size + 'px ' + FONT; c.fillStyle = col; [...s].forEach((ch, i) => c.fillText(ch, x, y + (i - (s.length - 1) / 2) * size * 1.08)); };
+const riceN = T.rice[now.rice].n, grade = T.polish[now.polish].n;
+function paint(c, W, H, t, still){
+  const T0 = still ? 99 : t;
+  Ehon.stage(c, W, H, 480, false, [.5, 214, 178], (b, w) => {
+    const X = w / 2 - 84, Y = 442, fill = sm(.3, 2.3, T0), run = T0 > .2 && T0 < 2.35, top = mix(-6, -262, fill), lab = back((T0 - 2.7) / .4), kata = back((T0 - 3.05) / .35), cap = sm(2.4, 2.65, T0), cup = back((T0 - 3.4) / .4);
+    c.fillStyle = K.floor; c.fillRect(-20, 424, w + 40, 80); c.textAlign = 'center'; c.textBaseline = 'middle';
+    // 瓶
+    c.save(); c.translate(X, Y);
+    c.save(); c.translate(6, 5); c.fillStyle = '#dbe8ea'; c.beginPath(); Mine.bottle(c); c.closePath(); c.fill(); c.restore();
+    c.save(); c.beginPath(); Mine.bottle(c); c.closePath(); c.fillStyle = '#e6eff0'; c.fill(); c.clip();
+    if(fill > .001) b.wave(-84, 84, top, run ? 4 : 1.4, t * (run ? 2 : .8), 6, col);
+    if(run){ c.fillStyle = col; c.fillRect(-6, -360, 12, top + 362); b.line(() => { c.moveTo(-6, -360); c.lineTo(-6, top); c.moveTo(6, -360); c.lineTo(6, top); }, 3.5); }
+    if(fill > .001) b.waveLine(-84, 84, top, run ? 4 : 1.4, t * (run ? 2 : .8)); c.restore();
+    if(run) { c.fillStyle = col; c.fillRect(-6, -480, 12, 140); b.line(() => { c.moveTo(-6, -480); c.lineTo(-6, -338); c.moveTo(6, -480); c.lineTo(6, -338); }, 3.5); }
+    b.line(() => Mine.bottle(c), 5.5); b.line(() => { c.moveTo(-60, -176); c.lineTo(-60, -40); }, 5, K.white);
+    if(cap > 0) { c.globalAlpha = cap; c.fillStyle = LN; c.beginPath(); c.roundRect(-27, -364 - (1 - cap) * 40, 54, 38, 7); c.fill(); c.globalAlpha = 1; }
+    if(lab > .16) b.at(0, -104, lab, 0, () => { b.shape(() => c.roundRect(-61, -90, 122, 180, 4), K.white, 4.5);
+      const nama = now.fin === 'nama', cx = nama ? 0 : -14; tate(c, riceN, cx, 0, riceN.length > 3 ? 38 : riceN.length > 2 ? 46 : 54, K.ink); tate(c, grade, 44, 0, 23, LN); if(nama) tate(c, '無濾過生原酒', -44, 0, 23, LN); });
+    if(now.moto === 'kimoto' && kata > .16) b.at(0, -222, kata, 0, () => { c.fillStyle = LN; c.beginPath(); c.roundRect(-38, -17, 76, 34, 4); c.fill(); c.font = '800 24px ' + FONT; c.fillStyle = K.white; c.fillText('生酛', 0, 1); });
+    c.restore();
+    // 猪口（蛇の目）
+    if(cup > .16) b.at(w / 2 + 116, 442, cup, 0, () => {
+      b.shape(() => { c.moveTo(-68, -88); c.bezierCurveTo(-66, -30, -52, 0, -40, 0); c.lineTo(40, 0); c.bezierCurveTo(52, 0, 66, -30, 68, -88); c.closePath(); }, K.white);
+      b.shape(() => c.ellipse(0, -88, 68, 21, 0, 0, TAU), K.white, 5);
+      c.save(); c.beginPath(); c.ellipse(0, -85, 58, 15, 0, 0, TAU); c.clip(); c.fillStyle = col; c.fillRect(-70, -110, 140, 50);
+      c.globalAlpha = .6; b.line(() => { const q = Math.sin(t * 1.1) * 1.2; c.ellipse(q, -83, 36, 8.6, 0, 0, TAU); c.moveTo(q + 18, -83); c.ellipse(q, -83, 18, 4, 0, 0, TAU); }, 5.5); c.globalAlpha = 1; c.restore();
+      b.line(() => c.ellipse(0, -85, 58, 15, 0, 0, TAU), 3); });
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  });
+}
+let t = 0, last = 0; const c = cv.getContext('2d');
+function draw(){ const W = cv.clientWidth, H = cv.clientHeight; if(!W || !H) return; const d = Math.min(2, devicePixelRatio || 1), a = Math.round(W * d), h = Math.round(H * d); if(cv.width !== a || cv.height !== h){ cv.width = a; cv.height = h; }
+  c.setTransform(d, 0, 0, d, 0, 0); paint(c, W, H, t, !Kura.motionOK()); }
+cv.setAttribute('aria-label', `できあがった酒の絵。「${Mine.words(now).join(' ')}」のラベルの瓶と、酒を注いだ猪口（ちょこ）`);
+Kura.loop(cv, () => { const n = performance.now(); t += Math.min(.05, last ? (n - last) / 1000 : 0); last = n; draw(); });
+new ResizeObserver(draw).observe(cv); draw();
+window.__sake = v => { t = v; draw(); };   // 点検用：t 秒の1枚
+})();
+</script>
+</body>
+</html>

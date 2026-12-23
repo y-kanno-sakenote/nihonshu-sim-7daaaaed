@@ -75,6 +75,7 @@
 <nav class="road" id="road" data-here="play" aria-label="造りの道のり"></nav>
 <script src="shared.js"></script>
 <script src="ehon.js"></script>
+<script src="mine.js"></script>
 <script src="refs.js"></script>
 
 <main class="wrap">
@@ -449,15 +450,15 @@ const TYPE_WORD={'濃醇（やや荒い）':'濃い酒','華やか吟醸系':'�
 const $=id=>document.getElementById(id);
 let sim=null, stg=[];
 function endOf(s, press){
-  const w=s.wine, word=TYPE_WORD[w.type]||'酒';
+  const w=s.wine, word=Mine.ok ? Mine.WORD[Mine.bucket({...Mine.now, temp: Mine.now.temp && (+peakEl.value<14.25?'low':'high')})] : TYPE_WORD[w.type]||'酒';   // 配合から来た時は、配合の狙いと同じ物差しで言う
   const weak=!!motoInfo && motoInfo.vigor<=30, hot=s.rec.filter(r=>r.day>0 && r.T>=20).length>=3;   // 酛が失敗していた（moto.html が渡す30）／温度の上げすぎ
-  if(s.atodoke) return {kind:'ng', title:'失敗（発酵が止まった）', text:'途中で発酵が止まったまま、置いてしまった。糖の残った、重たい酒になった。'};
-  if(w.runaway && weak && !hot) return {kind:'ng', title:'失敗（発酵が暴れた）', text:'酛の酵母が弱かったので、はじめに糖がたまりすぎ、発酵が荒れた。力強いが、雑味の乗った濃い酒になった。'};
-  if(w.runaway) return {kind:'ng', title:'失敗（発酵が暴れた）', text:'温度を上げて急いだぶん、発酵が荒れた。力強いが、雑味の乗った濃い酒になった。'};
+  if(s.atodoke) return {kind:'ng', why:'stop', title:'失敗（発酵が止まった）', text:'途中で発酵が止まったまま、置いてしまった。糖の残った、重たい酒になった。'};
+  if(w.runaway && weak && !hot) return {kind:'ng', why:'weak', title:'失敗（発酵が暴れた）', text:'酛の酵母が弱かったので、はじめに糖がたまりすぎ、発酵が荒れた。力強いが、雑味の乗った濃い酒になった。'};
+  if(w.runaway) return {kind:'ng', why:'hot', title:'失敗（発酵が暴れた）', text:'温度を上げて急いだぶん、発酵が荒れた。力強いが、雑味の乗った濃い酒になった。'};
   // 旧頁（974af96）の星4以上＝暴れず・止まらず・落ち着いてから搾った（goodTiming）。途中の一時的な警告は、一覧にもここにも出さない
   // 日数の終わりまでに「発酵が落ち着いた」と一覧に出なかった時（低い温度）は、そう言わない
   if(w.goodTiming) return {kind:'ok', title:'うまくいった', text:(weak ? '酛はうまくいかなかったが、醪は' : '')+(s.extra.some(x=>x.warn.cls==='calm') ? '荒れずに発酵が進み、落ち着いたところで搾れた。' : '荒れずに、ゆっくり発酵が進んだ。')+`${word}になった。`};
-  return {kind:'warn', title:'要注意', text: press==null && s.day>=34
+  return {kind:'warn', why:'early', title:'要注意', text: press==null && s.day>=34
     ? '発酵がまだ続いているうちに、日数の終わりが来た。発酵しきっていない、軽めの酒になった。'
     : '発酵が落ち着く前に搾った。発酵しきっていない、軽めの酒になった。'};
 }
@@ -495,9 +496,9 @@ function build(peak, press, play){
   const R={t:[], s:[]};
   sim.rec.forEach((r,i)=>{ R.t.push(r.day); R.s.push({T:r.T, G:r.G, E:r.E, baume:r.baume, co2:r.co2, Sr:sim.extra[i].Sr, stg:stg[i], foam:FOAM[stg[i]]||0}); });
   if($('road').getAttribute('data-here')!=='play') Kura.road('play');
-  const end=endOf(sim, press); end.name=sakeName();
+  const end=endOf(sim, press); if(!Mine.ok) end.name=sakeName();   // 名前は上の帯に出ている
   pk.load(R, eventsOf(sim, temps, peak, end.kind==='ok'), end, {play});
-  fitAwa(); drawChart(); renderDeep(peak); renderSpec();
+  fitAwa(); drawChart(); renderDeep(peak); renderSpec(); setNext(end, peak); mineNow(peak, press);
 }
 function interp(a,b,f){
   const o={};
@@ -507,10 +508,12 @@ function interp(a,b,f){
 }
 
 // ===== 次の頁 =====
-// 配合や前の工程の値は、そのまま搾りの頁へ渡す
-(function setNext(){
-  $('rcta').innerHTML=`<a class="btn" href="press.html${location.search.replace(/[&"<>]/g,m=>'&#'+m.charCodeAt(0)+';')}">搾りへ進む</a>`;
-})();
+// 配合や前の工程の値は、そのまま搾りの頁へ渡す。配合とちがう温度・うまくいかなかった事だけを足す（mine.js）
+function setNext(end, peak){
+  const a=document.createElement('a'); a.className='btn'; a.textContent='搾りへ進む';
+  a.href = Mine.ok ? Mine.href('press.html', {peak: peak===PEAK0 ? null : peak, mend: end.kind==='ok' ? null : end.why}) : 'press.html'+location.search;
+  $('rcta').replaceChildren(a);
+}
 
 // ===== 主役の絵：タンクの中（部品と画風は ehon.js。個数と高さは模型の値から。漂う麹菌だけは模型に値が無いので、米の残りに合わせて減らす）=====
 const {cl:c01, mix, sm, K, TAU} = Ehon;
@@ -678,6 +681,11 @@ peakEl.addEventListener('change', ()=>{ const v=+peakEl.value;
   markPeak(v); build(v, null, true); });
 function markPeak(v){ pk.mark(Object.keys(PRESETS).find(k=>PRESETS[k].peak===v && PRESETS[k].press==null)||''); }   // 値が例と一致した時だけ選択中
 
+// 配合から来た時：選び直しと失敗例は畳み、上の帯に「あなたの酒」を出す（mine.js）。peak＝この頁で変えた温度（道のりで戻った時に使う）
+const PEAK0=own(Mine.PEAK, new URLSearchParams(location.search).get('temp')) || 16, start=Mine.ok && Mine.peak!=null ? Mine.peak : PEAK0;
+const back=Mine.fold([$('ex'), document.querySelector('.knob')], '失敗例・温度', ()=>{ peakEl.value=PEAK0; showPeak(PEAK0); markPeak(PEAK0); build(PEAK0, null, true); });
+function mineNow(peak, press){ back(peak!==PEAK0 || press!=null); Mine.say(`いちばん高い温度を${peak}℃にして、発酵させる`); }
+
 const pk=Kura.peek({
   canvas:$('cv'), unit:'日', draw, interp,
   list:$('list'), end:$('end'), presets:$('ex'),
@@ -686,7 +694,6 @@ const pk=Kura.peek({
   aspect:16/11, seconds:40, captionHold:1.6,
 });
 // 配合で選んだ発酵温度（?temp=low|high）→ つまみの初期値。低温＝12℃（酒造講本 p.112 の低温の醪 12〜13℃）、高温＝16.5℃（日本酒の基 2.製法 p.29 の濃醇な酒 15〜18℃）
-const start=own({low:12, high:16.5}, new URLSearchParams(location.search).get('temp')) || 16;
 peakEl.value=start; showPeak(start); markPeak(start); build(start, null, false);
 </script>
 </body>

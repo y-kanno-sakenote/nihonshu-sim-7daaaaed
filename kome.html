@@ -70,6 +70,7 @@
   .foot b{color:var(--ink)}
   .foot p+p{margin-top:.6rem}
   h3.sub{margin-top:1.2rem}
+  .pick[hidden]{display:none}
 </style>
 <link rel="stylesheet" href="shared.css">
 </head>
@@ -77,6 +78,7 @@
 <nav class="road" id="road" data-here="kome" aria-label="造りの道のり"></nav>
 <script src="shared.js"></script>
 <script src="ehon.js"></script>
+<script src="mine.js"></script>
 <script src="refs.js"></script>
 
 <main class="wrap">
@@ -255,6 +257,7 @@ $('more').addEventListener('toggle', () => pk.redraw());
 const pk = Kura.peek({ canvas: $('cv'), draw, interp: (a, b, f) => ({t: mix(a.t, b.t, f)}), list: $('list'), end: $('end'), aspect: 16 / 11, seconds: 36, captionHold: 5, fmt: p => { let n = ''; for (const [t, x] of ST) if (p >= t - 1e-6) n = x; return n; } });
 document.querySelector('.pk-seek').setAttribute('aria-label', '再生の位置');
 mark(); load(false);
+if (fixed) { document.querySelector('.look-side .pick').hidden = true; Mine.say(`${rice}を、玄米の${POL[pol]}%になるまで磨く`); }
 })();
 </script>
 </body>

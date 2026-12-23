@@ -80,6 +80,7 @@
 <nav class="road" id="road" data-here="moto" aria-label="造りの道のり"></nav>
 <script src="shared.js"></script>
 <script src="ehon.js"></script>
+<script src="mine.js"></script>
 <script src="refs.js"></script>
 
 <main class="wrap">
@@ -266,7 +267,7 @@ function build(play) {
   EVS = plainEvents(sim);
   pk.load({ t: sim.rec.map(r => r.t), s: sim.rec }, EVS, end, { play, seconds: type === 'kimoto' ? 56 : 32 });   // 1日の進む速さをほぼそろえ、日数のちがいが見えるようにする
   pk.mark(type === 'kimoto' ? preset : '');
-  drawCharts(); renderMore(); setNext(end.kind);
+  drawCharts(); renderMore(); setNext(end.kind); mineNow();
 }
 
 // ---- 次の頁（play.html）へ渡す値 ----
@@ -276,8 +277,8 @@ const HAND = { ok: 85, warn: 65, ng: 30 }, BASE = { sokujo: { acid: 62, amino: 3
 function setNext(kind) {
   const p = new URLSearchParams(riceParam);
   if (kojiInfo) { p.set('toka', kojiInfo.toka); p.set('haze', kojiInfo.haze); }
-  for (const k of ['aim', 'yeast', 'temp', 'fin']) if (_c.get(k)) p.set(k, _c.get(k));   // この頁では使わず、先へ渡すだけ
-  p.set('moto', type); p.set('vigor', HAND[kind]); p.set('acid', BASE[type].acid); p.set('amino', BASE[type].amino);
+  for (const k of ['aim', 'haze0', 'kend', 'yeast', 'temp', 'fin']) if (_c.get(k)) p.set(k, _c.get(k));   // この頁では使わず、先へ渡すだけ
+  p.set('moto', type); if (Mine.ok && type !== TYPE0) p.set('moto0', TYPE0); p.set('vigor', HAND[kind]); p.set('acid', BASE[type].acid); p.set('amino', BASE[type].amino);
   $('rcta').innerHTML = `<a class="btn" href="play.html?${p.toString()}">醪へ進む</a>`;
 }
 
@@ -469,6 +470,14 @@ function markType() {
   $('ex').hidden = type !== 'kimoto';
 }
 $('typeSeg').addEventListener('click', ev => { const b = ev.target.closest('button[data-t]'); if (!b || b.dataset.t === type) return; type = b.dataset.t; markType(); build(true); });
+
+// ---- 配合から来た時：選び直しと失敗例は畳み、上の帯に「あなたの酒」を出す（mine.js）----
+const TYPE0 = Mine.plan.moto || type, EXN = { noReducer: '亜硝酸がほとんどできない例', entero: '亜硝酸がすぐ消えてしまう例', warm: '打瀬が温かすぎる例' };
+const back = Mine.fold([$('ex'), $('typeSeg').parentNode], '失敗例・酛の造り方', () => { type = TYPE0; preset = 'textbook'; markType(); build(true); });
+function mineNow() {
+  const bad = type === 'kimoto' && preset !== 'textbook'; back(type !== TYPE0 || bad);
+  Mine.say((type === 'kimoto' ? '生酛（きもと）' : '速醸（そくじょう）') + 'で酵母を育てる' + (bad ? `（${EXN[preset]}）` : ''), { moto: type });
+}
 
 const pk = Kura.peek({
   canvas: $('cv'), unit: '日',

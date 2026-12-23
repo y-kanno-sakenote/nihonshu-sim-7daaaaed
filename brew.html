@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>あなたが、杜氏になる。｜日本酒づくり体験</title>
-<meta name="description" content="米選びから仕上げまで、7つの決断で自分だけの一本を醸す。実際の酒造りをなぞる日本酒体験。">
+<meta name="description" content="米選びから仕上げまで、7つの問いで自分だけの一本を醸す。実際の酒造りをなぞる日本酒体験。">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
@@ -28,11 +28,14 @@
   .qtitle{font-weight:900;line-height:1.3;font-size:clamp(1.5rem,5vw,2.2rem)}
   .qnote{color:var(--ink-dim);font-size:.92rem;line-height:1.7;margin-top:.6rem;padding-left:.9rem;border-left:2px solid var(--line)}
   .opts{margin-top:1.2rem;display:flex;flex-direction:column;gap:.6rem}
-  .opt{text-align:left;background:var(--bg2);border:1px solid var(--edge);border-radius:16px;padding:.85rem 1.1rem;cursor:pointer;
-    transition:.2s;display:block;width:100%;color:var(--ink);font:inherit}
+  .opt{text-align:left;background:var(--bg2);border:1px solid var(--edge);border-radius:16px;padding:.6rem 1rem .6rem .8rem;cursor:pointer;
+    transition:.2s;display:grid;grid-template-columns:64px minmax(0,1fr);gap:.9rem;align-items:center;width:100%;color:var(--ink);font:inherit}
+  .opt canvas{width:64px;height:64px;display:block}
   .opt:hover{border-color:var(--main);background:#fff;transform:translateX(4px)}
   .opt .k{font-weight:900;font-size:1.1rem}
   .opt .d{color:var(--ink-dim);font-size:.82rem;margin-top:.3rem;font-weight:500;line-height:1.5}
+  #qback{margin-top:.6rem}
+  #qback[hidden]{display:none}
   .fade{animation:fade .45s ease}
   @keyframes fade{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 
@@ -41,15 +44,8 @@
   .r-eyebrow{text-align:center;font-weight:800;letter-spacing:.3em;font-size:.72rem;color:var(--gold);margin-bottom:1.2rem}
   .r-name{text-align:center;font-weight:900;font-size:clamp(1.35rem,5vw,2rem);line-height:1.3;letter-spacing:.02em}
   .r-spec{text-align:center;color:var(--gold);font-weight:800;font-size:clamp(.9rem,3vw,1.1rem);margin-top:.6rem;letter-spacing:.03em}
-  .meters-head{text-align:center;margin-top:2.4rem;font-weight:900;font-size:1.02rem}
-  .meters-head span{display:block;color:var(--ink-dim);font-size:.72rem;font-weight:700;letter-spacing:.06em;margin-top:.25rem}
   .memo{max-width:30rem;margin:1.4rem auto 0;border:1px dashed rgba(138,90,8,.6);border-radius:14px;padding:1rem 1.2rem;background:rgba(242,180,58,.12);
     color:var(--gold);font-size:.9rem;line-height:1.7;font-weight:700}
-  .meters{margin:1rem auto 0;max-width:30rem;display:flex;flex-direction:column;gap:.9rem}
-  .meter{display:grid;grid-template-columns:4.5rem 1fr;align-items:center;gap:.9rem}
-  .meter .lbl{font-weight:800;font-size:.85rem}
-  .meter .track{height:12px;border-radius:100px;background:var(--bg3);overflow:hidden;border:1px solid var(--line)}
-  .meter .track i{display:block;height:100%;width:0;border-radius:100px;background:var(--main);transition:width 1s cubic-bezier(.2,.8,.2,1)}
   .recap{margin:.6rem auto 0;max-width:30rem}
   .recap ol{list-style:none;counter-reset:c;border:1px solid var(--line);border-radius:16px;overflow:hidden}
   .recap li{counter-increment:c;padding:.7rem 1.1rem;display:flex;gap:.8rem;align-items:baseline;font-size:.86rem;border-bottom:1px solid var(--line);background:var(--bg2)}
@@ -63,6 +59,8 @@
 <body>
 <nav class="road" id="road" data-here="brew" aria-label="造りの道のり"></nav>
 <script src="shared.js"></script>
+<script src="ehon.js"></script>
+<script src="mine.js"></script>
 
 
 <!-- QUIZ -->
@@ -72,6 +70,7 @@
     <div class="cnt" id="progcnt">1 / 7</div>
   </div>
   <div id="qbox"></div>
+  <button type="button" class="linkbtn" id="qback" hidden>ひとつ前の問いへ</button>
 </div></main>
 
 <!-- RESULT -->
@@ -79,8 +78,6 @@
   <div class="r-eyebrow">決まった、仕込みの配合</div>
   <div class="r-name" id="rname"></div>
   <div class="r-spec" id="rspec"></div>
-  <div class="meters-head">狙う酒質<span>——この配合が向かう方向</span></div>
-  <div class="meters" id="rmeters"></div>
   <div class="memo" id="rmemo" style="display:none"></div>
   <div class="navrow">
     <span id="rcta"></span>
@@ -90,51 +87,44 @@
 </div></section>
 
 <script>
+// 選択肢の v は URL へ渡す値。味わいへの足し引きは mine.js の表にまとめてある
 const QUESTIONS=[
- {step:'原料処理・米選び',title:'まず、どのお米で醸す？',
-  note:'酒米は酒の土台。品種で、酒のキャラクターの方向が決まります。',
+ {key:'rice',title:'まず、どのお米で醸す？',note:'品種で、酒の向かう方向が変わる。',
   options:[
-   {k:'山田錦',d:'酒米の王様。良質な麹が造りやすく、上品でバランス抜群。大吟醸の定番',fx:{aroma:8,body:6},rice:'山田錦',rc:'万能・上品'},
-   {k:'五百万石',d:'淡麗できれい。キレのあるすっきり系。新潟の淡麗辛口の主役',fx:{aroma:4,body:-12,acid:-6,sweet:-2},rice:'五百万石',rc:'淡麗・キレ'},
-   {k:'美山錦',d:'寒冷地生まれ。軽快でシャープ、爽やかな味わい',fx:{aroma:6,body:-8,acid:2},rice:'美山錦',rc:'軽快・爽やか'},
-   {k:'雄町',d:'100年超の古豪。軟質で溶けやすく、濃醇でふくよか、ワイルド',fx:{aroma:-4,body:18,acid:6,sweet:4},rice:'雄町',rc:'濃醇・力強い'}]},
- {step:'原料処理・精米',title:'お米を、どこまで磨く？',
-  note:'磨くほど雑味が消えて香りが立ち、削らないほど米の旨みが残ります。',
+   {v:'yamada',k:'山田錦',d:'上品で、つり合いがよい',rc:'万能・上品'},
+   {v:'gohyaku',k:'五百万石',d:'すっきり、キレがよい',rc:'淡麗・キレ'},
+   {v:'miyama',k:'美山錦',d:'軽快で、さわやか',rc:'軽快・爽やか'},
+   {v:'omachi',k:'雄町',d:'ふくよかで、濃い',rc:'濃醇・力強い'}]},
+ {key:'polish',title:'お米を、どこまで磨く？',note:'磨くほど香りが立ち、磨かないほど米の旨みが残る。',
   options:[
-   {k:'よく磨く',d:'精米歩合50%。雑味を削ぎ落とし、華やかに',fx:{aroma:18,body:-12,acid:-8},grade:'daiginjo',rc:'精米歩合50%'},
-   {k:'標準',d:'精米歩合60%。香りと旨みのバランス型',fx:{aroma:6,sweet:2},grade:'ginjo',rc:'精米歩合60%'},
-   {k:'あまり磨かない',d:'精米歩合70%。米の旨みとコクをたっぷり',fx:{aroma:-6,body:18,acid:6,sweet:6},grade:'junmai',rc:'精米歩合70%'}]},
- {step:'製麹（麹づくり）',title:'麹の型は、どちらで？',
-  note:'麹菌の繁殖のさせ方で、糖化力（糖をつくる力）が変わる。これが甘み・コクの土台になります。',
+   {v:'daiginjo',k:'よく磨く',d:'50%を残す。華やかに',rc:'精米歩合50%'},
+   {v:'ginjo',k:'標準',d:'60%を残す。ほどよく',rc:'精米歩合60%'},
+   {v:'junmai',k:'あまり磨かない',d:'70%を残す。旨みたっぷり',rc:'精米歩合70%'}]},
+ {key:'haze',title:'麹の型は、どちらで？',note:'麹菌の生え方で、米を糖に変える力が変わる。',
   options:[
-   {k:'突き破精（つきはぜ）',d:'麹菌を米の内部中心に。糖化力ひかえめで、軽快な酒に',fx:{body:-8,aroma:6,sweet:-4},koji:'突き破精',rc:'軽快に'},
-   {k:'総破精（そうはぜ）',d:'麹菌を米全体に。糖化力が強く、濃醇でコクのある酒に',fx:{body:12,sweet:8,aroma:-4},koji:'総破精',rc:'濃醇に'}]},
- {step:'酒母（酛づくり）',title:'酵母を育てる“もと”は？',
-  note:'乳酸の入れ方で、酒の骨格が決まる。ここは酒造りの分かれ道。速醸＝そくじょう、生酛＝きもと、山廃＝やまはい。',
+   {v:'tsuki',k:'突き破精（つきはぜ）',d:'まばらに、中へ。軽快な酒に',rc:'軽快に'},
+   {v:'sou',k:'総破精（そうはぜ）',d:'米全体に。コクのある酒に',rc:'濃醇に'}]},
+ {key:'moto',title:'酵母を育てる“もと”は？',note:'速醸は「そくじょう」、生酛は「きもと」。',
   options:[
-   {k:'速醸でクリーンに',d:'乳酸を加えて手早く。軽快でクセのない酒質',fx:{aroma:4,body:-6,acid:-10},moto:'sokujo',rc:'手早く安全に'},
-   {k:'生酛・山廃で攻める',d:'自然の乳酸菌を時間をかけて育てる。濃醇で複雑',fx:{aroma:-4,body:14,acid:20,sweet:-4},moto:'kimoto',rc:'時間をかけて複雑に'}]},
- {step:'醪・酵母',title:'どんな酵母で仕込む？',
-  note:'酵母は香りの担い手。グラスに鼻を近づけた瞬間の印象が変わります。',
+   {v:'sokujo',k:'速醸でクリーンに',d:'乳酸を加えて手早く。軽快に',rc:'手早く安全に'},
+   {v:'kimoto',k:'生酛で攻める',d:'米をすり、乳酸菌を育てる。複雑に',rc:'時間をかけて複雑に'}]},
+ {key:'yeast',title:'どんな酵母で仕込む？',note:'酵母は、香りの担い手。',
   options:[
-   {k:'華やか系',d:'メロンや洋梨のような吟醸香がブンブン',fx:{aroma:22,body:-4,sweet:6},rc:'吟醸香を重視'},
-   {k:'穏やか系',d:'香りは控えめ。料理に寄り添う食中タイプ',fx:{aroma:-12,body:6},rc:'食中向けの香り'}]},
- {step:'醪・発酵温度',title:'発酵の攻め方は？',
-  note:'醪（もろみ）の温度で発酵の性格が決まる。低温は華やかに、高温は力強く。',
+   {v:'kaori',k:'華やか系',d:'メロンや洋梨のような香り',rc:'吟醸香を重視'},
+   {v:'odaya',k:'穏やか系',d:'香りは控えめ。食事に合う',rc:'食中向けの香り'}]},
+ {key:'temp',title:'発酵の温度は、どうする？',note:'醪（もろみ）の温度で、発酵の勢いが変わる。',
   options:[
-   {k:'低温でじっくり',d:'吟醸造り。きれいで澄んだ香り高い酒に',fx:{aroma:16,body:-8,acid:-4},temp:'low',rc:'吟醸造り'},
-   {k:'高温で力強く',d:'ボリュームとキレのある、辛口寄りの酒に',fx:{aroma:-10,body:16,acid:8,sweet:-6},temp:'high',rc:'力強く辛口に'}]},
- {step:'上槽〜仕上げ',title:'最後、どう瓶に詰める？',
-  note:'火入れ・加水で安定、しなければ搾りたてのフレッシュさとパワーが残ります。',
+   {v:'low',k:'低温でじっくり',d:'きれいで、香り高い酒に',rc:'吟醸造り'},
+   {v:'high',k:'高温で力強く',d:'飲みごたえのある、辛口寄りに',rc:'力強く辛口に'}]},
+ {key:'fin',title:'最後、どう瓶に詰める？',note:'火入れは、温めて酒を落ち着かせること。加水は、水で濃さを整えること。',
   options:[
-   {k:'火入れして加水',d:'定番の仕上げ。まろやかで安定した味わい',fx:{aroma:-4,body:-4},finish:'stable',rc:'火入れ＋加水で安定'},
-   {k:'無濾過・生・原酒',d:'搾ったほぼそのまま。フレッシュで濃厚、パワフル',fx:{aroma:8,body:12,acid:6,sweet:4},finish:'nama',rc:'無濾過・生・原酒'}]}
+   {v:'stable',k:'火入れして加水',d:'まろやかで、安定した味に',rc:'火入れ＋加水で安定'},
+   {v:'nama',k:'無濾過・生・原酒',d:'搾ったほぼそのまま。濃厚に',rc:'無濾過・生・原酒'}]}
 ];
 
 let idx=0, chosen=[], lock=false;
 const $=s=>document.querySelector(s);
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const find=p=>{for(const o of chosen) if(o[p]!==undefined) return o[p]; return null;};
+const recipe=()=>Object.fromEntries(chosen.map((o,i)=>[QUESTIONS[i].key,o.v]));
 
 function restart(){ $('#result').style.display='none'; $('#quiz').style.display='block'; idx=0; chosen=[]; render(); window.scrollTo(0,0); }
 
@@ -142,77 +132,54 @@ function render(){
   const q=QUESTIONS[idx];
   $('#progbar').style.width=((idx)/QUESTIONS.length*100)+'%';
   $('#progcnt').textContent=(idx+1)+' / '+QUESTIONS.length;
-  let html='<div class="fade"><div class="qtitle">'+q.title+'</div><div class="qnote">'+q.note+'</div><div class="opts">';
+  let html='<div class="fade"><h1 class="qtitle">'+q.title+'</h1><div class="qnote">'+q.note+'</div><div class="opts">';
   q.options.forEach((o,i)=>{
-    html+='<button class="opt" onclick="choose('+i+')"><div><div class="k">'+o.k+'</div><div class="d">'+o.d+'</div></div></button>';
+    html+='<button type="button" class="opt" onclick="choose('+i+')"><canvas aria-hidden="true"></canvas><div><div class="k">'+o.k+'</div><div class="d">'+o.d+'</div></div></button>';
   });
   html+='</div></div>';
   $('#qbox').innerHTML=html;
+  document.querySelectorAll('.opt canvas').forEach((cv,i)=>Mine.icon(cv,q.key,q.options[i].v));
+  $('#qback').hidden=idx===0;
 }
+$('#qback').addEventListener('click',()=>{ if(!idx||lock) return; idx--; chosen.length=idx; render(); });
 
 function choose(i){
   if(lock)return; lock=true; setTimeout(()=>lock=false,450);
-  chosen.push(QUESTIONS[idx].options[i]);
+  chosen[idx]=QUESTIONS[idx].options[i];
   if(idx<QUESTIONS.length-1){ idx++; render(); window.scrollTo({top:0,behavior:'smooth'}); }
   else{ $('#progbar').style.width='100%'; showResult(); }
 }
 
 function showResult(){
-  let m={aroma:50,body:50,sweet:50,acid:50};
-  chosen.forEach(o=>{if(o.fx)for(const k in o.fx) m[k]=(m[k]||50)+o.fx[k];});
-  for(const k in m) m[k]=clamp(m[k],6,98);
-
-  const rice=find('rice'), grade=find('grade'), koji=find('koji'), moto=find('moto'), finish=find('finish');
-
-  let base = grade==='daiginjo'?'純米大吟醸' : grade==='ginjo'?'純米吟醸' : '純米酒';
-  let spec = [moto==='kimoto'?'生酛':'', rice, base, finish==='nama'?'無濾過生原酒':''].filter(Boolean);
-
-  const taste = m.sweet>=62 && m.acid<56 ? '甘口' : (m.sweet<=46 || m.acid>=64 ? '辛口' : '中口');
-
-  // 狙う方向（この配合が向かうタイプ）
-  const bucket = moto==='kimoto'?'kimoto' : (finish==='nama'&&m.aroma>58?'nama' : (m.aroma>66?'kaori' : (m.body>64?'koku' : (taste==='辛口'?'dry':'bal'))));
-
+  const r=recipe(), m=Mine.meters(r), taste=Mine.taste(m), {rice,polish,haze,moto,fin}=r;
   // 杜氏メモ（配合の狙いへの一言）
   let memo='';
-  if((rice==='雄町'||rice==='五百万石') && grade==='daiginjo')
-    memo='杜氏メモ：'+rice+'は心白が大きく高精白が難しい米。50%まで磨く、攻めた配合です。';
-  else if(rice==='山田錦' && grade==='daiginjo' && koji==='突き破精' && m.aroma>70)
+  if((rice==='omachi'||rice==='gohyaku') && polish==='daiginjo')
+    memo='杜氏メモ：'+Mine.T.rice[rice].n+'は心白が大きく高精白が難しい米。50%まで磨く、攻めた配合です。';
+  else if(rice==='yamada' && polish==='daiginjo' && haze==='tsuki' && m.aroma>70)
     memo='杜氏メモ：山田錦を磨き込み、低温で華やかに——鑑評会の王道を狙う配合です。';
-  else if(rice==='五百万石' && taste==='辛口')
+  else if(rice==='gohyaku' && taste==='辛口')
     memo='杜氏メモ：五百万石で淡麗辛口。新潟の真骨頂を狙う。';
-  else if(rice==='雄町' && moto==='kimoto')
+  else if(rice==='omachi' && moto==='kimoto')
     memo='杜氏メモ：雄町×生酛。濃醇好きにはたまらない、腰の据わった組み合わせ。';
-  else if(rice==='美山錦' && m.aroma>62 && m.body<50)
+  else if(rice==='miyama' && m.aroma>62 && m.body<50)
     memo='杜氏メモ：美山錦で軽快な吟醸。信州や東北らしい、澄んだ狙い。';
-  else if(koji==='総破精' && finish==='nama' && m.body>66)
+  else if(haze==='sou' && fin==='nama' && m.body>66)
     memo='杜氏メモ：総破精麹の無濾過生原酒。飲みごたえたっぷりの“濃い”酒を狙う配合。';
 
-  $('#rname').innerHTML=spec.map(w=>'<span style="white-space:nowrap">'+w+'</span>').join(' ');                            // 種別＝仕込む酒の設計
-  $('#rspec').textContent='狙い：'+bucketLabel(bucket);     // この配合が向かう方向
+  $('#rname').innerHTML=Mine.nameHTML(r);                             // 種別＝仕込む酒の設計
+  $('#rspec').textContent='狙い：'+Mine.LABEL[Mine.bucket(r)];          // この配合が向かう方向
   const memoEl=$('#rmemo');
   if(memo){memoEl.textContent=memo;memoEl.style.display='block';} else {memoEl.style.display='none';}
-  const meters=[['香り',m.aroma],['コク',m.body],['甘み',m.sweet],['酸味',m.acid]];
-  $('#rmeters').innerHTML=meters.map(x=>'<div class="meter"><div class="lbl">'+x[0]+'</div><div class="track"><i data-w="'+Math.round(x[1])+'"></i></div></div>').join('');
   $('#rrecap').innerHTML=chosen.map(o=>'<li><span class="rc-k">'+o.k+'</span>'+(o.rc!==o.k?'<span class="rc-v">'+o.rc+'</span>':'')+'</li>').join('');
-
-  // ===== この配合で、実際に仕込む（チェーンへ接続）=====
-  // 米・精米・酵母＋麹型・酒母型を koji.html へ渡す。以降 koji→moto→醪 が設定を引き継ぐ。
-  const riceId={'山田錦':'yamada','五百万石':'gohyaku','美山錦':'miyama','雄町':'omachi'}[rice]||'yamada';
-  const yeast = chosen.some(o=>o.k==='華やか系')?'kaori':(chosen.some(o=>o.k==='穏やか系')?'odaya':'');
-  const haze = koji==='総破精'?'sou':(koji==='突き破精'?'tsuki':'');
-  const bp=new URLSearchParams();
-  bp.set('rice',riceId); if(grade)bp.set('polish',grade); if(yeast)bp.set('yeast',yeast);
-  if(haze)bp.set('haze',haze); if(moto)bp.set('moto',moto);
-  const temp=find('temp'); if(temp)bp.set('temp',temp); if(finish)bp.set('fin',finish);   // 発酵温度・瓶詰め（醪の頁が使う）
+  // この配合を、米→麹→酛→醪→搾りの頁が引き継ぐ
+  const bp=new URLSearchParams(); for(const k of ['rice','polish','yeast','haze','moto','temp','fin']) bp.set(k,r[k]);
   $('#rcta').innerHTML=`<a class="btn" href="kome.html?${bp}">米へ進む</a>`;
 
   $('#quiz').style.display='none';
   $('#result').style.display='block';
   window.scrollTo(0,0);
-  requestAnimationFrame(()=>setTimeout(()=>document.querySelectorAll('.meter .track i').forEach(i=>i.style.width=i.dataset.w+'%'),120));
 }
-
-function bucketLabel(b){return {kaori:'華やか・繊細',koku:'芳醇・コク',kimoto:'複雑・力強い',nama:'フレッシュ',dry:'辛口・キレ',bal:'バランス'}[b];}
 
 render();
 </script>

@@ -78,6 +78,7 @@
 <nav class="road" id="road" data-here="press" aria-label="造りの道のり"></nav>
 <script src="shared.js"></script>
 <script src="ehon.js"></script>
+<script src="mine.js"></script>
 <script src="refs.js"></script>
 
 <main class="wrap">
@@ -419,7 +420,7 @@ const u = new URLSearchParams(location.search), nama = u.get('fin') === 'nama';
 const GRADE = {daiginjo:'純米大吟醸', ginjo:'純米吟醸', junmai:'純米酒'};
 const RICE = {yamada:'山田錦', gohyaku:'五百万石', miyama:'美山錦', omachi:'雄町'}, rice = Object.hasOwn(RICE, u.get('rice')) ? RICE[u.get('rice')] : '';
 const name = !rice ? '' : [u.get('moto') === 'kimoto' ? '生酛' : '', rice, Object.hasOwn(GRADE, u.get('polish')) ? GRADE[u.get('polish')] : '', nama ? '無濾過生原酒' : ''].filter(Boolean).map(w => `<span style="white-space:nowrap">${w}</span>`).join(' ');
-$('rcta').innerHTML = `<a class="btn" href="${rice ? 'brew.html' : 'index.html'}">${rice ? '配合から、もう一本' : '仕組みへ戻る'}</a>`;
+function setNext(){ $('rcta').innerHTML = Mine.ok ? `<a class="btn" href="${Mine.href('sake.html', {how: how === 'fune' ? null : how})}">瓶に詰める</a>` : `<a class="btn" href="${rice ? 'brew.html' : 'index.html'}">${rice ? '配合から、もう一本' : '仕組みへ戻る'}</a>`; }
 $('more').addEventListener('toggle', () => pk.redraw());
 // ===== 3つの搾り方の切り替え =====
 const tail = nama ? 'このあと、ろ過も火入れもせず、搾ったままの酒として瓶に詰める。' : 'このあと、ろ過や火入れをし、水を加えて濃さを整えて、瓶に詰める。';
@@ -439,7 +440,8 @@ function show(v, play){
   document.querySelectorAll('.seg.how button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v ? 'true' : 'false'));
   document.querySelectorAll('[data-how]').forEach(e => { e.hidden = e.dataset.how !== v; });   // くわしい欄も、選んだ搾り方の物だけを出す
   $('cv').setAttribute('aria-label', h.alt); Ehon.keys($('keys'), h.keys);
-  pk.load({t: [0, 100], s: [{t: 0}, {t: 100}]}, h.ev, {kind: 'ok', title: h.title, name, text: h.text}, {play, seconds: h.sec});
+  pk.load({t: [0, 100], s: [{t: 0}, {t: 100}]}, h.ev, {kind: 'ok', title: h.title, name: Mine.ok ? '' : name, text: Mine.ok ? tail : h.text}, {play, seconds: h.sec});
+  setNext(); Mine.say({fune: '槽（ふね）', tsuri: '袋吊り', kikai: '圧搾機'}[v] + 'で搾る。搾り方は、ここで選ぶ');
 }
 document.querySelectorAll('.seg.how').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b || b.dataset.v === how) return; const y = g.getBoundingClientRect().top; show(b.dataset.v, g.id === 'howSeg'); window.scrollBy({top: g.getBoundingClientRect().top - y, behavior: 'instant'}); }));   // 押したボタンの位置を動かさない。   // 絵を頭から動かすのは、絵の上のボタンだけ
 show('fune', false);

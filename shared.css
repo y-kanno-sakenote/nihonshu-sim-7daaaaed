@@ -229,3 +229,31 @@ main.wrap>header h1,.r-name,.pk-name,.opt .k,.navrow .btn,.recap .rc-k,#typeSeg 
 a.ref{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:2px;padding:.35em 0}
 .src:has(a.ref){line-height:2.1}
 a.ref:hover{color:var(--main)}
+
+/* ===== 醸してみる：あなたの酒の帯・ほかの例の畳み・味わいの棒（mine.js） ===== */
+.mine{background:#e2e9ee;border-bottom:1px solid var(--line);view-transition-name:mine}
+.mine-in{max-width:1180px;margin:0 auto;padding:.45rem 1rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .6rem;font-size:.82rem;line-height:1.5}
+.mine-l{font-size:.72rem;font-weight:800;color:var(--main)}
+.mine-n{font-weight:900;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
+.mine-s{flex-basis:100%;font-size:.76rem;color:var(--ink-dim)}
+@media (min-width:700px){ .mine-s{flex-basis:auto} }
+.others{border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
+.others summary{cursor:pointer;list-style:none;min-height:44px;padding:.6rem .9rem;font-size:.82rem;font-weight:700;color:var(--ink-dim)}
+.others summary::-webkit-details-marker{display:none}
+.others summary::after{content:"＋";float:right}
+.others[open] summary::after{content:"－"}
+.others summary small{font-weight:500;font-size:.72rem;margin-left:.5rem}
+.others summary:focus-visible,.others-back:focus-visible{outline:2px solid var(--main);outline-offset:-2px;border-radius:12px}
+.others-in{display:grid;gap:.8rem;padding:0 .9rem .9rem}
+.others-in>p{font-size:.76rem;color:var(--ink-dim)}
+.others-in .pick{margin:0 !important}
+.others-back{justify-self:start;min-height:44px;padding:0 1rem;border-radius:100px;border:1px solid var(--main);background:var(--bg2);color:var(--main);font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}
+.others-back[hidden]{display:none}
+.meters{display:flex;flex-direction:column;gap:.7rem}
+.meter{display:grid;grid-template-columns:3rem 1fr;align-items:center;gap:.7rem}
+.meter .lbl{font-weight:800;font-size:.85rem}
+.meter .track{position:relative;height:12px;border-radius:100px;background:var(--bg3);border:1px solid var(--line)}
+.meter .track i{display:block;height:100%;width:0;border-radius:100px;background:var(--main);transition:width 1s var(--ease)}
+.meter .track s,.meter-key s{display:block;width:4px;height:20px;border-radius:2px;background:var(--gold);border:1px solid var(--bg2);box-sizing:content-box}
+.meter .track s{position:absolute;top:-6px;margin-left:-3px}
+.meter-key{display:flex;align-items:center;gap:.4rem;font-size:.72rem;color:var(--ink-dim)}
