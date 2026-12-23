@@ -217,12 +217,13 @@ const VINTAGES=[
 const RICE={yamada:{n:'山田錦',d:1.02,p:0},gohyaku:{n:'五百万石',d:0.94,p:-4},miyama:{n:'美山錦',d:0.96,p:-3},omachi:{n:'雄町',d:1.12,p:6}};
 const POLISH={daiginjo:{p:-8,l:'精米50%'},ginjo:{p:-2,l:'精米60%'},junmai:{p:6,l:'精米70%'}};
 const YEAST={kaori:{n:'華やか系',base:70},odaya:{n:'穏やか系',base:28}};
+const own=(o,k)=>Object.hasOwn(o,k)?o[k]:undefined;   // でたらめな URL で、物の素性（constructor など）を拾わない
 let vinProtein=0, yeastInfo=null;
 (function initChain(){
   const u=new URLSearchParams(location.search);
   // --- 米 → Sr0（溶け具合）・タンパク（rice/polish 優先、なければ vin）---
   if(u.has('rice')){
-    const r=RICE[u.get('rice')]||RICE.yamada; const pol=POLISH[u.get('polish')];
+    const r=own(RICE,u.get('rice'))||RICE.yamada; const pol=own(POLISH,u.get('polish'));
     P.Sr0=+(80*r.d).toFixed(1); vinProtein=r.p+(pol?pol.p:0);
     vinInfo={name:r.n+(pol?`・${pol.l}`:''), Sr0:P.Sr0, chosen:true};
   } else {
@@ -231,7 +232,7 @@ let vinProtein=0, yeastInfo=null;
       P.Sr0=+(80*v.d).toFixed(1); vinProtein=v.p; vinInfo={name:v.n,Sr0:P.Sr0,chosen:false}; }
   }
   // --- 酵母 → 吟醸香のベース ---
-  const y=YEAST[u.get('yeast')]; if(y) yeastInfo={key:u.get('yeast'),name:y.n,base:y.base};
+  const y=own(YEAST,u.get('yeast')); if(y) yeastInfo={key:u.get('yeast'),name:y.n,base:y.base};
   // --- 麹 → kdiss ---
   if(u.has('toka')){
     let toka=parseFloat(u.get('toka'));
@@ -449,19 +450,21 @@ const $=id=>document.getElementById(id);
 let sim=null, stg=[];
 function endOf(s, press){
   const w=s.wine, word=TYPE_WORD[w.type]||'酒';
+  const weak=!!motoInfo && motoInfo.vigor<=30, hot=s.rec.filter(r=>r.day>0 && r.T>=20).length>=3;   // 酛が失敗していた（moto.html が渡す30）／温度の上げすぎ
   if(s.atodoke) return {kind:'ng', title:'失敗（発酵が止まった）', text:'途中で発酵が止まったまま、置いてしまった。糖の残った、重たい酒になった。'};
+  if(w.runaway && weak && !hot) return {kind:'ng', title:'失敗（発酵が暴れた）', text:'酛の酵母が弱かったので、はじめに糖がたまりすぎ、発酵が荒れた。力強いが、雑味の乗った濃い酒になった。'};
   if(w.runaway) return {kind:'ng', title:'失敗（発酵が暴れた）', text:'温度を上げて急いだぶん、発酵が荒れた。力強いが、雑味の乗った濃い酒になった。'};
   // 旧頁（974af96）の星4以上＝暴れず・止まらず・落ち着いてから搾った（goodTiming）。途中の一時的な警告は、一覧にもここにも出さない
   // 日数の終わりまでに「発酵が落ち着いた」と一覧に出なかった時（低い温度）は、そう言わない
-  if(w.goodTiming) return {kind:'ok', title:'うまくいった', text:(s.extra.some(x=>x.warn.cls==='calm') ? '荒れずに発酵が進み、落ち着いたところで搾れた。' : '荒れずに、ゆっくり発酵が進んだ。')+`${word}になった。`};
+  if(w.goodTiming) return {kind:'ok', title:'うまくいった', text:(weak ? '酛はうまくいかなかったが、醪は' : '')+(s.extra.some(x=>x.warn.cls==='calm') ? '荒れずに発酵が進み、落ち着いたところで搾れた。' : '荒れずに、ゆっくり発酵が進んだ。')+`${word}になった。`};
   return {kind:'warn', title:'要注意', text: press==null && s.day>=34
     ? '発酵がまだ続いているうちに、日数の終わりが来た。発酵しきっていない、軽めの酒になった。'
     : '発酵が落ち着く前に搾った。発酵しきっていない、軽めの酒になった。'};
 }
 // 自分の酒の名前（brew.html の showResult の spec と同じ組み立て）。配合から来た時だけ
 function sakeName(){
-  const u=new URLSearchParams(location.search), rice=RICE[u.get('rice')]; if(!rice) return '';
-  return [u.get('moto')==='kimoto'?'生酛':'', rice.n, {daiginjo:'純米大吟醸',ginjo:'純米吟醸',junmai:'純米酒'}[u.get('polish')], u.get('fin')==='nama'?'無濾過生原酒':'']
+  const u=new URLSearchParams(location.search), rice=own(RICE,u.get('rice')); if(!rice) return '';
+  return [u.get('moto')==='kimoto'?'生酛':'', rice.n, {daiginjo:'純米大吟醸',ginjo:'純米吟醸',junmai:'純米酒'}[own(POLISH,u.get('polish'))?u.get('polish'):''], u.get('fin')==='nama'?'無濾過生原酒':'']
     .filter(Boolean).map(w=>`<span style="white-space:nowrap">${w}</span>`).join(' ');
 }
 function eventsOf(s, temps, peak, ok){
@@ -683,7 +686,7 @@ const pk=Kura.peek({
   aspect:16/11, seconds:40, captionHold:1.6,
 });
 // 配合で選んだ発酵温度（?temp=low|high）→ つまみの初期値。低温＝12℃（酒造講本 p.112 の低温の醪 12〜13℃）、高温＝16.5℃（日本酒の基 2.製法 p.29 の濃醇な酒 15〜18℃）
-const start={low:12, high:16.5}[new URLSearchParams(location.search).get('temp')] || 16;
+const start=own({low:12, high:16.5}, new URLSearchParams(location.search).get('temp')) || 16;
 peakEl.value=start; showPeak(start); markPeak(start); build(start, null, false);
 </script>
 </body>

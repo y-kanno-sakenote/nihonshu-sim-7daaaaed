@@ -72,6 +72,7 @@
   .foot b{color:var(--ink)}
   .foot p+p{margin-top:.6rem}
   h3.sub{margin-top:1.2rem}
+  .tb.wrapl td:last-child{white-space:normal}
 </style>
 <link rel="stylesheet" href="shared.css">
 </head>
@@ -89,16 +90,16 @@
 
   <div class="look">
     <div class="look-pic">
-      <div class="pk light"><canvas id="cv" role="img" aria-label="酛のタンクの断面。菌が多いほど粒が多い。青い棒が亜硝酸をつくる菌、黄色の2つ玉と橙の棒が乳酸菌、赤紫の丸が野生酵母、緑の丸が清酒酵母、桃色の小さな玉が亜硝酸、灰色は消えていく菌、底の白い粒が米。右端は品温の目盛り"></canvas></div>
-      <div class="keys" id="keys"></div>
-    </div>
-    <div class="look-side">
-      <div class="pick">
+      <div class="pick" style="margin-bottom:.5rem">
         <div class="seg" id="typeSeg" role="group" aria-label="酛の造り方">
           <button type="button" data-t="kimoto">生酛</button><button type="button" data-t="sokujo">速醸</button>
         </div>
         <span class="typenote" id="typeNote"></span>
       </div>
+      <div class="pk light"><canvas id="cv" role="img" aria-label="酛のタンクの断面。菌が多いほど粒が多い。青い棒が亜硝酸をつくる菌、黄色の2つ玉と橙の棒が乳酸菌、赤紫の丸が野生酵母、緑の丸が清酒酵母、桃色の小さな玉が亜硝酸、灰色は消えていく菌、底の白い粒が米。右端は品温の目盛り"></canvas></div>
+      <div class="keys" id="keys"></div>
+    </div>
+    <div class="look-side">
       <div class="pk-ex" id="ex" role="group" aria-label="例">
         <button type="button" data-p="textbook">うまくいく例</button>
         <button type="button" data-p="noReducer">失敗例：亜硝酸がほとんどできない</button>
@@ -117,6 +118,8 @@
   </div>
 
   <details class="kw" id="more"><summary>くわしく見る</summary>
+    <h3 class="sub">造り方のちがい</h3>
+    <div class="zukan" id="zType"></div>
     <h3 class="sub">酛にかかわる微生物</h3>
     <p class="lead2">生酛（きもと）・山廃（やまはい）の酛で見られる菌を中心に。</p>
     <div class="zukan" id="zukan"></div>
@@ -124,8 +127,7 @@
       <p><b>菌が入れ替わるわけ</b><br>
       前の菌は、次に増えた菌がつくるもので消えていく。硝酸還元菌は乳酸菌の酸で、乳酸菌は酵母のアルコールや温度の上昇などで。</p>
       <p>亜硝酸がどこまで野生酵母を抑えているかは、論文で見方が分かれる。亜硝酸だけでなく、酸・濃い糖・低温との重なりで死ぬと説明する教科書もある。</p>
-      <p>速醸（そくじょう）は、はじめに乳酸を加えるので、乳酸菌が育つのを待たない。そのぶん早く、10日〜2週間ほどで仕上がる。</p>
-      <div class="src">出典：日本醸造協会誌 111(3) 2016 p.167・84(8) 1989 p.527・107(7) 2012 p.517-518・93(2) 1998 p.90／『清酒製造技術』p.191-192／『日本酒の基』製法 p.21</div>
+      <div class="src">出典：日本醸造協会誌 111(3) 2016 p.167・84(8) 1989 p.527・107(7) 2012 p.517-518・93(2) 1998 p.90／『清酒製造技術』p.191-192</div>
     </div>
     <div class="more-in top">
       <div class="card">
@@ -171,6 +173,18 @@
           <div class="card"><h3>いまの菌の数（1gあたり）</h3><div id="species"></div><div class="src">10<sup>3</sup>＝千、10<sup>6</sup>＝100万。</div></div>
         </div>
       </div>
+      <div class="card" style="margin-top:.8rem">
+        <h3>生酛と速醸のちがい（教科書の標準）</h3>
+        <table class="tb wrapl"><tr><th>項目</th><th>生酛</th><th>速醸</th></tr>
+          <tr><td>乳酸</td><td>加えない</td><td>水100Lに650〜720mL</td></tr>
+          <tr><td>清酒酵母</td><td>亜硝酸が消えてから</td><td>仕込みの1〜2時間前</td></tr>
+          <tr><td>仕込みの温度</td><td>7℃前後</td><td>18〜20℃</td></tr>
+          <tr><td>米をつぶす</td><td>桶6〜8枚に分け、15〜20時間後から3回（三番目は軽く、または省く）</td><td>つぶしすぎない</td></tr>
+          <tr><td>タンクに集める</td><td>約36時間後</td><td>はじめからタンク</td></tr>
+          <tr><td>アミノ酸度</td><td>6〜7</td><td>2.5〜3</td></tr>
+        </table>
+        <div class="src">アミノ酸度は、酵母が盛んに湧く直前の一例。すりつぶしを始めるのは仕込みの9〜11時間後とする教科書もある。出典：『清酒製造技術』p.189・207-209・216-217／『酒造講本』p.142</div>
+      </div>
       <h3 class="sub">微生物の図鑑（論文の数字）</h3>
       <p class="lead2">直糖・Bé（ボーメ）＝糖の濃さの目安。膨れ（ふくれ）＝炭酸ガスで酛が盛り上がること。</p>
       <div class="zukan" id="zukan2"></div>
@@ -200,12 +214,13 @@ PRESETS.warm = { ...PRESETS.textbook, utaseT: 9.5 };
 const SOKUJO_FIX = { wild0: 3e3, yeastDose: 3e6, rescueLactic: true };   // 速醸は乱数を使わず1本に決める
 
 // ---- 前の工程から受け取る値（URL のキーは読むだけ。名前と意味は変えない）----
+const own=(o,k)=>Object.hasOwn(o,k)?o[k]:undefined;   // でたらめな URL で、物の素性（constructor など）を拾わない
 const _c = new URLSearchParams(location.search);
 const RICE = { yamada: '山田錦', gohyaku: '五百万石', miyama: '美山錦', omachi: '雄町' };
 const POLISHL = { daiginjo: '精米50%', ginjo: '精米60%', junmai: '精米70%' };
 const VINTAGES = ['穏やかな年', 'やわらかく溶けやすい年', '硬く溶けにくい年', '高タンパクの年', '小粒だが良質の年'];
 let riceName = null, riceParam = '', kojiInfo = null;
-if (_c.has('rice')) { const pl = POLISHL[_c.get('polish')]; riceName = (RICE[_c.get('rice')] || '山田錦') + (pl ? `・${pl}` : '');
+if (_c.has('rice')) { const pl = own(POLISHL, _c.get('polish')); riceName = (own(RICE, _c.get('rice')) || '山田錦') + (pl ? `・${pl}` : '');
   const q = new URLSearchParams({ rice: _c.get('rice') }); if (_c.get('polish')) q.set('polish', _c.get('polish')); riceParam = q.toString(); }
 else { const v = parseInt(_c.get('vin')); if (isFinite(v) && v >= 0 && v < VINTAGES.length) { riceName = VINTAGES[v]; riceParam = `vin=${v}`; } }
 if (_c.has('toka')) { const tk = parseFloat(_c.get('toka')); if (isFinite(tk)) kojiInfo = { toka: Math.round(Math.max(0, Math.min(100, tk))), haze: _c.get('haze') === 'tsuki' ? 'tsuki' : 'sou' }; }
@@ -214,7 +229,7 @@ let preset = 'textbook', sim = null;
 
 // ---- 1画面目の言葉（模型の物語から専門の数字を外したもの。元の文は「くわしく見る」に残る）----
 const PLAIN = {
-  start: () => type === 'kimoto' ? '仕込み。麹や道具、仕込水から、いろいろな菌が入ってくる' : null,
+  start: () => type === 'kimoto' ? '仕込み。米を浅い桶に分け、水を吸ったら、櫂（かい）という棒ですりつぶす' : null,
   add: () => type === 'kimoto' ? '亜硝酸が消えて酸も整ったので、温めて清酒酵母を加えた' : '仕込み。乳酸と清酒酵母を最初から入れる。乳酸が雑菌を抑える',
   danki: () => '暖気（だき）を入れはじめた。湯を詰めた樽で、少しずつ温める',
   leuco: () => '寒さに強い乳酸菌が先に増えてきた',
@@ -222,6 +237,7 @@ const PLAIN = {
   purge: () => '野生酵母がほぼいなくなった',
   acid: () => null, rescue: () => null, shift: () => null,     // 細かいので1画面目には出さない
 };
+const YOSE = 1.5;   // 生酛：半切りからタンクへ集める時（仕込み後36時間）
 function plainEvents(s) {
   const gone = s.story.find(e => e.kind === 'nitrite0'), add = s.story.find(e => e.kind === 'add');
   const soon = gone && add && add.t - gone.t < 1;     // すぐ後に酵母を加える時は、「亜硝酸が消えて…加えた」の1行だけにする
@@ -230,7 +246,7 @@ function plainEvents(s) {
     if (e.kind === 'add' && type === 'kimoto' && !/^亜硝酸が消えて/.test(e.text)) text = '日数の限りが来たので、温めて清酒酵母を加えた';
     else if (e.kind === 'add' && type === 'kimoto' && !soon) text = '酸が整ったので、温めて清酒酵母を加えた';     // 亜硝酸がほとんど出なかった時・ずっと前に消えていた時
     return text == null ? null : { t: e.t, kind: e.kind, text: text.replace(/（[^）]*\d[^）]*）/g, '') };
-  }).filter(Boolean);
+  }).filter(Boolean).concat(type === 'kimoto' ? [{ t: YOSE, kind: 'yose', text: '酛寄せ（もとよせ）。1つのタンクに集める。いろいろな菌が入っている' }] : []).sort((a, b) => a.t - b.t);
 }
 // 結末の一言。kind は ok／warn／ng（次の頁へ渡す値もこれで決める）
 function endOf(s) {
@@ -248,7 +264,7 @@ function build(play) {
   sim = M.simulate(c, { recEvery: 0.1 });
   const end = endOf(sim);
   EVS = plainEvents(sim);
-  pk.load({ t: sim.rec.map(r => r.t), s: sim.rec }, EVS, end, { play });
+  pk.load({ t: sim.rec.map(r => r.t), s: sim.rec }, EVS, end, { play, seconds: type === 'kimoto' ? 56 : 32 });   // 1日の進む速さをほぼそろえ、日数のちがいが見えるようにする
   pk.mark(type === 'kimoto' ? preset : '');
   drawCharts(); renderMore(); setNext(end.kind);
 }
@@ -260,7 +276,7 @@ const HAND = { ok: 85, warn: 65, ng: 30 }, BASE = { sokujo: { acid: 62, amino: 3
 function setNext(kind) {
   const p = new URLSearchParams(riceParam);
   if (kojiInfo) { p.set('toka', kojiInfo.toka); p.set('haze', kojiInfo.haze); }
-  for (const k of ['yeast', 'temp', 'fin']) if (_c.get(k)) p.set(k, _c.get(k));   // この頁では使わず、先へ渡すだけ
+  for (const k of ['aim', 'yeast', 'temp', 'fin']) if (_c.get(k)) p.set(k, _c.get(k));   // この頁では使わず、先へ渡すだけ
   p.set('moto', type); p.set('vigor', HAND[kind]); p.set('acid', BASE[type].acid); p.set('amino', BASE[type].amino);
   $('rcta').innerHTML = `<a class="btn" href="play.html?${p.toString()}">醪へ進む</a>`;
 }
@@ -294,15 +310,45 @@ const CELL = (() => { const P = [], out = {}, y = s => s === 'sake' || s === 'wi
     P.push(best); (out[s] = out[s] || []).push(best); });
   return out; })();
 let st = {};
+// 生酛のはじめ：浅い桶（半切り）に分けた米を、櫂ですりつぶす。u＝0（始め）→1（つぶし終わり）、out＝0→1 でタンクへ移る
+function hangiri(c, b, L, R, u, out, t, still) {
+  const w2 = (R - L - 30) / 2;
+  [0, 1].forEach(a => { const x = L + a * (w2 + 30), y = 318, d = a ? 1 : -1;
+    c.save(); const fade = 1 - sm(.02, .5, out); c.globalAlpha = fade; c.translate(x, y);
+    const m = still ? .4 : Math.sin(t * 4.6 + a * 1.7), stroke = m;
+    b.shape(() => { c.moveTo(12, 56); for (let i = 0; i <= 20; i++) c.lineTo(12 + (w2 - 24) * i / 20, 56 + Math.sin(i * .9 + t * (still ? 0 : 3)) * 4 * (1 - out)); c.lineTo(w2 - 24, 116); c.lineTo(24, 116); c.closePath(); }, Ehon.hex('#f3e6c4', '#fbf3dc', u), 4);
+    for (let i = 0; i < 12; i++) { const q = c01((u - .25) * 1.9 - (i * 5 % 12) / 24), px = 34 + (w2 - 68) * ((i % 6) + .5) / 6 + (i > 5 ? 9 : -9) + stroke * 5 * Math.sin(i * 2), py = (i > 5 ? 96 : 68) + Math.sin(i * 3.3) * 4;   // 粒がつぶれて小さく割れる
+      if (q < .5) b.at(px, py, 1 - q * .3, i * 1.3, () => b.rice(21, 13)); else [-1, 1].forEach(e => b.at(px + e * 9 * q, py + e * 3, .62 - .16 * q, i + e, () => b.rice(19, 12))); }
+    const work = sm(.2, .32, u) * (1 - sm(.93, 1, u));   // 米が水を吸ってから、櫂を入れる
+    if (work > .01) { c.save(); c.globalAlpha = fade * work; c.translate(w2 * .5 + m * w2 * .2, 88 - Math.abs(m) * 5 - (1 - work) * 40); c.rotate(m * .13);   // 櫂：長い棒の先に板。1つの桶に1本
+      b.shape(() => c.roundRect(-7, -250, 14, 240, 5), K.wood); b.shape(() => c.roundRect(-30, -20, 60, 34, 7), K.wood); c.restore(); }
+    b.shape(() => { c.moveTo(0, 30); c.lineTo(w2, 30); c.lineTo(w2 - 14, 128); c.lineTo(14, 128); c.closePath(); c.moveTo(14, 44); c.lineTo(24, 114); c.lineTo(w2 - 24, 114); c.lineTo(w2 - 14, 44); c.closePath(); }, 'rgba(0,0,0,0)', 0);
+    b.shape(() => { c.moveTo(0, 30); c.lineTo(14, 30); c.lineTo(25, 116); c.lineTo(w2 - 25, 116); c.lineTo(w2 - 14, 30); c.lineTo(w2, 30); c.lineTo(w2 - 14, 130); c.lineTo(14, 130); c.closePath(); }, K.wood);
+    c.restore(); });
+}
+// 速醸のはじめ：乳酸を注ぐ。u＝1（注いでいる）→0（しまう）
+function pour(c, b, x, y1, u, t, px) {
+  if (u < .02) return;
+  c.save(); c.globalAlpha = u;
+  b.line(() => { c.moveTo(x - 66, 66); c.quadraticCurveTo(x - 78, 74, x - 78 + Math.sin(t * 3) * 1.5, y1); }, 15, '#e0b43c'); b.line(() => { c.moveTo(x - 66, 66); c.quadraticCurveTo(x - 78, 74, x - 78 + Math.sin(t * 3) * 1.5, y1); }, 8, '#ffe39a');
+  [-1, 1].forEach(d => b.line(() => c.ellipse(x - 78, y1 + 6, 26 + 6 * Math.sin(t * 4), 8, 0, d > 0 ? .3 : 3.4, d > 0 ? 2.8 : 6), 4));
+  c.translate(x, 62 - (1 - u) * 60); c.rotate(-.42); c.scale(.9, .9);
+  b.line(() => c.arc(62, 4, 22, -1.4, 1.5), 8); b.shape(() => { c.moveTo(-60, -40); c.lineTo(58, -40); c.lineTo(66, 44); c.lineTo(-46, 44); c.lineTo(-50, -14); c.lineTo(-74, -28); c.closePath(); }, K.white, 6);
+  c.fillStyle = K.ink; c.font = '800 ' + Math.max(26, 12 * px) + 'px "Hiragino Sans","Yu Gothic",sans-serif'; c.textAlign = 'center'; c.fillText('乳酸', 6, 13); c.textAlign = 'left';
+  c.restore();
+}
 function draw(c, W, H, fr, now, info) {
   if (info.fresh) st = {};
   const still = info.still, k = still || info.fresh ? 1 : Math.min(1, info.dt * 4), t = now / 1000, act = Math.min(1, fr.fermRate / 3);
   Ehon.stage(c, W, H, 500, false, [.8, 150, 150], (b, w, px) => {
     const L = 44, R = w - 128, T = 78, B = 474, S = 132, bw = R - L - 56, g = Ehon.brush(c, false, .5);   // g＝小さい菌むけに、色のずれを半分にした部品
+    const tub = type === 'kimoto' ? 1 - c01((info.t - YOSE + .05) / .7) : 0;   // 1＝まだ半切り、0＝タンク
+    c.globalAlpha = 1 - sm(.1, .62, tub);   // 桶が消えるころに、タンクが現れる
+    if (tub < .62) {
     c.save(); c.beginPath(); b.pot(L, R, T, B, 56); c.closePath(); c.fillStyle = K.air; c.fill(); c.clip();
     b.wave(L, R, S, 2 + 4 * act, t, B + 20, Ehon.hex(K.liq0, K.liq1, .3));
     const nR = Math.max(7, Math.round((R - L - 60) / 62));
-    Ehon.slots(st, 'rice', nR, Math.max(0, fr.E.pool) / 32 * nR, k).forEach((z, i) => b.at(L + 30 + (R - L - 60) * (Ehon.spread(i, nR) + .5) / nR, 452 + (i * 7 % 5 - 2) * 2, z, (i * 37 % 11 - 5) * .1, () => b.rice(24, 14.5)));
+    Ehon.slots(st, 'rice', nR, Math.max(0, fr.E.pool) / 32 * nR, k).forEach((z, i) => b.at(L + 30 + (R - L - 60) * (Ehon.spread(i, nR) + .5) / nR, 452 + (i * 7 % 5 - 2) * 2, z, (i * 37 % 11 - 5) * .1, () => type === 'kimoto' ? [-1, 1].forEach(e => b.at(e * 12, e * (i % 3 - 1) * 4, 1, e * .5 + i, () => b.rice(12.5, 9))) : b.rice(24, 14.5)));
     Ehon.slots(st, 'no2', 12, fr.E.nitrite, k).forEach((z, i) => b.at(L + 34 + (R - L - 68) * ((i * .618 + .13) % 1) + Math.sin(t + i) * 5, 176 + (i * 97 % 250) + Math.cos(t * .9 + i) * 5, z, 0, () => g.shape(() => c.arc(0, 0, 9, 0, TAU), NO2, 3.5)));
     FLOAT.forEach(s => { const dn = fr.D[s] < -.002; Ehon.slots(st, s, PER, many(fr.N[s]), k).forEach((z, i) => {   // 横9×縦5の升目へ、種類が固まらないように置く
       const { q, a, d } = CELL[s][i], move = s === 'sake' || s === 'wild' ? 1 : 1.6;
@@ -310,6 +356,10 @@ function draw(c, W, H, fr, now, info) {
     b.waveLine(L, R, S, 2 + 4 * act, t);
     c.restore();
     b.line(() => b.pot(L, R, T, B, 56), 7); b.line(() => { c.moveTo(L - 15, T); c.lineTo(L, T); c.moveTo(R, T); c.lineTo(R + 15, T); }, 7);
+    }
+    if (type === 'sokujo') pour(c, b, (L + R) / 2 + 60, S, 1 - sm(.65, .95, info.t), still ? 0 : t, px);
+    c.globalAlpha = 1;
+    if (tub > .45) hangiri(c, b, L, R, c01(info.t / YOSE), 1 - tub, t, still);
     const dk = Ehon.slots(st, 'danki', 1, sim.c.type === 'kimoto' && sim.addT != null && info.t >= sim.c.firstDanki && info.t < sim.addT ? 1 : 0, k)[0];     // 暖気樽：初暖気から酵母を加えるまで。実際は毎日出し入れするが、ちらつくので入れたままの絵にする
     if (dk > .02) { const x = R - 92, y = mix(-190, 0, dk); c.save(); c.translate(x, y);
       b.line(() => c.arc(0, 52, 26, Math.PI, 0), 6); b.shape(() => c.roundRect(-38, 52, 76, 168, 12), K.wood); b.line(() => { c.moveTo(-38, 84); c.lineTo(38, 84); c.moveTo(-38, 188); c.lineTo(38, 188); }, 5);
@@ -321,6 +371,11 @@ function draw(c, W, H, fr, now, info) {
 }
 
 // ---- 1画面目の凡例（絵と同じ形と色）----
+const TYPES = [
+  ['生酛（きもと）', '蒸した米を浅い桶に分け、櫂ですりつぶしてからタンクに集める（酛摺り・山卸し）。乳酸は加えず、自然の乳酸菌に酸をつくらせる。4〜5週間かかる。濃くて深みのある酒になりやすい。', '『日本酒の基』製法 p.21-23／『清酒製造技術』p.207', (b, c) => { b.line(() => { c.moveTo(-20, -30); c.lineTo(2, 4); }, 9); b.line(() => { c.moveTo(-20, -30); c.lineTo(2, 4); }, 4, K.wood); b.shape(() => { c.moveTo(-31, 0); c.lineTo(31, 0); c.lineTo(25, 25); c.lineTo(-25, 25); c.closePath(); }, K.wood); }],
+  ['山廃（やまはい）', '生酛から、米をすりつぶす重労働（山卸し）をやめた造り方。「山卸し廃止酛」を略した名前。はじめからタンクに仕込み、麹の力で米を溶かす。菌の移り変わりは生酛と同じしくみ。', '『日本酒の基』製法 p.22-23／『清酒製造技術』p.189・212', (b, c) => { b.shape(() => { b.pot(-25, 25, -26, 27, 9); c.closePath(); }, K.liq0); b.line(() => { c.moveTo(-25, -8); c.lineTo(25, -8); }, 4); b.at(-8, 14, .5, .3, () => b.rice()); b.at(11, 9, .5, -.3, () => b.rice()); }],
+  ['速醸（そくじょう）', '仕込みの水に、はじめから乳酸と清酒酵母を入れる。乳酸菌が育つのを待たないので、10日〜2週間ほどでできる。軽快な酒になりやすい。いまの日本酒の約90%は、乳酸を加える造り方とする資料がある。', '『日本酒の基』製法 p.20-21・24／『清酒製造技術』p.216', (b, c) => { b.shape(() => { c.moveTo(-20, -24); c.lineTo(20, -24); c.lineTo(23, 26); c.lineTo(-17, 26); c.lineTo(-18, -8); c.lineTo(-29, -17); c.closePath(); }, K.white); b.shape(() => c.rect(-14, 2, 32, 20), '#ffe39a', 0); }],
+];
 const two = (p, q) => (b, c) => { b.at(-1, -13, .95, 0, () => germ(b, c, p, BODY[p])); b.at(-1, 14, .95, 0, () => germ(b, c, q, BODY[q])); };
 Ehon.keys($('keys'), [['亜硝酸をつくる菌', 1, two('pseudo', 'entero')], ['乳酸菌', 1, two('leuco', 'sakei')], ['野生酵母', 1.1, (b, c) => b.at(-5, 5, 1, 0, () => germ(b, c, 'wild', BODY.wild))], ['清酒酵母', .95, (b, c) => b.at(-6, 6, 1, 0, () => germ(b, c, 'sake', BODY.sake))],
   ['亜硝酸', 1, (b, c) => b.shape(() => c.arc(0, 0, 13, 0, TAU), NO2, 6)], ['消えていく菌', 1, (b, c) => germ(b, c, 'pseudo', GONE)], ['米', .95, b => b.rice(27, 17)]]);
@@ -346,8 +401,10 @@ const ZUKAN = [
   ['野生酵母', 'おもに麹から入る。亜硝酸・濃い糖・低温・酸が重なると、清酒酵母を加える前にほとんど死ぬ。この重なりが崩れると生き残り、先に湧くことがある（早湧き）。産膜酵母も、同じころに消える。', '『清酒製造技術』p.190-192／日本醸造協会誌 93(5) 1998 p.336', (b, c) => b.at(-4, 5, 1.3, 0, () => germ(b, c, 'wild', BODY.wild))],
   ['清酒酵母', '生酛・山廃では、亜硝酸が消えて酛の中身が整ってから加えるのがふつう。速醸では仕込みのはじめにたくさん加え、数で野生酵母を抑える。', '『清酒製造技術』p.192・209／日本醸造協会誌 90(3) 1995 p.180・93(5) 1998 p.336', (b, c) => b.at(-6, 6, 1.1, 0, () => germ(b, c, 'sake', BODY.sake))],
 ];
-$('zukan').innerHTML = ZUKAN.map(z => `<div class="zk"><h4><canvas width="84" height="84" aria-hidden="true"></canvas>${z[0]}</h4><p>${z[1]}</p><div class="src">出典：${z[2]}</div></div>`).join('');
-[...$('zukan').querySelectorAll('canvas')].forEach((v, i) => { const c = v.getContext('2d'), b = Ehon.brush(c, false); c.lineCap = c.lineJoin = 'round'; c.translate(40, 42); ZUKAN[i][3](b, c); });
+[['zType', TYPES], ['zukan', ZUKAN]].forEach(([id, Z]) => {
+  $(id).innerHTML = Z.map(z => `<div class="zk"><h4><canvas width="84" height="84" aria-hidden="true"></canvas>${z[0]}</h4><p>${z[1]}</p><div class="src">出典：${z[2]}</div></div>`).join('');
+  [...$(id).querySelectorAll('canvas')].forEach((v, i) => { const c = v.getContext('2d'), b = Ehon.brush(c, false); c.lineCap = c.lineJoin = 'round'; c.translate(40, 42); Z[i][3](b, c); });
+});
 const sup = s => s.replace(/10\^([\d.]+)/g, '10<sup>$1</sup>'), LEG = { entero: '硝酸還元菌（亜硝酸を壊す型）', leuco: '丸い乳酸菌', sakei: '細長い乳酸菌' }, FULL = { entero: '亜硝酸を壊す型・腸内細菌型', leuco: '球状（丸い）乳酸菌 Leuconostoc', sakei: '桿状（細長い）乳酸菌 Lactobacillus sakei' };
 $('zukan2').innerHTML = ORDER.map(k => `<div class="zk"><h4><i style="background:${INK[k]}"></i>${FULL[k] || SP[k].name}</h4><p>${sup(SP[k].note)}。</p><div class="src">出典：${sup(SP[k].src).replace(/赤本 ?/g, '『清酒製造技術』')}</div></div>`).join('');
 $('species').innerHTML = ORDER.map(k => `<div class="sp" id="sp_${k}"><span class="dot" style="background:${INK[k]}"></span><span class="nm">${LEG[k] || SP[k].short}<span class="bar"><i id="sb_${k}" style="background:${INK[k]}"></i></span></span><span class="v" id="sv_${k}"></span></div>`).join('');
@@ -405,7 +462,7 @@ for (const id of ['chN', 'chE']) $(id).addEventListener('click', ev => { const r
 for (const id of ['more', 'deep']) $(id).addEventListener('toggle', () => pk.redraw());
 
 // ---- 造り方の切り替え ----
-const NOTE = { kimoto: '生酛（きもと）：自然の乳酸菌に酸をつくらせる。日数は長め', sokujo: '速醸（そくじょう）：乳酸を最初から入れる。手早い' };
+const NOTE = { kimoto: '生酛（きもと）：自然の乳酸菌に酸をつくらせる。日数は長め', sokujo: '速醸（そくじょう）：乳酸をはじめから入れる。日数は短め' };
 function markType() {
   $('typeSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === type ? 'true' : 'false'));
   $('typeNote').textContent = NOTE[type];

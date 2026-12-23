@@ -86,21 +86,27 @@
 
   <div class="look">
     <div class="look-pic">
+      <div class="pick" style="margin-bottom:.5rem">
+        <div class="seg" id="waySeg" role="group" aria-label="麹の造り方">
+          <button type="button" data-w="futa">蓋麹</button><button type="button" data-w="hako">箱麹</button><button type="button" data-w="toko">床麹</button>
+        </div>
+        <span class="typenote" id="wayNote"></span>
+      </div>
       <div class="pk"><canvas id="cv" role="img" aria-label="米粒の絵。米のまわりにくっつく白くて丸い玉が麹菌。途中から箱に小分けされる。熱いと湯気のような筋が立ち、焼けるほど熱いと米が赤くなる。右端は品温の目盛り"></canvas></div>
       <div class="keys" id="keys"></div>
     </div>
     <div class="look-side">
+      <div class="pk-ex" id="ex" role="group" aria-label="例">
+        <button type="button" data-p="good">うまくいく例</button>
+        <button type="button" data-p="late">失敗例：手入れが遅れる</button>
+        <button type="button" data-p="care" id="careBtn">要注意例</button>
+      </div>
       <div class="pick">
-        <span class="picklbl" id="aimLbl">狙い</span>
+        <span class="picklbl" id="aimLbl">めざす麹</span>
         <div class="seg" id="aimSeg" role="group" aria-labelledby="aimLbl">
           <button type="button" data-a="sou">総破精</button><button type="button" data-a="tsuki">突き破精</button>
         </div>
         <span class="typenote" id="aimNote"></span>
-      </div>
-      <div class="pk-ex" id="ex" role="group" aria-label="例">
-        <button type="button" data-p="good">うまくいく例</button>
-        <button type="button" data-p="late">失敗例：手入れが遅れて熱がこもる</button>
-        <button type="button" data-p="care" id="careBtn">要注意例</button>
       </div>
       <div class="pk-end" id="end" aria-live="polite"></div>
       <div class="navrow">
@@ -114,8 +120,9 @@
   </div>
 
   <details class="kw" id="more"><summary>くわしく見る</summary>
-    <h3 class="sub">麹にかかわる微生物</h3>
-    <div class="zukan" id="zukan"></div>
+    <h3 class="sub">造り方のちがい</h3>
+    <p class="lead2">切返しまでは、どれもほぼ同じ。盛りから先の入れ物と手の入れ方がちがう。この絵では、温度は3つとも同じにしてある。</p>
+    <div class="zukan" id="zWay"></div>
     <div class="card foot">
       <p><b>手入れをするわけ</b><br>
       麹菌は育つと熱を出す。いちばん盛んなころに熱がこもると、1時間に6℃以上も上がり、放っておくと麹菌が増えられない熱さになる。</p>
@@ -129,6 +136,8 @@
       突き破精は、表面の菌糸はまばらだが、内部には回っている麹。総破精より糖にする力は弱いとされ、軽い酒をめざすときに使う。種麹を減らして造る。</p>
       <div class="src">出典：『日本酒の基』製法 p.17／『清酒製造技術』p.153／『酒造講本』p.219</div>
     </div>
+    <h3 class="sub">麹にかかわる微生物</h3>
+    <div class="zukan" id="zukan"></div>
     <div class="more-in top">
       <div class="card">
         <h3>品温と麹菌の育ち</h3>
@@ -155,7 +164,7 @@
       <p id="prior"></p>
       <p><b>この麹について</b><br>
       麹菌が育つと熱が出て、手入れをすると冷める、というしくみで46時間分を計算し、その記録を再生している。
-      教科書の温度に合わせた「もっともらしい麹」であって、実際の麹室の予測ではない。</p>
+      教科書の温度に合わせた「もっともらしい麹」であって、実際の麹室の予測ではない。積替えも、手入れと同じだけ冷えることにして計算している。</p>
     </div>
 
     <details class="kw" id="deep"><summary>さらにくわしく見る（数字と論文）</summary>
@@ -176,7 +185,7 @@
       <div class="card">
         <h3>手入れの目安：資料とこの麹</h3>
         <table class="tb" id="teTb"></table>
-        <div class="src">箱麹の標準の例。床もみ＝広げた蒸米に種麹をふって混ぜる作業。もみ上げ温度＝床もみが終わったときの蒸米の温度。酒母麹＝酛に使う麹、掛麹＝醪に使う麹。出典：『清酒製造技術』p.175-176／『酒造講本』p.103／『日本酒の基』製法 p.14・18</div>
+        <div class="src"><span id="teSrc"></span>床もみ＝広げた蒸米に種麹をふって混ぜる作業。もみ上げ温度＝床もみが終わったときの蒸米の温度。酒母麹＝酛に使う麹、掛麹＝醪に使う麹（『日本酒の基』製法 p.14・18）。</div>
       </div>
       <h3 class="sub">微生物の図鑑（論文の数字）</h3>
       <div class="zukan" id="zukan2"></div>
@@ -297,16 +306,17 @@ const RICE={ yamada:{n:'山田錦',d:1.02,p:0,c:'酒米の王様。良質な麹�
   miyama:{n:'美山錦',d:0.96,p:-3,c:'寒冷地生まれ。軽快でシャープ。'},
   omachi:{n:'雄町',d:1.12,p:6,c:'軟質で溶けやすく、濃醇でふくよか。'} };
 const POLISH={daiginjo:{p:-8,l:'精米50%'}, ginjo:{p:-2,l:'精米60%'}, junmai:{p:6,l:'精米70%'}};
+const own=(o,k)=>Object.hasOwn(o,k)?o[k]:undefined;   // でたらめな URL で、物の素性（constructor など）を拾わない
 const _carry=new URLSearchParams(location.search);
 const riceSrc=(function(){
-  if(_carry.has('rice')){ const r=RICE[_carry.get('rice')]||RICE.yamada; const pol=POLISH[_carry.get('polish')];
+  if(_carry.has('rice')){ const r=own(RICE,_carry.get('rice'))||RICE.yamada; const pol=own(POLISH,_carry.get('polish'));
     const q=new URLSearchParams({rice:_carry.get('rice')}); if(_carry.get('polish'))q.set('polish',_carry.get('polish'));
     return {name:r.n+(pol?`・${pol.l}`:''), d:r.d, p:r.p+(pol?pol.p:0), c:r.c, param:q.toString(), chosen:true}; }
   const v=parseInt(_carry.get('vin')); const i=(isFinite(v)&&v>=0&&v<VINTAGES.length)?v:Math.floor(Math.random()*VINTAGES.length);
   const vv=VINTAGES[i]; return {name:vv.n, d:vv.d, p:vv.p, c:vv.c, param:`vin=${i}`, chosen:false};
 })();
 const vinTokaFactor=()=>0.6+0.4*riceSrc.d;   // 溶け具合→麹の糖化力（ゆるやか）
-let target = _carry.get('haze')==='tsuki' ? 'tsuki' : 'sou';   // brew から来た麹型を狙いの初期値に
+let target = (_carry.get('aim')||_carry.get('haze'))==='tsuki' ? 'tsuki' : 'sou';   // haze＝できた麹の型。aim＝めざした型（できた型とちがう時だけ付く）   // brew から来た麹型を狙いの初期値に
 let preset = 'good', res = null, R = null;
 
 // ===== 台本（手入れの時刻と布の掛け外し）=====
@@ -314,14 +324,21 @@ let preset = 'good', res = null, R = null;
 const NAME = {kiri:'切返し', mori:'盛り', naka:'仲仕事', shimai:'仕舞仕事', tsumi:'積替え', te:'手入れ'};
 const SAY = {
   kiri:'切返し。積んでおいた米をくずして、固まりをほぐす',
-  mori:'盛り。箱に小分けにする',
-  naka:'仲仕事。ほぐして、温度とむらをそろえる',
-  shimai:'仕舞仕事。薄く広げて、熱を逃がす',
-  tsumi:'積替え。重ねた箱の上下を入れ替える',
   te:'手入れ。ほぐして冷ます',
   off:'布を外した。冷めやすく、乾きやすくなる',
   on:'布をかけた',
 };
+// 造り方：蓋麹・箱麹・床麹。温度の計算と手入れの時刻は共通で、絵と呼び名だけが変わる
+let way = 'futa';
+const WAY = {
+  futa: { note:'蓋麹（ふたこうじ）：小さな木の箱に分けて重ねる', mori:'盛り。小さな木の箱（麹蓋）に分けて、重ねる', naka:'仲仕事。よく混ぜて、真ん中に集める', shimai:'仕舞仕事。薄く広げて、溝をつける', tsumi:'積替え。上のほうが熱くなるので、上下の箱を入れ替える', tsumi2:'積替え。もういちど、上下の箱を入れ替える',
+    alt:'盛りのあとは、重ねた小さな木の箱（麹蓋）の絵' },
+  hako: { note:'箱麹（はここうじ）：大きな箱に厚く盛り、あとで広げる', mori:'盛り。大きな箱の片側に、厚く盛る', naka:'仲仕事。よく混ぜて、箱いっぱいに広げる', shimai:'仕舞仕事。溝をつけて、熱と水分を逃がす', alt:'盛りのあとは、大きな箱の絵' },
+  toko: { note:'床麹（とここうじ）：大きな台に、いちどに広げる', mori:'盛り。大きな台に移して、厚めに広げる', naka:'仲仕事。かき混ぜながら、薄く広げる', shimai:'仕舞仕事。もっと薄くして、溝をつける', alt:'盛りのあとは、大きな台の絵' },
+};
+const hOf = k => SCRIPT[preset][target].find(o => o.k === k).h;
+// 蓋麹では、盛りと仲仕事の間の手入れは積替え。箱麹・床麹は重ねないので、積替えのかわりに手入れをする
+const kindOf = o => way === 'futa' ? (o.k === 'te' && o.h > hOf('mori') && o.h < hOf('naka') ? 'tsumi' : o.k) : o.k === 'tsumi' ? 'te' : o.k;
 const T = (h, k, late) => ({h, a:'ten', k, late:!!late});
 const GOOD_SOU = [T(11,'kiri'), T(20,'mori'), T(24,'te'), T(28,'naka'), T(34,'shimai'), T(38,'tsumi'), T(42,'te')];
 const LATE = [T(11,'kiri'), T(20,'mori'), T(32,'naka',1), T(40,'shimai',1)];
@@ -345,7 +362,7 @@ function build(play){
   simulate(ops, (h, did) => {
     if (did) {
       for (const o of did) {
-        if (o.a === 'ten') { lastTen = h; ev.push({t:h, kind:o.k, text: SAY[o.k] + (o.late ? '（遅れた）' : '')}); }
+        if (o.a === 'ten') { lastTen = h; const k = kindOf(o), again = k === 'tsumi' && flags.tsumi; if (k === 'tsumi') flags.tsumi = 1; ev.push({t:h, kind:k, text: (WAY[way][again ? 'tsumi2' : k] || SAY[k]) + (o.late ? '（遅れた）' : '')}); }
         else ev.push({t:h, kind:'cloth', text:SAY[o.a]});
       }
       rec2.t.push(h); rec2.s.push(snap(h)); return;
@@ -357,7 +374,7 @@ function build(play){
     if (!flags.burn && temp > 42)  { flags.burn = 1; ev.push({t:h, kind:'burn', text:'熱くなりすぎた。このままだと麹が焼ける'}); }
     if (!flags.cold && temp < 30 && h > 4) { flags.cold = 1; ev.push({t:h, kind:'cold', text:'冷えて、菌の伸びが鈍い'}); }
   });
-  ev.push({t:END_H, kind:'dekoji', text:'出麹。麹室から出す'});
+  ev.push({t:END_H, kind:'dekoji', text:'出麹（でこうじ）。麹室（こうじむろ）から出して、できあがり'});
   res = judge(target, vinTokaFactor());
   R = rec2;
   EVS = [...ev].sort((a, b) => a.t - b.t);
@@ -369,7 +386,7 @@ function build(play){
 // 結末の一言（星・点数・評価名は出さない）
 const STYLE = { sou:'総破精', tsuki:'突き破精' };
 function endOf(r){
-  if (r.rank === 'burnt') return {kind:'ng', title:'失敗（麹が焼けた）', text:'熱がこもったまま長い時間がたち、糖をつくる力の弱い麹になった。手入れが遅れると、熱が逃げない。'};
+  if (r.rank === 'burnt') return {kind:'ng', title:'失敗（麹が焼けた）', text:'熱がこもったまま長い時間がたち、狙いどおりの麹にならなかった。手入れが遅れると、熱が逃げない。'};
   if (r.rank === 'weak')  return {kind:'ng', title:'失敗（育ちきらない）', text:'菌が伸びきらず、糖をつくる力の弱い麹になった。'};
   if (r.rank === 'fair')  return {kind:'warn', title:'要注意', text:'麹にはなったが、熱の上がりすぎた時間があった。'};
   if (!r.matched) return {kind:'warn', title:'要注意（狙いとちがう型）', text: r.style === 'tsuki'
@@ -381,7 +398,7 @@ function endOf(r){
 // ===== 次の頁（moto.html）へ渡す値：旧頁の finish() と同じ組み立て =====
 function setNext(){
   const p=new URLSearchParams(riceSrc.param);
-  p.set('toka',res.toka); p.set('haze',res.style);
+  p.set('toka',res.toka); p.set('haze',res.style); if(res.style!==target) p.set('aim',target);   // 道のりで戻った時に、めざす麹が変わらないように
   if(_carry.get('yeast')) p.set('yeast',_carry.get('yeast'));
   for(const k of ['moto','temp','fin']) if(_carry.get(k)) p.set(k,_carry.get(k));   // この頁では使わず、先へ渡すだけ
   $('rcta').innerHTML=`<a class="btn" href="moto.html?${p}">酛へ進む</a>`;
@@ -404,7 +421,7 @@ const pileUp = (rows, dx, dy, j) => rows.flatMap((n, r) => Array.from({length: n
 const PA = pileUp([9, 8, 7, 5, 3], 47, 37, .05), PB = pileUp([10, 9, 8, 5], 53, 42, .22);
 // 行き先：いちばん近い列の、上下を入れ替えた所
 const GO = (() => { const free = PB.map((_, i) => i), out = []; PA.map((p, i) => i).sort((a, z) => PA[z][1] - PA[a][1]).forEach(i => { const w = -24 - 126 - PA[i][1] - 24; let k = 0, best = 1e9; free.forEach((q, j) => { const d = Math.abs(PB[q][0] - PA[i][0] * 1.15) + Math.abs(PB[q][1] - w) * .8; if (d < best) { best = d; k = j; } }); out[i] = free.splice(k, 1)[0]; }); return out; })();
-function heap(c, b, x0, x1, y1, kt, tn, bx, n, step, g, t, hot){
+function heap(c, b, x0, x1, y1, kt, tn, bx, g, t, hot){
   const m = (x0 + x1) / 2, sc = Math.min(1, (x1 - x0) / 545), run = kt / KIRI, whole = 1 - sm(0, .5, kt), al = 1 - sm(.15, .7, bx);
   if (al <= .01) return;
   c.save(); c.globalAlpha = al; c.translate(m, y1 - 6 + bx * 30); c.scale(sc, sc);
@@ -420,46 +437,119 @@ function heap(c, b, x0, x1, y1, kt, tn, bx, n, step, g, t, hot){
   }));
   // 木べら：左から右へ、すくっては返す
   if (run > -.04 && run < 1.02) { const q = c01(run / .8), dig = Math.sin(q * Math.PI * 6), X = mix(-265, 215, q), Y = -88 - 34 * dig;
-    c.globalAlpha = al * sm(-.04, .04, run) * (1 - sm(.86, 1, run)); c.save(); c.translate(X, Y); c.rotate(.42 - .5 * dig);
-    b.shape(() => c.roundRect(-190, -7, 170, 14, 6), C.wood); b.shape(() => { c.moveTo(-26, -13); c.lineTo(8, -31); c.lineTo(76, -26); c.quadraticCurveTo(88, 0, 76, 26); c.lineTo(8, 31); c.lineTo(-26, 13); c.closePath(); }, C.wood); c.restore(); }
+    paddle(c, b, X, Y, .42 - .5 * dig, 1, al * sm(-.04, .04, run) * (1 - sm(.86, 1, run))); }
   c.restore(); c.globalAlpha = 1;
+}
+// 米を1粒大きく。白い玉＝麹菌。総破精＝8つでぐるり／突き破精＝3つだけ、中へ白く食い込む
+function grain(c, b, a, bb, gi, sw, t, id, hot){
+  b.rice(a, bb, hot > .01 ? Ehon.hex(C.kome, '#e98b76', hot) : C.kome);
+  for (let j = 0; j < 8; j++) {
+    const main = j % 3 === 0, z = main ? 1 : sw; if (z < .02) continue;
+    const q = b.even(a, bb, (j + .5) / 8), d = mix(j / 3, j * 3 % 8, sw) / 8 * .62, u = c01((gi - d) / .38), cx = Math.cos(q), sy = Math.sin(q);
+    if (main && sw < .98 && u > .02) { c.globalAlpha = 1 - sw; c.strokeStyle = '#fffdf6'; c.lineWidth = 14; c.beginPath(); c.moveTo(cx * a * .85, sy * bb * .85); c.lineTo(cx * a * (.85 - .6 * u), sy * bb * (.85 - .6 * u)); c.stroke(); c.globalAlpha = 1; }
+    b.moko(cx * a, sy * bb, 15.5 * z * u * (1 + .06 * Math.sin(t * 1.5 + j + id)), t * .6 + j, 4);
+  }
+}
+function drape(c, b, X0, X1, yy, ck, t, side){
+  if (ck < .01) return;
+  const al = c.globalAlpha, y = yy - 90 * (1 - ck), m = Math.max(3, Math.round((X1 - X0) / 62)), dx = (X1 - X0 + 36) / m; c.globalAlpha = al * sm(0, .5, ck);
+  if (side) [X0 - 18, X1 - 8].forEach(x => b.shape(() => c.rect(x, y, 26, side - y), '#cfe0ea'));   // 積んでいる間は、わきまですっぽり包む
+  b.shape(() => { c.moveTo(X0 - 18, y); c.lineTo(X1 + 18, y); c.lineTo(X1 + 18, y + 40); for (let i = m; i > 0; i--) c.quadraticCurveTo(X0 - 18 + dx * (i - .5), y + 58 + Math.sin(t + i) * 2, X0 - 18 + dx * (i - 1), y + 40); c.closePath(); }, '#cfe0ea');
+  b.line(() => { for (let i = 1; i < m; i++) { c.moveTo(X0 - 18 + dx * i, y + 22); c.lineTo(X0 - 18 + dx * i, y + 38); } }, 3.5); c.globalAlpha = al;
+}
+// 盛りから先：入れ物全体の断面と、米を大きく見せる丸
+const COLS = { futa:7, hako:15, toko:20 };
+function vessel(c, b, x0, x1, y1, T, still, al, g, t, hot, sw, ck, hk){
+  const ops = SCRIPT[preset][target], after = k => still ? (T >= hOf(k) ? 1 : 0) : sm(0, 1, (T - hOf(k) - .15) / 1.1), q1 = after('naka'), q2 = after('shimai');
+  const last = ops.filter(o => o.a === 'ten' && o.h > hOf('mori') && o.h <= T).pop(), kd = last && kindOf(last), u = last && !still ? (T - last.h) / 1.3 : 9, on = u >= 0 && u < 1;   // いま動かしている作業
+  const futa = way === 'futa', R = futa ? 116 : 104, lx = x1 - R + 4, ly = futa ? 262 : 158, gi = c01(g * 1.3), rice = hot > .01 ? Ehon.hex(C.kome, '#e98b76', hot) : C.kome;
+  // 麹の層。f＝左から右への割合 → 厚さ
+  const groove = f => 1 - Math.max(...[1/6, .5, 5/6].map(m => Math.exp(-(((f - m) / .05) ** 4))));   // 溝は3本。山は平ら
+  const thick = futa ? f => mix(mix(5 + 17 * Math.sin(Math.PI * f), 24 * Math.sin(Math.PI * f) ** 1.6 - 13 * Math.exp(-(((f - .5) / .13) ** 2)), q1), 5 + 10 * groove(f), q2)
+    : way === 'hako' ? f => mix(mix(74, 52, q1), 26 + 28 * groove(f), q2) : f => mix(mix(80, 48, q1), 22 + 28 * groove(f), q2);
+  const mass = Ehon.hex('#ead9b4', '#fbf6e8', c01(gi * 1.1));   // 麹菌がまわるほど白くなる
+  // 面と輪郭で厚さを見せ、表面にだけ麹菌のついた米をならべる。中の米は少しだけ
+  const layer = (X0, X1, base, rows, z, seed, hv) => {
+    const n = futa ? 4 : Math.max(4, Math.round((X1 - X0) / (z * 118))), xw = way === 'hako' ? mix(.7, 1, q1) : 1, W = (X1 - X0) * xw, hop = f => Math.sin(Math.PI * c01((hv - f * .55) / .45));
+    b.shape(() => { c.moveTo(X0, base); for (let i = 0; i <= 90; i++) c.lineTo(X0 + W * i / 90, base - thick(i / 90) * (1 - .3 * hop(i / 90)) * al); c.lineTo(X0 + W, base); c.closePath(); }, mass, futa ? 3 : 4);
+    for (let j = 0; j < rows; j++) for (let i = 0; i < n; i++) {
+      const face = j === rows - 1; if (!face && (i + j) % 2) continue;
+      const f = mix(futa ? .14 : .06, futa ? .86 : .94, (i + (j % 2 ? .2 : -.2) * (rows > 1 ? 1 : 0) + .2) / (n - .6)), e = Math.sin(i * 12.9 + j * 78.2 + seed), hu = c01((hv - f * .55) / .45), up = Math.sin(Math.PI * hu), id = i * 5 + j * 3 + seed;
+      b.at(X0 + W * f + up * 10 * e, base - thick(f) * (face ? 1 : (j + .55) / rows) + (face ? 26 * z * .35 : 0) - up * (futa ? 5 : 50 + 22 * e) * (.4 + .6 * (j + 1) / rows) - (1 - al) * (60 + 40 * e), (face ? z : z * (1 - q2)) * mix(1, sm(.5, .9, groove(f)), q2), e * .3 + (hu > 0 && hu < 1 ? sm(0, 1, hu) * TAU * (id % 2 ? 1 : -1) : 0), () => {
+        b.rice(41, 26, rice);
+        if (face && !futa) for (let k = 0; k < 2 + sw; k++) { const q = b.even(41, 26, ((id * 3 + k * 3) % 8 + .5) / 8), v = c01((gi - .15 - k * .2 - id % 7 * .04) / .4); if (v > .15) b.moko(Math.cos(q) * 41, Math.sin(q) * 26, 17 * v, k + id, 5); }
+      });
+    }
+  };
+  const wood = (path, lw) => { c.strokeStyle = C.wood; c.lineWidth = lw; c.lineJoin = 'miter'; c.lineCap = 'butt'; c.beginPath(); path(); c.stroke(); c.lineCap = c.lineJoin = 'round'; };
+  const swaps = ops.filter(o => o.a === 'ten' && kindOf(o) === 'tsumi' && o.h + (still ? 0 : 1.3) <= T).length;   // 入れ替えた回数。箱ごとの米の並びを保つ
+  let X0 = x0, X1 = x1, top = 330, spot;
+  c.save(); c.globalAlpha = al;
+  const work = on && kd !== 'tsumi' ? u : -1;
+  if (futa) {
+    const room = lx - R - 26 - x0, m = Math.max(1, Math.floor((room + 24) / 254)), tw = Math.min(236, (room - (m - 1) * 24) / m), P = 37, sw3 = on && kd === 'tsumi';
+    top = y1 - 8 - P * 6; X1 = x0 + m * (tw + 24) - 24;
+    for (let a = 0; a < m; a++) {
+      const L = [0, 1, 2, 3, 4, 5].map(i => { let x = x0 + a * (tw + 24), y = y1 - 10 - i * P;   // i＝下からの段
+        if (sw3) { const up = i > 2, e = sm(.3, .7, u), far = a === m - 1 ? tw + 18 : 58; if (up) x += far * sm(.02, .3, u) * (1 - sm(.7, .98, u)); y += (up ? 1 : -1) * P * 3 * e; }   // 上3枚を横へよけ、下3枚を上げてから、空いた下へ入れる
+        const hv = work < 0 ? -1 : work * 1.5 - (5 - i) * .08; if (hv > 0 && hv < 1) x += Math.sin(hv * TAU * 3) * 7 * (1 - hv);   // ゆすって集める・広げる
+        return {i, x, y, hv}; });
+      L.sort((p, q) => sw3 ? (p.i > 2) - (q.i > 2) || p.i - q.i : p.i - q.i).forEach(o => {
+        b.shape(() => c.rect(o.x + 4, o.y - P + 6, tw - 8, P - 8), '#2a5a88', 0);
+        layer(o.x + 10, o.x + tw - 10, o.y - 5, 1, .33, (o.i + 3 * swaps) % 6, o.hv);
+        wood(() => { c.moveTo(o.x + 4, o.y - P + 9); c.lineTo(o.x + 4, o.y - 1); c.lineTo(o.x + tw - 4, o.y - 1); c.lineTo(o.x + tw - 4, o.y - P + 9); }, 8);
+      });
+    }
+    spot = [X0 + tw * .5 + (m - 1) * (tw + 24), y1 - 15 - P * 3 - thick(.5) * .9, 15];
+  } else {
+    const hako = way === 'hako', base = hako ? y1 - 28 : y1 - 56; X0 = hako ? x0 + 10 : x0 - 6; X1 = hako ? x0 + (x1 - x0) * .8 : x1 + 6; top = base - 104;
+    const pull = q2;   // 仕舞仕事：底の板を引き出して、下からも熱を逃がす
+    if (pull < .97) { c.save(); c.beginPath(); c.rect(X0 - 40, base, x1 + 60 - X0 + 40, 30); c.clip(); c.globalAlpha = al * (1 - sm(.7, 1, pull)); b.shape(() => c.rect(X0 + pull * 150, base + 11, X1 - X0, 9), C.bran, 3); c.restore(); c.globalAlpha = al; }
+    if (hako) [X0 + 22, X1 - 40].forEach(x => b.shape(() => c.rect(x, base + 6, 20, 16), C.wood, 3)); else [X0 + 16, (X0 + X1) / 2 - 9, X1 - 34].forEach(x => b.shape(() => c.rect(x, base + 6, 18, 60), C.wood, 3));
+    layer(X0 + 12, X1 - 12, base - 6, 2, .54, 1, work < 0 ? -1 : work * 1.15);
+    wood(() => { c.moveTo(X0, top + (hako ? 0 : 14)); c.lineTo(X0, base); c.moveTo(X1, base); c.lineTo(X1, top + (hako ? 0 : 14)); }, 13);
+    c.setLineDash([13, 9]); wood(() => { c.moveTo(X0 - 6, base); c.lineTo(X1 + 6, base); }, 8); c.setLineDash([]);   // 底はすのこ・網
+    if (hako && q1 < .5) { const e = sm(0, .45, q1); c.globalAlpha = al * (1 - e); b.shape(() => c.rect(X0 + 14 + (X1 - X0 - 24) * .7, top + 8 - e * 60, 10, 88), C.bran, 3); c.globalAlpha = al; }   // 仕切り板
+    if (work >= 0) paddle(c, b, mix(X0 - 10, X1 - 50, c01(work / .85)), base - 78 - 22 * Math.sin(work * TAU * 3.5), .42 - .4 * Math.sin(work * TAU * 3.5), .72, al * sm(0, .08, work) * (1 - sm(.85, 1, work)));
+    spot = [X0 + 12 + (X1 - X0 - 24) * (hako ? .34 : .33), base - 6 - thick(.33) + 6, 17];
+  }
+  // 熱の筋と布
+  const hx = Math.min(X1, futa ? X1 : lx - R - 12);
+  if (hk > .02) { const m = Math.max(2, Math.round((hx - X0) / 95)); for (let i = 0; i < m; i++) b.curl(X0 + (hx - X0) * (i + .5) / m, top - 50, 22 + 50 * hk, t + i * 1.7, hot > .5 ? '#ff7a62' : C.warm, 3 + 3 * hk); }
+  drape(c, b, X0 + 8, X1 - 8, top - 36, ck, t, 0);
+  // 米を大きく見せる丸。手を動かしている間は引っこめて、入れ物を見せる
+  const see = on ? 1 - sm(0, .07, u) + sm(.93, 1, u) : 1; if (see < .01) { c.restore(); return; }
+  c.globalAlpha = al * see;
+  const an = Math.atan2(ly - spot[1], lx - spot[0]), px = Math.cos(an), py = Math.sin(an);
+  [['#173f66', 9], ['#fffdf6', 4]].forEach(([col, lw]) => { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.arc(spot[0], spot[1], spot[2], 0, TAU); c.moveTo(spot[0] + px * spot[2], spot[1] + py * spot[2]); c.lineTo(lx - px * (R + 6), ly - py * (R + 6)); c.stroke(); });
+  const z = mix(.7, 1, al); c.translate(lx, ly); c.scale(z, z);
+  c.save(); c.beginPath(); c.arc(0, 0, R, 0, TAU); c.fillStyle = C.muro; c.fill(); c.clip();
+  [[-4, -48, -.12], [-50, 40, .16], [58, 34, -.2]].forEach(([x, y, a], i) => { const hu = on && kd !== 'tsumi' ? c01((u - .1 - i * .12) / .6) : 0; b.at(x, y - Math.sin(Math.PI * hu) * 34, R / 116 * .94, a + turn(hu), () => grain(c, b, 48, 30, c01(gi - i * .06), sw, t, i, hot)); });
+  c.restore(); c.strokeStyle = '#fffdf6'; c.lineWidth = 7; c.beginPath(); c.arc(0, 0, R, 0, TAU); c.stroke();
+  c.restore();
+}
+function paddle(c, b, x, y, rot, z, al){
+  c.save(); c.globalAlpha = al; c.translate(x, y); c.rotate(rot); c.scale(z, z);
+  b.shape(() => c.roundRect(-190, -7, 170, 14, 6), C.wood); b.shape(() => { c.moveTo(-26, -13); c.lineTo(8, -31); c.lineTo(76, -26); c.quadraticCurveTo(88, 0, 76, 26); c.lineTo(8, 31); c.lineTo(-26, 13); c.closePath(); }, C.wood); c.restore();
 }
 function draw(c, W, H, s, now, info){
   if (info.fresh) st = {};
   const still = info.still, k = still ? 1 : Math.min(1, info.dt * 6), t = now / 1000;
   const opH = n => SCRIPT[preset][target].find(o => o.k === n).h, kt = info.t - opH('kiri');   // 切返しからの時間
+  const since = info.t - s.lastTen, hopOn = !still && since >= 0 && since < 1.3;   // 手入れの直後（時刻は模型の時間）
   const g = c01(s.growth / 100), sw = res.style === 'sou' ? 1 : 0,   // 型は最後に決まる物で描く（途中で玉が減って見えないように）
         bx = ease('bx', info.t >= SCRIPT[preset][target].find(o => o.k === 'mori').h ? 1 : 0, k),   // 盛りで箱に小分けする
          hk = c01((s.temp - 34) / 8),
-        hot = ease('hot', s.temp > 42 ? 1 : 0, k), ck = ease('ck', s.cloth && !(info.t >= opH('kiri') - 1.5 && kt < KIRI + .2) ? 1 : 0, k);   // 切返しの間は布をめくる
-  const since = info.t - s.lastTen, hopOn = !still && since >= 0 && since < .8 + 4.2 * .12 * Math.max(1, W / H);   // 手入れの直後は粒が跳ねる（時刻は模型の時間）
+        hot = ease('hot', s.temp > 42 ? 1 : 0, k), ck = ease('ck', s.cloth && !(info.t >= opH('kiri') - 1.5 && kt < KIRI + .2) && !(hopOn && s.lastTen > opH('mori') + .1) ? 1 : 0, k);   // 切返しの間は布をめくる
   Ehon.stage(c, W, H, 480, true, [.42, 250, 205], (b, w, px) => {
-    const x0 = 40, x1 = w - 122, y1 = 442, n = Math.max(3, Math.floor((x1 - x0 - 16) / 144)), step = (x1 - x0 - 16) / n;
-    if (hk > .02) { const m = Math.round((x1 - x0) / 105); for (let i = 0; i < m; i++) b.curl(x0 + (x1 - x0) * (i + .5) / m, 146, 26 + 56 * hk, t + i * 1.7, hot > .5 ? '#ff7a62' : C.warm, 3 + 3 * hk); }   // 熱の筋
-    if (bx < .98) heap(c, b, x0, x1, y1, still ? (kt >= 0 ? KIRI : -1) : kt, hopOn && Math.abs(s.lastTen - opH('kiri')) > .1 ? since : -1, bx, n, step, gi0(g), t, hot);
-    if (bx > .3) for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) {
-      const id = r * 5 + i, ord = id * 7 % 10 / 10, gi = c01(g * 1.3 - ord * .3), hp = since / .8 - i * .12,
-            hop = hopOn && hp > 0 && hp < 1 ? Math.sin(Math.PI * hp) * 46 : 0, a = 54, bb = 33;
-      const bu = sm(.3, 1, c01(bx * 1.25 - ord * .25)); if (bu < .02) continue;   // 盛り：山の米が箱へ下りてくる
-      b.at(x0 + 8 + step * (i + .5), 262 + r * 110 - hop - (1 - bu) * 90, mix(.62, 1, bu), (id * 5 % 7 - 3) * .05 + (hopOn ? turn(hp) : 0), () => {
-        b.rice(a, bb, hot > .01 ? Ehon.hex(C.kome, '#e98b76', hot) : C.kome);
-        for (let j = 0; j < 8; j++) {
-          const main = j % 3 === 0, z = main ? 1 : sw;                         // 総破精＝8つでぐるり／突き破精＝3つだけ、中へ白く食い込む
-          if (z < .02) continue;
-          const q = b.even(a, bb, (j + .5) / 8), d = mix(j / 3, j * 3 % 8, sw) / 8 * .62, u = c01((gi - d) / .38), cx = Math.cos(q), sy = Math.sin(q);
-          if (main && sw < .98 && u > .02) { c.globalAlpha = 1 - sw; c.strokeStyle = '#fffdf6'; c.lineWidth = 14; c.beginPath(); c.moveTo(cx * a * .85, sy * bb * .85); c.lineTo(cx * a * (.85 - .6 * u), sy * bb * (.85 - .6 * u)); c.stroke(); c.globalAlpha = 1; }
-          b.moko(cx * a, sy * bb, 15.5 * z * u * (1 + .06 * Math.sin(t * 1.5 + j + id)), t * .6 + j, 4);
-        }
-      });
-    }
-    // 床板。盛りからは両わきが立って箱（麹蓋）になる
-    const wall = mix(y1, 176, bx);
-    c.strokeStyle = C.wood; c.lineWidth = 15; c.lineJoin = 'miter'; c.lineCap = 'butt'; c.beginPath(); c.moveTo(x0 - 7, y1); c.lineTo(x1 + 7, y1); if (bx > .02) { c.moveTo(x0, y1); c.lineTo(x0, wall); c.moveTo(x1, y1); c.lineTo(x1, wall); } c.stroke(); c.lineCap = c.lineJoin = 'round';
+    const x0 = 40, x1 = w - 122, y1 = 442;
+    if (hk > .02 && bx < .5) { const m = Math.round((x1 - x0) / 105); for (let i = 0; i < m; i++) b.curl(x0 + (x1 - x0) * (i + .5) / m, 146, 26 + 56 * hk, t + i * 1.7, hot > .5 ? '#ff7a62' : C.warm, 3 + 3 * hk); }   // 熱の筋
+    if (bx < .98) heap(c, b, x0, x1, y1, still ? (kt >= 0 ? KIRI : -1) : kt, hopOn && Math.abs(s.lastTen - opH('kiri')) > .1 ? since : -1, bx, gi0(g), t, hot);
+    if (bx > .15) vessel(c, b, x0, x1, y1, info.t, still, sm(.15, .8, bx), g, t, hot, sw, ck, hk);
+    // 床板（盛りまで。盛りのあとは入れ物を置く台）
+    c.strokeStyle = C.wood; c.lineWidth = 15; c.lineCap = 'butt'; c.beginPath(); c.moveTo(x0 - 7, y1); c.lineTo(x1 + 7, y1); if (way !== 'toko' || bx < .5) c.stroke(); c.lineCap = 'round';
     // 布：かけると上から下りてくる
-    if (ck > .01) { const y = mix(70, 160, ck), m = Math.round((x1 - x0) / 62), dx = (x1 - x0 + 36) / m; c.globalAlpha = sm(0, .5, ck);
-      if (bx < .98) { const e = mix(y1 - 8, y + 40, bx); [x0 - 18, x1 - 8].forEach(x => b.shape(() => c.rect(x, y, 26, e - y), '#cfe0ea')); }   // 積んでいる間は、わきまですっぽり包む
-      b.shape(() => { c.moveTo(x0 - 18, y); c.lineTo(x1 + 18, y); c.lineTo(x1 + 18, y + 40); for (let i = m; i > 0; i--) c.quadraticCurveTo(x0 - 18 + dx * (i - .5), y + 58 + Math.sin(t + i) * 2, x0 - 18 + dx * (i - 1), y + 40); c.closePath(); }, '#cfe0ea');
-      b.line(() => { for (let i = 1; i < m; i++) { c.moveTo(x0 - 18 + dx * i, y + 22); c.lineTo(x0 - 18 + dx * i, y + 38); } }, 3.5); c.globalAlpha = 1; }
+    if (bx < .98) { c.globalAlpha = 1 - bx; drape(c, b, x0, x1, 160, ck * (1 - bx), t, y1 - 8); c.globalAlpha = 1; }
     Ehon.thermo(c, b, w - 58, 110, 446, (s.temp - 26) / 20, s.temp > 42 ? 2 : s.temp >= 30 ? 1 : 0, s.temp.toFixed(1) + '℃', px, true);
   });
   if ($('more').open) updateMore(s, info.t);
@@ -488,14 +578,24 @@ $('chart').addEventListener('click', ev => { const r = $('chart').getBoundingCli
 let EVS = [];
 // 図鑑2つ（くわしく見る／さらに）。文と出典は sake-kb で裏取り済み（2026-12-23・Vault「麹の微生物_裏取り表」）。限定の言葉と試験の条件を落とさない
 const rod = (b, c, col) => [[-13, -12, .5], [12, 0, -.4], [-10, 15, .1]].forEach(([x, y, q]) => b.at(x, y, 1, q, () => b.shape(() => c.roundRect(-14, -6.5, 28, 13, 6.5), col)));
+const tray = (b, c, x, y, w, h) => { b.shape(() => { c.moveTo(x, y); c.lineTo(x + 5, y); c.lineTo(x + 5, y + h - 5); c.lineTo(x + w - 5, y + h - 5); c.lineTo(x + w - 5, y); c.lineTo(x + w, y); c.lineTo(x + w, y + h); c.lineTo(x, y + h); c.closePath(); }, C.wood, 3.5); };
+const fillK = (b, c, x, y, w, h) => b.shape(() => c.roundRect(x, y, w, h, 4), C.white, 3);
+const WAYS = [
+  ['蓋麹（ふたこうじ）', '1.5〜2.5kgずつ、「麹蓋」という小さな木の箱に分け、6〜8枚重ねる。場所で温度に差が出るので、標準では3回、上下を入れ替える。箱麹より人手がかかる。', '『酒造講本』p.104-106／『清酒製造技術』p.177-179', (b, c) => [-28, -9, 10].forEach(y => { fillK(b, c, -20, y + 2, 40, 9); tray(b, c, -27, y, 54, 17); })],
+  ['箱麹（はここうじ）', '15〜45kg入りの大きな箱を使う。はじめは仕切り板で片側に厚く盛り、あとで箱いっぱいに広げる。箱を重ねなければ、積替えはいらない。', '『酒造講本』p.106-108', (b, c) => { fillK(b, c, -24, -4, 34, 18); tray(b, c, -31, -12, 62, 32); }],
+  ['床麹（とここうじ）', '箱をもっと大きくした台に、いちどに広げる。約10cmの厚さから、手入れのたびに薄くする。箱麹と比べて麹の良し悪しに差はなく、麹室に余裕があれば作業はより簡単とする教科書がある。', '『清酒製造技術』p.176-177／『酒造講本』p.108', (b, c) => { [-26, 18].forEach(x => b.shape(() => c.rect(x, 8, 8, 20), C.wood, 3.5)); fillK(b, c, -28, -7, 56, 11); tray(b, c, -34, -10, 68, 19); }],
+  ['機械', '厚く積んだ米に風を通し、水分を飛ばして冷ます。温度に合わせて風が動いたり止まったりする。盛りまでは麹室の床で行い、そのあとを機械にまかせる型が多いとされる。', '『清酒製造技術』p.179／『酒造講本』p.108-109', (b, c) => { fillK(b, c, -26, -24, 52, 20); b.shape(() => c.rect(-32, -4, 64, 8), '#c9cdc6', 3.5); [-16, 0, 16].forEach(x => b.line(() => { c.moveTo(x, 30); c.lineTo(x, 12); c.moveTo(x - 6, 18); c.lineTo(x, 11); c.lineTo(x + 6, 18); }, 4)); }],
+];
 const ZUKAN = [
   ['麹菌', '蒸米に種麹（胞子）をふって育てるカビ。米の表面や中へ菌糸を伸ばし、デンプンやタンパク質を分ける酵素をつくる。', '『清酒製造技術』p.153-154・168-169／『日本酒の基』原料 p.28・製法 p.14', b => b.moko(0, 0, 27, 0, 5)],
   ['納豆菌の仲間', '布や道具から蒸米に移る菌。湿りすぎや高い温度で増えやすく、麹がぬるぬるになって質が落ちる（ぬるり麹・すべり麹）。清潔にし、種麹をむらなくふって防ぐ。', '『清酒製造技術』p.181-183／『酒造講本』p.114-115／日本醸造協会誌 89(12) 1994 p.962', (b, c) => rod(b, c, '#e8806f')],
   ['野生酵母', '空気中や布、道具にいて、麹に付く。麹といっしょに酛（もと）へ入るので、酛で抑える。麹に付く酵母の多くは醪では増えずに消えるが、増える種類もいる。', '『酒造講本』p.116・132／『清酒製造技術』p.182・193', (b, c) => { b.shape(() => c.arc(15, -15, 10, 0, TAU), '#c98bc0'); b.shape(() => c.arc(-4, 5, 21, 0, TAU), '#c98bc0'); }],
   ['乳酸菌', '麹にも付く菌。酸を出す菌が増えすぎた麹は、醪がすっぱくなる失敗（腐造）につながるおそれがある。一方、生酛（きもと）で先に育つ丸い乳酸菌は、麹に比較的多くいる。', '『酒造講本』p.115・206／『清酒製造技術』p.181-183／日本醸造協会誌 105(3) 2010 p.125', (b, c) => { b.shape(() => c.arc(12, 0, 13, 0, TAU), '#f7cf6b'); b.shape(() => c.arc(-12, 0, 13, 0, TAU), '#f7cf6b'); }],
 ];
-$('zukan').innerHTML = ZUKAN.map(z => `<div class="zk"><h4><canvas width="84" height="84" aria-hidden="true"></canvas>${z[0]}</h4><p>${z[1]}</p><div class="src">出典：${z[2]}</div></div>`).join('');
-[...$('zukan').querySelectorAll('canvas')].forEach((v, i) => { const c = v.getContext('2d'), b = Ehon.brush(c, false); c.lineCap = c.lineJoin = 'round'; c.translate(40, 42); ZUKAN[i][3](b, c); });
+[['zWay', WAYS], ['zukan', ZUKAN]].forEach(([id, L]) => {
+  $(id).innerHTML = L.map(z => `<div class="zk"><h4><canvas width="84" height="84" aria-hidden="true"></canvas>${z[0]}</h4><p>${z[1]}</p><div class="src">出典：${z[2]}</div></div>`).join('');
+  [...$(id).querySelectorAll('canvas')].forEach((v, i) => { const c = v.getContext('2d'), b = Ehon.brush(c, false); c.lineCap = c.lineJoin = 'round'; c.translate(40, 42); L[i][3](b, c); });
+});
 const ZUKAN2 = [
   ['麹菌', '#1f8f57', '菌糸がよく育つのは35〜38℃くらい。種麹は白米100kgに100gが標準で、吟醸用では15〜30gに減らすことがある。菌の量をそろえて比べた教科書の試験では、糖化の酵素は37.5℃、タンパク質を分ける酵素は32.5〜35℃で多かった。', '『清酒製造技術』p.153-154・168-169・175／『酒造講本』p.219'],
   ['納豆菌の仲間', '#c4503c', '培地での試験では、40℃以上でいちばん速く増える。蒸米の2割に種麹が付いていないと、むらなく付けた時の1,000倍に増えたという報告がある。胞子は熱や殺菌に強く、麹室に住みつくと退治しにくい。', '日本醸造協会誌 83(11) 1988 p.732・89(11) 1994 p.876・89(12) 1994 p.962／『清酒製造技術』p.181-183'],
@@ -506,16 +606,27 @@ $('zukan2').innerHTML = ZUKAN2.map(z => `<div class="zk"><h4><i style="backgroun
 const GAU = [['品温', 'var(--temp)', s => (s.temp - 20) / 30, s => s.temp.toFixed(1) + '℃'], ['最高品温', 'var(--red)', s => (s.maxT - 20) / 30, s => s.maxT.toFixed(1) + '℃'], ['麹菌の育ち', 'var(--growth)', s => s.growth / 100, s => Math.round(s.growth) + '/100'],
   ['水分', 'var(--main)', s => s.moisture / 100, s => Math.round(s.moisture) + '/100'], ['糖化力', '#c98a00', s => s.enzyme / 100, s => Math.round(s.enzyme) + '/100'], ['布', 'var(--ink-faint)', null, s => s.cloth ? 'かけた' : '外した']];
 $('gauges').innerHTML = GAU.map((g, i) => `<div class="gauge"><span class="l">${g[0]}</span>${g[2] ? `<span class="bar"><i id="gb${i}" style="background:${g[1]}"></i></span>` : '<span></span>'}<span class="v" id="gv${i}"></span></div>`).join('');
-const STEPS = [['kiri', '切返し', '床もみ後10〜12時間。積んでおいた蒸米をくずし、固まりをほぐす。'], ['mori', '盛り', '切返し後8〜10時間で品温はもみ上げ温度にもどり、破精（はぜ）が見え始める。箱に小分けにする。'],
-  ['naka', '仲仕事', '盛り後7〜9時間、品温35〜36℃のころ。ほぐして温度とむらをそろえる。終わると品温は1〜1.5℃下がる。'], ['shimai', '仕舞仕事', '仲仕事後6〜7時間、品温38〜39℃のころ。品温を37℃に整え、4〜5cmの厚さにする。'],
-  ['tsumi', '積替え', '仕舞仕事後3〜4時間で目的の最高温度に達したら、重ねた箱の上下を入れ替える。温度が急に上がるときは手入れをすることもある。'], ['', '出麹', '始めから終わりまでの全製麹時間は、掛麹で43時間前後、酒母麹で48時間。']];
+const KIRI_TX = '床もみ後10〜12時間。積んでおいた蒸米をくずし、固まりをほぐす。';
+// [作業の種類, 名前, 資料, 何番目か（同じ作業が何度もある時）]
+const STEPS = {
+  futa: { src:'蓋麹の標準の例。出典：『酒造講本』p.103-106／『清酒製造技術』p.175・177-179。', rows:[['kiri', '切返し', KIRI_TX], ['mori', '盛り', '切返し後12時間くらい。表面に白い点が見え始めるころ。麹蓋に盛り、6〜8枚重ねる。'],
+    ['tsumi', '積替え①', '盛り後3〜4時間。上下を入れ替え、前後の向きも変える。', 0], ['naka', '仲仕事', '盛り後6〜8時間、品温34〜36℃のころ。よく混ぜて中央に集め、山の上をへこませる。終わると品温は1〜1.5℃下がる。'],
+    ['', '積替え②', '仲仕事後3時間。', '省いた'], ['shimai', '仕舞仕事', '仲仕事後6〜7時間、品温37〜39℃のころ。一面に広げ、溝をつける。'], ['tsumi', '積替え③', '仕舞仕事後3〜4時間。', 1], ['', '出麹', '仕舞仕事後8〜10時間。床もみから45〜47時間。']] },
+  hako: { src:'箱麹の標準の例。出典：『清酒製造技術』p.175-176／『酒造講本』p.103・107-108。', rows:[['kiri', '切返し', KIRI_TX], ['mori', '盛り', '切返し後8〜10時間で品温はもみ上げ温度にもどり、破精（はぜ）が見え始める。箱の長さの約7割に仕切り板を入れ、厚く盛る。'],
+    ['naka', '仲仕事', '盛り後7〜9時間、品温35〜36℃のころ。よく混ぜて、箱いっぱいに広げる。終わると品温は1〜1.5℃下がる。'], ['shimai', '仕舞仕事', '仲仕事後6〜7時間、品温38〜39℃のころ。4〜5cmの厚さにして、溝をつける。箱の底の板をはずす。'],
+    ['', '積替え', '仕舞仕事後3〜4時間。箱を重ねている場合だけ、上下を入れ替える。温度が急に上がるときは手入れをすることもある。', 'しない'], ['', '出麹', '始めから終わりまでの全製麹時間は、掛麹で43時間前後、酒母麹で48時間。']] },
+  toko: { src:'床麹の標準の例。出典：『清酒製造技術』p.175-177／『酒造講本』p.108。', rows:[['kiri', '切返し', KIRI_TX], ['mori', '盛り', '床もみ後20時間くらい、品温32〜34℃のころ。厚さ10cmほどに広げ、布をかける。'],
+    ['naka', '仲仕事', '盛り後8〜9時間、品温35〜36℃のころ。かき混ぜながら、6cmほどに薄くする。'], ['shimai', '仕舞仕事', '仲仕事後6〜7時間、品温38℃のころ。5cmほどにして、溝をつけることが多い。'], ['', '出麹', '仕舞仕事後8〜9時間。']] },
+};
 function drawChart2(){
   let g = ''; for (let h = 0; h <= 45; h += 12) g += `<line x1="${cx(h)}" y1="${cp.t}" x2="${cx(h)}" y2="${CH - cp.b}" stroke="rgba(42,37,32,.1)"/><text x="${cx(h)}" y="${CH - cp.b + 17}" fill="var(--ink-dim)" font-size="16" text-anchor="middle">${h}${h ? '時間' : ''}</text>`;
   for (const v of [0, 50, 100]) g += `<line x1="${cp.l}" y1="${yG(v)}" x2="${CW - cp.r}" y2="${yG(v)}" stroke="rgba(42,37,32,.1)"/><text x="${cp.l - 5}" y="${yG(v) + 5}" fill="var(--ink-dim)" font-size="14" text-anchor="end">${v}</text>`;
   const path = f => R.t.map((t, i) => (i ? 'L' : 'M') + cx(t).toFixed(1) + ' ' + yG(f(R.s[i])).toFixed(1)).join(' ');
   $('chart2').innerHTML = g + `<path d="${path(r => r.moisture)}" fill="none" stroke="var(--main)" stroke-width="2.2"/><path d="${path(r => r.enzyme)}" fill="none" stroke="#c98a00" stroke-width="2.5"/><line id="ph2" x1="${cp.l}" y1="${cp.t}" x2="${cp.l}" y2="${CH - cp.b}" stroke="var(--ink)" stroke-width="1.2" opacity=".7"/>`;
-  const ops = SCRIPT[preset][target], at = k => { const o = ops.find(o => o.k === k); return o ? o.h + '時間' + (o.late ? '<br>（遅れた）' : '') : 'しない'; }, te = ops.filter(o => o.k === 'te').map(o => o.h + '時間');
-  $('teTb').innerHTML = '<tr><th>作業</th><th>資料<br>（前の作業から）</th><th>この麹<br>（始めてから）</th></tr>' + STEPS.map(([k, n, x]) => `<tr><td>${n}</td><td>${x}</td><td>${k ? at(k) : END_H + '時間'}</td></tr>`).join('') + (te.length ? `<tr class="etc"><td>ほかの手入れ</td><td colspan="2" style="text-align:right">${te.join('・')}</td></tr>` : '');
+  const ops = SCRIPT[preset][target].filter(o => o.a === 'ten').map(o => ({h:o.h, late:o.late, k:kindOf(o)})), S = STEPS[way], te = ops.filter(o => o.k === 'te').map(o => o.h + '時間');
+  const at = ([k, n, , i]) => { if (!k) return i || END_H + '時間'; const L = ops.filter(o => o.k === k), o = k !== 'tsumi' ? L[0] : L.find(o => (o.h > hOf('shimai') ? 1 : 0) === i); return o ? o.h + '時間' + (o.late ? '<br>（遅れた）' : '') : 'しない'; };
+  $('teTb').innerHTML = '<tr><th>作業</th><th>資料<br>（前の作業から）</th><th>この麹<br>（始めてから）</th></tr>' + S.rows.map(x => `<tr><td>${x[1]}</td><td>${x[2]}</td><td>${at(x)}</td></tr>`).join('') + (te.length ? `<tr class="etc"><td>ほかの手入れ</td><td colspan="2" style="text-align:right">${te.join('・')}</td></tr>` : '');
+  $('teSrc').textContent = S.src;
 }
 $('chart2').addEventListener('click', ev => { const r = $('chart2').getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * CW; pk.seek((x - cp.l) / (CW - cp.l - cp.r) * END_H); });
 function updateMore(s, t){
@@ -551,12 +662,20 @@ function markAim(){
 }
 $('aimSeg').addEventListener('click', ev => { const b = ev.target.closest('button[data-a]'); if (!b || b.dataset.a === target) return; target = b.dataset.a; markAim(); build(true); });
 
+// ===== 造り方の切り替え =====
+const ALT = $('cv').getAttribute('aria-label');
+function markWay(){
+  $('waySeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === way ? 'true' : 'false'));
+  $('wayNote').textContent = WAY[way].note; $('cv').setAttribute('aria-label', ALT.replace('途中から箱に小分けされる', WAY[way].alt));
+}
+$('waySeg').addEventListener('click', ev => { const b = ev.target.closest('button[data-w]'); if (!b || b.dataset.w === way) return; way = b.dataset.w; markWay(); build(true); });
+
 const pk = Kura.peek({
   canvas: $('cv'), unit: '時間',
   draw, interp, list: $('list'), end: $('end'), presets: $('ex'),
   onPick: key => { preset = key; build(true); }, aspect: 16 / 11, seconds: 45, captionHold: 2.4, onReveal: () => renderMore(),
 });
-markAim(); build(false);
+markWay(); markAim(); build(false);
 })();
 </script>
 </body>
