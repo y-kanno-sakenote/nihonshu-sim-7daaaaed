@@ -37,7 +37,7 @@ const SPECIES = {
   pseudo: { name: '硝酸還元菌（Pseudomonas 型）', short: '硝酸還元菌', group: 'reducer', shape: 'rod', color: '#8fd3ff',
     mu8: 2.6, Q: 2.0, Tmax: 30, K: 1e8,
     note: '仕込水から入る。低温で硝酸を亜硝酸に変える。糖が濃い（直糖16%以上）と止まる。酸度0.5〜0.6で止まる',
-    src: '赤本 Ⅵ／山本1989（7℃でも硝酸を亜硝酸に変えた株があった。ボーメが低いほうが働きやすい傾向）／佐藤2016（生育限界 pH5.5）' },
+    src: '赤本 Ⅵ／山本1989（7℃でも硝酸を亜硝酸に変えた株があった。凍結乾燥した菌は、ボーメが低いほうが元に戻りやすい傾向）／佐藤2016 緒言（多くの硝酸還元菌の生育限界は、麹汁培地で pH5.5）' },
   entero: { name: '硝酸還元菌（腸内細菌型）', short: '硝酸還元菌（強）', group: 'reducer', shape: 'rod', color: '#5f8cff',
     mu8: 2.0, Q: 2.5, Tmax: 40, K: 1e8, sugarTolerant: true, reducesNitrite: true, acidStop: 0.9,
     note: '濃い糖でも増え、亜硝酸をさらに分解して早く消してしまう。優勢になると、亜硝酸が強く出たのに早湧きすることがある',

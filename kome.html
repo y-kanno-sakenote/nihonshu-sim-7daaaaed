@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>米の下ごしらえをのぞく｜磨く・洗う・蒸す</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Hiragino Sans",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:var(--gold)}
+  .wrap{max-width:1180px;margin:0 auto;padding:1rem 1rem 3rem}
+  header h1{font-size:clamp(1.3rem,5vw,1.8rem);font-weight:900;letter-spacing:.02em;line-height:1.3}
+  header p{color:var(--ink-dim);font-size:.86rem;margin-top:.3rem;max-width:44rem}
+  .pick{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem}
+  .seg{display:inline-flex;border:1px solid var(--edge);border-radius:100px;overflow:hidden}
+  .seg button{min-height:44px;background:transparent;color:var(--ink-dim);border:none;padding:0 1.1rem;font:inherit;font-weight:800;font-size:.84rem;cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--main);color:var(--on-main)}
+  .seg button:focus-visible{outline:2px solid var(--main);outline-offset:-2px}
+  .picklbl{font-size:.78rem;font-weight:800;color:var(--ink-dim)}
+  .seg[hidden]{display:none}
+  .typenote{font-size:.78rem;color:var(--ink-dim)}
+  @media(max-width:480px){header p{line-height:1.55}}
+  h2.sub{font-size:.78rem;font-weight:800;letter-spacing:.08em;color:var(--gold);margin-bottom:.3rem}
+  .btn{display:inline-block;text-decoration:none;font-weight:800;color:var(--on-main);background:var(--main);border:none;border-radius:100px;cursor:pointer;box-shadow:0 8px 26px rgba(31,78,121,.24)}
+  .btn:hover{background:var(--main-hov)}
+
+  /* くわしく見る */
+  .more-in{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+  @media(min-width:900px){.more-in{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+  .card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:.85rem .9rem}
+  .card h3{font-size:.74rem;font-weight:800;letter-spacing:.08em;color:var(--gold);margin-bottom:.55rem}
+  svg.ch{width:100%;height:auto;display:block;cursor:pointer}
+  .legend{display:flex;flex-wrap:wrap;gap:.2rem .8rem;font-size:.72rem;color:var(--ink-dim);margin-top:.35rem}
+  .legend span{display:inline-flex;gap:.3rem;align-items:center}
+  .legend i{width:12px;height:3px;border-radius:2px;display:inline-block}
+  .cond{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.35rem .9rem;font-size:.76rem}
+  .cond div{display:flex;justify-content:space-between;gap:.5rem;border-bottom:1px solid var(--line);padding:.2rem 0}
+  .cond span{color:var(--ink-dim)}
+  .cond b{font-variant-numeric:tabular-nums;text-align:right}
+  .why2{font-size:.8rem;color:var(--ink-dim);margin-bottom:.5rem}
+  .why2 b{color:var(--ink)}
+  .gauge{display:grid;grid-template-columns:4.6rem minmax(0,1fr) 3.9rem;gap:.45rem;align-items:center;font-size:.76rem;margin:.28rem 0}
+  .gauge .bar{height:7px;border-radius:4px;background:var(--bg3);overflow:hidden}
+  .gauge .bar i{display:block;height:100%;border-radius:4px}
+  .gauge .v{text-align:right;font-family:ui-monospace,monospace;font-weight:700;font-size:.72rem}
+  .gauge .l{color:var(--ink-dim)}
+  .zukan{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.7rem}
+  .zk{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:.8rem .9rem;font-size:.8rem;line-height:1.75}
+  .zk h4{font-size:.9rem;display:flex;gap:.45rem;align-items:center;margin-bottom:.25rem}
+  .zk canvas{width:28px;height:28px;flex:none}
+  .zk h4 i{width:11px;height:11px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px var(--edge)}
+  .src{font-size:.72rem;color:var(--ink-faint);margin-top:.35rem;line-height:1.5;overflow-wrap:anywhere}
+  .lead2{font-size:.78rem;color:var(--ink-dim);margin:.2rem 0 .6rem}
+  .readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+  .ro{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.5rem .2rem;text-align:center}
+  .ro .l{color:var(--ink-dim)}
+  .ro .v{font-weight:900;font-size:1.05rem;margin-top:.1rem;color:var(--ink)}
+  .ro .v small{font-size:.7rem;color:var(--ink-dim)}
+  .phasedesc{margin-top:.6rem;line-height:1.65;font-size:.8rem;color:var(--ink-dim)}
+  /* さらにくわしく見る（数字と論文） */
+  details.kw details.kw{margin-top:1.4rem}
+  .more-in.top{margin-top:.8rem}
+  .tb{width:100%;border-collapse:collapse;font-size:.76rem;line-height:1.55}
+  .tb th,.tb td{text-align:left;padding:.3rem .5rem .3rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .tb th{color:var(--ink-dim);font-weight:700} .tb td:first-child{color:var(--ink);font-weight:700;white-space:nowrap}
+  .why2 sup,.src sup,.zk sup,.tb sup,.sp sup,.cond sup{font-size:.72em;line-height:0}
+  .tb td:last-child{padding-right:0} .tb.nw td:last-child,.tb.nw th:last-child{white-space:nowrap}
+  .foot{font-size:.8rem;margin-top:.8rem;color:var(--ink-dim);line-height:1.8}
+  .foot b{color:var(--ink)}
+  .foot p+p{margin-top:.6rem}
+  h3.sub{margin-top:1.2rem}
+</style>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="road" id="road" data-here="kome" aria-label="造りの道のり"></nav>
+<script src="shared.js"></script>
+<script src="ehon.js"></script>
+<script src="refs.js"></script>
+
+<main class="wrap">
+  <header>
+    <h1>米の下ごしらえをのぞく</h1>
+    <p>玄米を磨き、洗って水を吸わせ、蒸す。麹や醪に使う米ができるまでの、1粒の断面。</p>
+  </header>
+
+  <div class="look">
+    <div class="look-pic">
+      <div class="pk light"><canvas id="cv" role="img" aria-label="米粒1つの断面の絵。茶色い外側と、その内側の色の濃い層がけずられて小さくなり、水につかって白くにごって細かいひびが入り、湯気で蒸されて半透明に変わる。点線は、もとの玄米の大きさ"></canvas></div>
+      <div class="keys" id="keys"></div>
+    </div>
+    <div class="look-side">
+      <div class="pick">
+        <span class="picklbl" id="polLbl">精米歩合（せいまいぶあい）</span>
+        <div class="seg" id="polSeg" role="group" aria-labelledby="polLbl">
+          <button type="button" data-v="junmai">70%</button><button type="button" data-v="ginjo">60%</button><button type="button" data-v="daiginjo">50%</button>
+        </div>
+        <span class="typenote" id="polNote"></span>
+      </div>
+      <div class="pk-end" id="end" aria-live="polite"></div>
+      <div class="navrow"><span id="rcta"></span></div>
+    </div>
+    <div class="look-log">
+      <h2 class="sub">起きたこと</h2>
+      <ol class="pk-list" id="list"></ol>
+    </div>
+  </div>
+
+  <details class="kw" id="more"><summary>くわしく見る</summary>
+    <div class="card foot">
+      <p><b>なぜ磨くのか</b><br>
+      米の外側には、タンパク質や脂質が多くある。タンパク質はうまみのもとにもなるが、多すぎると雑味になりやすいので減らす。</p>
+      <p>たくさん磨くと、軽い味になりやすいとされる。あまり磨かない米でも、見劣りしない純米酒が造られている。</p>
+      <div class="src">出典：『清酒製造技術』p.120／『日本酒の基』製法 p.6・表示 p.12</div>
+    </div>
+    <h3 class="sub">酒造りの米</h3>
+    <div class="zukan" id="zukan"></div>
+    <div class="card foot">
+      <p><b>なぜ炊かずに蒸すのか</b><br>
+      炊くと、水が多くなりすぎる。蒸すと、外はさらっとして中はやわらかい、よいとされる米に近づく。</p>
+      <p>熱でデンプンの形が変わり、麹の酵素が働きやすくなる。米の殺菌にもなる。</p>
+      <div class="src">出典：『日本酒の基』製法 p.10／『清酒製造技術』p.136・141／『酒造講本』p.85</div>
+    </div>
+    <div class="card foot">
+      <p id="prior" hidden></p>
+      <p><b>この絵について</b><br>
+      教科書の順番に合わせた、見せるための絵。計算はしていない。色の濃さは見本で、段ごとの長さも実際とは違う（休ませるのは2〜3週間、蒸すのは1時間ほど）。</p>
+    </div>
+
+    <details class="kw" id="deep"><summary>さらにくわしく見る（数字と論文）</summary>
+      <div class="card">
+        <h3>精米歩合と粒の変わり方</h3>
+        <table class="tb" id="polTb"><tr><th>精米歩合</th><th>粒の直径<br>（玄米＝1）</th><th>タンパク質の割合<br>（玄米＝100）</th></tr>
+          <tr><td>70%</td><td>約0.89</td><td>79</td></tr><tr><td>60%</td><td>約0.84</td><td>72</td></tr><tr><td>50%</td><td>約0.79</td><td>67</td></tr></table>
+        <div class="src">精米歩合60%＝けずったあとに玄米の60%が残ったという意味。直径は、粒を球とみなした計算（実際は、けずるほど丸に近づく）。タンパク質は、酒用の米5点を通常の方法で精米した試験の平均で、残った米の中の割合。脂質は80%までに大きく減り、その先はほぼ同じ。出典：『清酒製造技術』p.31／日本醸造協会誌 118(5) 2023 p.348・351-352</div>
+      </div>
+      <div class="card">
+        <h3>それぞれの段の数字</h3>
+        <table class="tb"><tr><th>段</th><th>資料</th></tr>
+          <tr><td>休ませる<br>（枯らし）</td><td>2〜3週間ほど。</td></tr>
+          <tr><td>水につける<br>（浸漬）</td><td>水を吸った米は、もとの白米より28〜30%重くなるのが標準。半分以下まで磨いた吟醸用の米は、洗う時間も入れて10分以内のことが多く、秒単位で計る蔵もある。</td></tr>
+          <tr><td>蒸す</td><td>およそ40〜60分（もっと長い場合もある）。蒸した直後は、もとの白米より35〜40%重いのが標準。</td></tr>
+          <tr><td>行き先</td><td>使う米の約2割は麹に、残りは掛米になる。酛に使う分は、その両方から少し取る。</td></tr>
+        </table>
+        <div class="src">浸漬の読みは「しんせき」。掛米＝蒸したまま仕込みに入れる米。出典：『日本酒の基』製法 p.9・11／『酒造講本』p.82・219／『清酒製造技術』p.140</div>
+      </div>
+      <div class="card foot">
+        <p><b>水を吸わせすぎない</b><br>
+        よく磨いた米は、水を速く、多く吸う。吸いすぎると蒸した米がやわらかくなりすぎるので、吟醸用などでは途中で止める。</p>
+        <div class="src">出典：『清酒製造技術』p.133／日本醸造協会誌 93(3) 1998 p.187／『日本酒の基』製法 p.10</div>
+        <p style="margin-top:.6rem"><b>粒の大きさ</b><br>玄米1000粒の重さは、山田錦で27〜28g、コシヒカリで22g前後。</p>
+        <div class="src">出典：『酒米ハンドブック 改訂版』p.4</div>
+        <p style="margin-top:.6rem"><b>酒に使われる米</b><br>酒造好適米（酒造り向けの品種）は、酒に使う米の24.3%だった（平成19酒造年度）。</p>
+        <div class="src">出典：『清酒製造技術』p.107</div>
+        <p style="margin-top:.6rem"><b>水を吸うと白くにごり、ひびが入る</b><br>白くにごる話は味噌に使う米の解説がもと。ひびが入ることは、酒の米でも報告がある。</p>
+        <div class="src">出典：日本醸造協会誌 90(1) 1995 p.28・94(3) 1999 p.188・106(2) 2011 p.105</div>
+      </div>
+    </details>
+  </details>
+</main>
+
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id), {cl, sm, mix, K, TAU} = Ehon;
+// ===== 再生の区切り（0〜100 は再生の位置。実際の長さとは対応しない）=====
+const ST = [[0, '玄米'], [6, '磨く'], [28, '休ませる'], [38, '洗う'], [48, '水につける'], [64, '水を切る'], [71, '蒸す'], [88, '冷ます']];
+const EV = [
+  {t:0,  text:'玄米。茶色い外側に包まれている'},
+  {t:6,  text:'玄米の外側をけずり、白い内側を残す'},
+  {t:28, text:'けずった熱をさまし、水分のむらをならす'},
+  {t:38, text:'表面に残った、ぬかや米くずを洗い流す'},
+  {t:48, text:'水を吸うと、すき通った粒が白くにごる'},
+  {t:56, text:'細かいひびが入り、そこへ水がしみこむ'},
+  {t:64, text:'粒のまわりに残った水を、しっかり切る'},
+  {t:71, text:'湯気で熱すると、白い粒が半透明に変わる'},
+  {t:88, text:'広げて風をあて、使う温度まで冷ます'},
+];
+const POL = {junmai:70, ginjo:60, daiginjo:50}, u = new URLSearchParams(location.search);
+let pol = Object.hasOwn(POL, u.get('polish')) ? u.get('polish') : 'ginjo';
+// タンパク質や脂質の多いところ：外側ほど濃い、4段の色の層。[中心からの位置, 濃さ]。位置は直径の比（精米歩合70・60・50%＝0.89・0.84・0.79）
+const TINT = [[.9, .62], [.862, .42], [.815, .25], [.75, .12]];
+// ひび：中心を通らない、短い折れ線
+const CR = [[-.5, -.35, 1.1], [.28, -.5, 1.9], [.55, .18, .7], [-.2, .42, 2.6], [-.68, .2, .35], [.05, -.08, 1.45]];
+const A0 = 168, B0 = 103;
+const RGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), blend = (...L) => { let a = RGB(L[0]); for (let i = 1; i < L.length; i += 2) { const z = RGB(L[i]); a = a.map((v, k) => mix(v, z[k], L[i + 1])); } return 'rgb(' + a.map(Math.round) + ')'; };
+function draw(c, W, H, s, now){
+  const p = s.t, T = now / 1000;
+  Ehon.stage(c, W, H, 480, false, [.5, 236, 200], (b, w, px) => {
+    const m = w / 2, cy = 236, cut = sm(7, 27, p), left = mix(1, POL[pol] / 100, cut), d = Math.cbrt(left), rd = (1 - d) * .32;
+    const wet = sm(47, 51, p) * (1 - sm(64, 68, p)), wash = sm(38, 40, p) * (1 - sm(46, 48, p)), soak = sm(49, 62, p), crack = sm(56, 62, p) * (1 - sm(76, 84, p)), steam = sm(71, 74, p) * (1 - sm(88, 94, p)), done = sm(74, 86, p), cool = sm(88, 90, p) * (1 - sm(98, 100, p) * .6);
+    const grow = 1 + .06 * soak + .02 * done, a = A0 * d * (1 - rd) * grow, bb = B0 * d * (1 + rd) * grow, rub = sm(6, 9, p) * (1 - sm(25, 28, p));
+    const tilt = -.12 + Math.sin(T * 22) * .012 * rub + Math.sin(T * 1.6) * .05 * wash, hop = Math.sin(T * 1.8) * 5 * Math.max(wash, wet);
+    // 蒸しの台と湯気
+    if (steam > .01) { c.globalAlpha = steam; for (let i = 0; i < 7; i++) b.curl(m - 270 + i * 90, 150 + (i % 2) * 26, 110, T + i * 1.7, '#8fb0c4', 6); b.shape(() => c.roundRect(m - 230, 384, 460, 22, 6), K.wood); b.line(() => { for (let i = -5; i <= 5; i++) { c.moveTo(m + i * 40, 386); c.lineTo(m + i * 40, 404); } }, 3.5); c.globalAlpha = 1; }
+    // もとの玄米の大きさ（点線）
+    if (cut > .05) { c.save(); c.globalAlpha = .75 * sm(.05, .3, cut); c.setLineDash([10, 11]); c.translate(m, cy); c.rotate(-.12); b.line(() => c.ellipse(0, 0, A0, B0, 0, 0, TAU), 3); c.restore(); }
+    // 粒の断面
+    c.save(); c.translate(m, cy + hop); c.rotate(tilt);
+    const clear = '#f1e3bd', milk = '#fffef9', jelly = '#e6e4cf', body = blend(clear, milk, soak, jelly, done), husk = 1 - sm(.18, .5, cut);
+    b.shape(() => c.ellipse(0, 0, a, bb, 0, 0, TAU), blend(clear, milk, soak, jelly, done, K.bran, husk));
+    if (husk > .02) { c.fillStyle = body; c.beginPath(); c.ellipse(0, 0, A0 * .871, B0 * .929, 0, 0, TAU); c.fill(); }
+    c.save(); c.beginPath(); c.ellipse(0, 0, a - 3, bb - 3, 0, 0, TAU); c.clip();
+    TINT.forEach(([k, z]) => { c.fillStyle = blend(clear, milk, soak, jelly, done, '#eb9350', z * mix(1, .7, done)); c.beginPath(); c.ellipse(0, 0, A0 * k * (1 - (1 - k) * .32) * grow, B0 * k * (1 + (1 - k) * .32) * grow, 0, 0, TAU); c.fill(); });
+    c.fillStyle = body; c.beginPath(); c.ellipse(0, 0, A0 * .68 * .9 * grow, B0 * .68 * 1.1 * grow, 0, 0, TAU); c.fill();
+    // 心白：まん中の白い部分。水を吸うと全体が白くなって見分けにくくなり、蒸すと消える
+    c.globalAlpha = (1 - done) * .95; c.fillStyle = '#fffdf6'; c.beginPath(); c.ellipse(4, 2, 62, 27, .05, 0, TAU); c.fill(); c.globalAlpha = 1;
+    // にごりは、まだらに広がる（輪にはしない）
+    if (soak > .01 && done < .99) { c.fillStyle = '#ffffff'; c.globalAlpha = .6 * (1 - done); [[-70, -20, 44], [66, 26, 42], [-30, 38, 34], [40, -40, 38], [98, -10, 30], [-108, 16, 28]].forEach(([x, y, r], i) => { const z = cl(soak * 1.7 - i * .12); c.beginPath(); c.arc(x * d, y * d, r * z, 0, TAU); c.fill(); }); c.globalAlpha = 1; }
+    if (crack > .01) { c.globalAlpha = crack; CR.forEach(([x, y, q], i) => { const z = cl(crack * 1.6 - i * .1) * 30; b.line(() => { const X = x * a, Y = y * bb, e = Math.cos(q), f = Math.sin(q); c.moveTo(X - e * z, Y - f * z); c.lineTo(X - f * 5, Y + e * 5); c.lineTo(X + e * z, Y + f * z); }, 3, '#7f9fb5'); }); c.globalAlpha = 1; }
+    c.restore();
+    b.line(() => c.ellipse(0, 0, a, bb, 0, 0, TAU));
+    b.line(() => c.ellipse(0, 0, a * .82, bb * .74, 0, 3.6, 4.3), 4);
+    c.restore();
+    // けずった粉
+    if (rub > .01) for (let i = 0; i < 26; i++) { const f = (T * .7 + i * .381) % 1, q = i * 2.4 + Math.floor(T * .7 + i * .381); c.globalAlpha = rub * (1 - f); c.fillStyle = cut < .4 ? K.bran : '#f3d3a6'; c.beginPath(); c.arc(m + Math.cos(q) * (a + 6 + 74 * f), cy + Math.sin(q) * (bb + 6 + 50 * f) + f * f * 70, 5.5, 0, TAU); c.fill(); } c.globalAlpha = 1;
+    // 枯らし：熱がぬけていく
+    const heat = sm(18, 26, p) * (1 - sm(31, 37, p)); if (heat > .01) { c.globalAlpha = heat; for (let i = -1; i <= 1; i++) b.curl(m + i * 80, cy - bb - 14, 44, T + i, K.warm, 5); c.globalAlpha = 1; }
+    // 洗米：水の流れと、流れていく米くず
+    if (wash > .01) { c.globalAlpha = wash; [-1, 1].forEach(g => { for (let i = 0; i < 3; i++) b.line(() => { for (let k = 0; k <= 12; k++) c.lineTo(m - 250 + k * 42, cy + g * (bb + 24 + i * 26) + Math.sin(k * .8 + T * 5 + i) * 7); }, 5, i % 2 ? '#8db9cf' : LN2); });
+      for (let i = 0; i < 10; i++) { const f = (T * .5 + i / 10) % 1; c.fillStyle = K.bran; c.beginPath(); c.arc(m - 230 + 470 * f, cy + (i % 2 ? 1 : -1) * (bb + 22 + (i * 17) % 48), 4.5, 0, TAU); c.fill(); } c.globalAlpha = 1; }
+    // 浸漬：水面が上がる
+    if (wet > .01) { const y = mix(500, 92, wet); c.globalAlpha = .42; b.wave(-20, w + 20, y, 6, T * 1.4, 520, K.water); c.globalAlpha = 1; b.waveLine(-20, w + 20, y, 6, T * 1.4); }
+    // 水切り：しずく
+    const dry = sm(65, 67, p) * (1 - sm(70, 72, p)); if (dry > .01) for (let i = 0; i < 4; i++) { const f = (T * .9 + i * .26) % 1; b.at(m - 90 + i * 60, mix(cy + bb + 16, 440, f * f), .5 * dry * Math.min(1, f * 6), 0, () => b.shape(() => { c.moveTo(0, -26); c.bezierCurveTo(6, -14, 17, -4, 17, 8); c.arc(0, 8, 17, 0, Math.PI); c.bezierCurveTo(-17, -4, -6, -14, 0, -26); c.closePath(); }, K.water, 7)); }
+    // 放冷：風
+    if (cool > .01) { c.globalAlpha = cool; [[-1, 96], [-1, 372], [1, 128], [1, 404]].forEach(([g, y], i) => { const f = (T * .35 + i * .27) % 1, x = mix(-120, w - 60, f); b.line(() => { c.moveTo(x, y); c.lineTo(x + 130, y); c.quadraticCurveTo(x + 164, y, x + 160, y - 20 * g * -1); }, 4.5, '#8fb0c4'); }); c.globalAlpha = 1; }
+  });
+}
+const LN2 = '#5f94b3';
+Ehon.keys($('keys'), [['玄米の外側', .8, (b, c) => b.shape(() => c.ellipse(0, 0, 30, 20, 0, 0, TAU), K.bran)], ['色が濃いほど、タンパク質や脂質が多い', .8, (b, c) => { b.shape(() => c.ellipse(0, 0, 32, 22, 0, 0, TAU), '#efa869'); c.fillStyle = '#f5cfa0'; c.beginPath(); c.ellipse(0, 0, 25, 16, 0, 0, TAU); c.fill(); c.fillStyle = '#f7ebcd'; c.beginPath(); c.ellipse(0, 0, 18, 10, 0, 0, TAU); c.fill(); }], ['まん中の白い部分（心白）', .8, (b, c) => { b.shape(() => c.ellipse(0, 0, 32, 22, 0, 0, TAU), '#e8d6a6'); c.fillStyle = '#fffdf6'; c.beginPath(); c.ellipse(0, 0, 17, 9, 0, 0, TAU); c.fill(); }]]);
+
+// ===== くわしく見る。文と出典は sake-kb で裏取り済み（2026-12-23・Vault「米の下ごしらえ_裏取り表」）。限定の言葉を落とさない =====
+const CARD = [
+  ['酒造りに向く米', '食べる米より粒が大きめ。タンパク質は少なめで、水をよく吸う傾向がある。食べる米で造る酒もある。', '『酒米ハンドブック 改訂版』p.4／日本醸造協会誌 99(2) 2004 p.135／『日本酒の基』原料 p.11', (b, c) => { b.shape(() => c.ellipse(0, 0, 31, 20, -.2, 0, TAU), '#e8d6a6'); c.fillStyle = '#fffdf6'; c.beginPath(); c.ellipse(1, 1, 15, 8, -.2, 0, TAU); c.fill(); }],
+  ['心白（しんぱく）', 'デンプンのすき間が多い部分。光が散って白く見える。麹菌が中へ入りやすくなる。その分、崩れやすく、けずりにくい。どの粒にも出るわけではない。', '『日本酒の基』原料 p.9／『清酒製造技術』p.112', (b, c) => { b.shape(() => c.ellipse(0, 0, 32, 23, 0, 0, TAU), '#e8d6a6'); b.shape(() => c.ellipse(0, 0, 18, 11, 0, 0, TAU), '#fffdf6', 3); }],
+];
+$('zukan').innerHTML = CARD.map(z => `<div class="zk"><h4><canvas width="84" height="84" aria-hidden="true"></canvas>${z[0]}</h4><p>${z[1]}</p><div class="src">出典：${z[2]}</div></div>`).join('');
+[...$('zukan').querySelectorAll('canvas')].forEach((v, i) => { const c = v.getContext('2d'); c.lineCap = c.lineJoin = 'round'; c.translate(40, 42); CARD[i][3](Ehon.brush(c, false), c); });
+
+// ===== 精米歩合の切り替え・次の頁 =====
+const RICE = {yamada:'山田錦', gohyaku:'五百万石', miyama:'美山錦', omachi:'雄町'}, rice = Object.hasOwn(RICE, u.get('rice')) ? RICE[u.get('rice')] : '';
+if (rice) { $('prior').hidden = false; $('prior').innerHTML = `<b>選んだ米</b>：${rice}（絵は、どの米でも同じ）`; }
+const fixed = !!(rice && Object.hasOwn(POL, u.get('polish')));   // 配合で決めて来た時は、選び直させない（途中で酒の名前が変わらないように）
+$('polSeg').hidden = fixed;
+function mark(){
+  $('polSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === pol ? 'true' : 'false'));
+  $('polNote').textContent = (fixed ? `${POL[pol]}%：` : '') + `けずったあとに、玄米の${POL[pol]}%が残る` + (fixed ? '' : '（この頁の絵だけに効く）');
+  const s = new URLSearchParams(location.search).toString(); $('rcta').innerHTML = `<a class="btn" href="koji.html${s ? '?' + s.replace(/&/g, '&amp;') : ''}">麹へ進む</a>`;
+}
+const load = play => pk.load({t: [0, 100], s: [{t: 0}, {t: 100}]}, EV, {kind: 'ok', title: '蒸米ができた', text: '一部は麹になり、ほかは蒸したまま仕込みに使う。'}, {play});
+$('polSeg').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b || b.dataset.v === pol) return; pol = b.dataset.v; mark(); load(true); });
+$('more').addEventListener('toggle', () => pk.redraw());
+const pk = Kura.peek({ canvas: $('cv'), draw, interp: (a, b, f) => ({t: mix(a.t, b.t, f)}), list: $('list'), end: $('end'), aspect: 16 / 11, seconds: 36, captionHold: 5, fmt: p => { let n = ''; for (const [t, x] of ST) if (p >= t - 1e-6) n = x; return n; } });
+document.querySelector('.pk-seek').setAttribute('aria-label', '再生の位置');
+mark(); load(false);
+})();
+</script>
+</body>
+</html>

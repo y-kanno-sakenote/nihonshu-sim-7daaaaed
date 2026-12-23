@@ -204,7 +204,7 @@ function showResult(){
   bp.set('rice',riceId); if(grade)bp.set('polish',grade); if(yeast)bp.set('yeast',yeast);
   if(haze)bp.set('haze',haze); if(moto)bp.set('moto',moto);
   const temp=find('temp'); if(temp)bp.set('temp',temp); if(finish)bp.set('fin',finish);   // 発酵温度・瓶詰め（醪の頁が使う）
-  $('#rcta').innerHTML=`<a class="btn" href="koji.html?${bp}">麹へ進む</a>`;
+  $('#rcta').innerHTML=`<a class="btn" href="kome.html?${bp}">米へ進む</a>`;
 
   $('#quiz').style.display='none';
   $('#result').style.display='block';

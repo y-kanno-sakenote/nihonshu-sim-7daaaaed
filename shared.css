@@ -46,6 +46,7 @@ body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto S
 .road .ul{position:absolute;left:0;right:0;bottom:-6px;height:2px;background:var(--main);view-transition-name:road-here}
 .road a:focus-visible,.navrow a:focus-visible,.linkbtn:focus-visible{outline:2px solid var(--main);outline-offset:-2px;border-radius:6px}
 @media (max-width:400px){ .road a,.road span.pt{font-size:.72rem} .road-in{padding:0 10px} }
+@media (max-width:345px){ .road a,.road span.pt{min-width:40px} .road .home{min-width:0;padding-right:8px} .road-in{padding:0 6px 0 10px} }   /* 6つの工程を並べても「仕組み」が左に詰まらないように */
 
 /* 帯のぶん、導入画面の高さを引く（koji・moto・play） */
 #intro{min-height:calc(100svh - var(--road-h) - 1px)}
@@ -224,3 +225,7 @@ details.kw>*+*{margin-top:.8rem}
 
 /* 「酛」は太い HiraginoSans-W8 に字が無く、その字だけ細い別の書体で出る。酛の入る太い行は、行ごと字のある書体にそろえる */
 main.wrap>header h1,.r-name,.pk-name,.opt .k,.navrow .btn,.recap .rc-k,#typeSeg button{font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
+/* 論文へのリンク（refs.js） */
+a.ref{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:2px;padding:.35em 0}
+.src:has(a.ref){line-height:2.1}
+a.ref:hover{color:var(--main)}

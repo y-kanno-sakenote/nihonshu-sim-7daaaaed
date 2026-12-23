@@ -54,11 +54,11 @@
   }
 
   /* ===== 道の帯 ===== */
-  var ORDER = ['brew','koji','moto','play','press'];
-  var LABEL = {brew:'配合', koji:'麹', moto:'酛', play:'醪', press:'搾り'};
-  var FILE  = {brew:'brew.html', koji:'koji.html', moto:'moto.html', play:'play.html', press:'play.html'};
+  var ORDER = ['brew','kome','koji','moto','play','press'];
+  var LABEL = {brew:'配合', kome:'米', koji:'麹', moto:'酛', play:'醪', press:'搾り'};
+  var FILE  = {brew:'brew.html', kome:'kome.html', koji:'koji.html', moto:'moto.html', play:'play.html', press:'press.html'};
   /* その工程へ戻るとき URL から外すキー（＝その工程より後ろで生まれた値。古い値で次の工程が始まるのを防ぐ） */
-  var DROP  = {koji:['toka','vigor','acid','amino'], moto:['vigor','acid','amino'], play:[], press:[]};
+  var DROP  = {kome:['toka','vigor','acid','amino'], koji:['toka','vigor','acid','amino'], moto:['vigor','acid','amino'], play:[], press:[]};
 
   function query(){ return new URLSearchParams(location.search); }
   function has(k){ return query().has(k); }
@@ -66,7 +66,7 @@
   /* 済みの判定は URL だけ。moto キーは brew が「酒母の型」として先に入れるので使わない（酛の済みは vigor で見る） */
   function doneMap(here){
     var q = query();
-    return {brew:q.has('rice'), koji:q.has('toka'), moto:q.has('vigor'), play:here==='press', press:false};
+    return {brew:q.has('rice'), kome:true, koji:q.has('toka'), moto:q.has('vigor'), play:here==='press', press:false};
   }
   function hrefTo(step){
     if(step==='index') return 'index.html';
@@ -103,7 +103,7 @@
     h += '</div>';
     nav.innerHTML = h;
   }
-  /* 頁の中で現在地を移す（play の 醪→搾り だけが使う）。赤い下線が横へ動く */
+  /* 頁の中で現在地を移す（いまは使う頁が無い。搾りは press.html に分けた）。赤い下線が横へ動く */
   function roadTo(step){
     if(motionOK() && document.startViewTransition){ quiet(document.startViewTransition(function(){ render(step); })); }
     else render(step);
@@ -528,7 +528,7 @@
 
     /* 記録を載せる。rec={t:[…], s:[…]}／events=[{t,text,kind}]／end={kind:'ok'|'warn'|'ng', title, text} */
     function load(rec, events, end, opt){
-      opt = opt || {};
+      opt = opt || {}; if(opt.seconds) seconds = opt.seconds;   /* 絵を切り替える頁（搾り）は、絵ごとに長さを変えられる */
       R = rec; END = end || null;
       t0 = R.t[0]; t1 = R.t[R.t.length - 1]; t = t0; revealed = false; fresh = true; capKey = ''; curEv = '';
       /* 時刻順に並べる（同じ時刻なら渡された順）。ほぼ同時（実時間で NEAR_SEC 未満の差）の組は、組の最初の時刻で一緒に出す（at＝出す時刻、t＝見せる時刻）*/

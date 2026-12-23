@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>搾り（しぼり）の中をのぞく｜お酒と酒粕に分ける</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Hiragino Sans",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:var(--gold)}
+  .wrap{max-width:1180px;margin:0 auto;padding:1rem 1rem 3rem}
+  header h1{font-size:clamp(1.3rem,5vw,1.8rem);font-weight:900;letter-spacing:.02em;line-height:1.3}
+  header p{color:var(--ink-dim);font-size:.86rem;margin-top:.3rem;max-width:44rem}
+  .pick{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem}
+  .seg{display:inline-flex;border:1px solid var(--edge);border-radius:100px;overflow:hidden}
+  .seg button{min-height:44px;background:transparent;color:var(--ink-dim);border:none;padding:0 1.1rem;font:inherit;font-weight:800;font-size:.84rem;cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--main);color:var(--on-main)}
+  .seg button:focus-visible{outline:2px solid var(--main);outline-offset:-2px}
+  .picklbl{font-size:.78rem;font-weight:800;color:var(--ink-dim)}
+  .typenote{font-size:.78rem;color:var(--ink-dim)}
+  @media(max-width:480px){header p{line-height:1.55}}
+  h2.sub{font-size:.78rem;font-weight:800;letter-spacing:.08em;color:var(--gold);margin-bottom:.3rem}
+  .btn{display:inline-block;text-decoration:none;font-weight:800;color:var(--on-main);background:var(--main);border:none;border-radius:100px;cursor:pointer;box-shadow:0 8px 26px rgba(31,78,121,.24)}
+  .btn:hover{background:var(--main-hov)}
+
+  /* くわしく見る */
+  .more-in{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+  @media(min-width:900px){.more-in{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+  .card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:.85rem .9rem}
+  .card h3{font-size:.74rem;font-weight:800;letter-spacing:.08em;color:var(--gold);margin-bottom:.55rem}
+  svg.ch{width:100%;height:auto;display:block;cursor:pointer}
+  .legend{display:flex;flex-wrap:wrap;gap:.2rem .8rem;font-size:.72rem;color:var(--ink-dim);margin-top:.35rem}
+  .legend span{display:inline-flex;gap:.3rem;align-items:center}
+  .legend i{width:12px;height:3px;border-radius:2px;display:inline-block}
+  .cond{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.35rem .9rem;font-size:.76rem}
+  .cond div{display:flex;justify-content:space-between;gap:.5rem;border-bottom:1px solid var(--line);padding:.2rem 0}
+  .cond span{color:var(--ink-dim)}
+  .cond b{font-variant-numeric:tabular-nums;text-align:right}
+  .why2{font-size:.8rem;color:var(--ink-dim);margin-bottom:.5rem}
+  .why2 b{color:var(--ink)}
+  .gauge{display:grid;grid-template-columns:4.6rem minmax(0,1fr) 3.9rem;gap:.45rem;align-items:center;font-size:.76rem;margin:.28rem 0}
+  .gauge .bar{height:7px;border-radius:4px;background:var(--bg3);overflow:hidden}
+  .gauge .bar i{display:block;height:100%;border-radius:4px}
+  .gauge .v{text-align:right;font-family:ui-monospace,monospace;font-weight:700;font-size:.72rem}
+  .gauge .l{color:var(--ink-dim)}
+  .zukan{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.7rem}
+  .zk{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:.8rem .9rem;font-size:.8rem;line-height:1.75}
+  .zk h4{font-size:.9rem;display:flex;gap:.45rem;align-items:center;margin-bottom:.25rem}
+  .zk canvas{width:28px;height:28px;flex:none}
+  .zk h4 i{width:11px;height:11px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px var(--edge)}
+  .src{font-size:.72rem;color:var(--ink-faint);margin-top:.35rem;line-height:1.5;overflow-wrap:anywhere}
+  .lead2{font-size:.78rem;color:var(--ink-dim);margin:.2rem 0 .6rem}
+  .readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+  .ro{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.5rem .2rem;text-align:center}
+  .ro .l{color:var(--ink-dim)}
+  .ro .v{font-weight:900;font-size:1.05rem;margin-top:.1rem;color:var(--ink)}
+  .ro .v small{font-size:.7rem;color:var(--ink-dim)}
+  .phasedesc{margin-top:.6rem;line-height:1.65;font-size:.8rem;color:var(--ink-dim)}
+  /* さらにくわしく見る（数字と論文） */
+  details.kw details.kw{margin-top:1.4rem}
+  .more-in.top{margin-top:.8rem}
+  .tb{width:100%;border-collapse:collapse;font-size:.76rem;line-height:1.55}
+  .tb th,.tb td{text-align:left;padding:.3rem .5rem .3rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .tb th{color:var(--ink-dim);font-weight:700} .tb td:first-child{color:var(--ink);font-weight:700;white-space:nowrap}
+  .why2 sup,.src sup,.zk sup,.tb sup,.sp sup,.cond sup{font-size:.72em;line-height:0}
+  .tb td:last-child{padding-right:0} .tb.nw td:last-child,.tb.nw th:last-child{white-space:nowrap}
+  .foot{font-size:.8rem;margin-top:.8rem;color:var(--ink-dim);line-height:1.8}
+  .foot b{color:var(--ink)}
+  .foot p+p{margin-top:.6rem}
+  h3.sub{margin-top:1.2rem}
+  [data-how][hidden]{display:none}
+  html{overflow-anchor:none}
+</style>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="road" id="road" data-here="press" aria-label="造りの道のり"></nav>
+<script src="shared.js"></script>
+<script src="ehon.js"></script>
+<script src="refs.js"></script>
+
+<main class="wrap">
+  <header>
+    <h1>搾り（しぼり）の中をのぞく</h1>
+    <p>発酵を終えた醪（もろみ）を、お酒と酒粕に分ける工程。槽（ふね）・袋吊り・圧搾機（あっさくき）を見くらべられる。</p>
+  </header>
+
+  <div class="look">
+    <div class="look-pic">
+      <div class="pick" style="margin-bottom:.6rem">
+        <div class="seg how" id="howSeg" role="group" aria-label="搾り方">
+          <button type="button" data-v="fune">槽（ふね）</button><button type="button" data-v="tsuri">袋吊り</button><button type="button" data-v="kikai">圧搾機</button>
+        </div>
+      </div>
+      <div class="pk light"><canvas id="cv" role="img"></canvas></div>
+      <div class="keys" id="keys"></div>
+    </div>
+    <div class="look-side">
+      <div class="pk-end" id="end" aria-live="polite"></div>
+      <div class="navrow"><span id="rcta"></span></div>
+    </div>
+    <div class="look-log">
+      <h2 class="sub">起きたこと</h2>
+      <ol class="pk-list" id="list"></ol>
+    </div>
+  </div>
+
+  <details class="kw" id="more"><summary>くわしく見る</summary>
+    <div class="pick" style="margin-top:.4rem">
+      <div class="seg how" role="group" aria-label="搾り方">
+        <button type="button" data-v="fune">槽（ふね）</button><button type="button" data-v="tsuri">袋吊り</button><button type="button" data-v="kikai">圧搾機</button>
+      </div>
+    </div>
+    <div data-how="fune"><h3 class="sub">槽の絵に出てくる、3つの名前</h3><div class="zukan" id="zukan"></div></div>
+    <div data-how="tsuri" hidden><h3 class="sub">袋吊りのこと</h3><div class="zukan" id="zTsuri"></div></div>
+    <div data-how="kikai" hidden><h3 class="sub">圧搾機のこと</h3><div class="zukan" id="zKikai"></div></div>
+    <h3 class="sub">3つに共通する話</h3>
+    <div class="card foot">
+      <p><b>酒粕に残るもの</b><br>
+      酒粕は、搾ったあとに残る固まり。溶けきらなかった米の成分や、酵母などでできている。アルコールも残っている。四角い板の形の酒粕（板粕）は、機械で搾ったものが多い。吟醸の酒粕はやわらかく、板になりにくい。</p>
+      <div class="src">出典：『日本酒の基』製法 p.32・34／日本醸造協会誌 109(1) 2014 p.12</div>
+    </div>
+    <div class="card foot">
+      <p><b>搾ったあと</b><br>
+      搾りたての酒には、細かな米や酵母が残っている。しばらく置いて沈め、上の澄んだ酒を分ける（おり引き）。機械で搾った酒では、省くのが一般的。</p>
+      <p>残った固形物や酵母を除き、色や味を整える（ろ過）。ろ過しない酒もある。</p>
+      <p>酒を温めて菌を殺し、残った酵素の働きを止める（火入れ）。一度も火入れしない酒が「生酒」。</p>
+      <div class="src">出典：『酒造講本』p.238／『日本酒の基』製法 p.35-37・39／『清酒製造技術』p.342・363-364</div>
+    </div>
+    <div class="card foot">
+      <p><b>いつ搾るか</b><br>
+      発酵がほぼ終わったころに搾る。早すぎると、いやな香りが出ることがある。アルコールが高くなった醪を長く置くと、酵母が弱って死に、中身が溶け出して、雑味や色づきのもとになる。</p>
+      <div class="src">出典：『酒造講本』p.210／『清酒製造技術』p.291・322</div>
+    </div>
+    <div class="card foot">
+      <p><b>この絵について</b><br>
+      教科書や報告の流れに合わせて描いた絵。計算はしていない。器を替える所は蔵によって違い、器にたまる量は目安。<span data-how="tsuri" hidden>袋吊りは、時間の資料が見つからないので、順番だけを見せている。瓶の本数と色は見本。</span></p>
+    </div>
+
+    <details class="kw" id="deep"><summary>さらにくわしく見る（数字と論文）</summary>
+      <div class="card" data-how="fune">
+        <h3>槽しぼりの流れ：資料とこの絵</h3>
+        <table class="tb nw"><tr><th>項目</th><th>資料では</th><th>この絵では</th></tr>
+          <tr><td>圧をかける前</td><td>4〜6時間は圧をかけず、その間に約7割が出るとする教科書がある。圧をかけるまで13時間おいた蔵の例もある。</td><td>5時間</td></tr>
+          <tr><td>積みかえ</td><td>始めてから約1昼夜で袋を積みかえ、もう一度圧をかける。</td><td>24時間</td></tr>
+          <tr><td>責め</td><td>槽では全体の約5%という教科書の値がある。アルコール分は高め。</td><td>25時間から</td></tr>
+          <tr><td>終わりまで</td><td>蔵の例では、合わせて36時間（13＋9＋14時間）。</td><td>48時間</td></tr>
+        </table>
+        <div class="src">出典：『酒造講本』p.211-212／『清酒製造技術』p.292／日本醸造協会誌 84(8) 1989 p.555</div>
+      </div>
+      <div class="card" data-how="tsuri" hidden>
+        <h3>袋吊り：資料とこの絵</h3>
+        <table class="tb nw"><tr><th>項目</th><th>資料では</th><th>この絵では</th></tr>
+          <tr><td>袋</td><td>木綿の袋を使うという解説がある。熱湯で洗え、香りの成分を吸いにくいため。鑑評会用に50本ほどつるす蔵の例がある。</td><td>4本</td></tr>
+          <tr><td>瓶</td><td>袋をつるしたタンクに20Lほどたまったら瓶に取る、という解説がある。</td><td>3本</td></tr>
+          <tr><td>瓶の順番</td><td>鑑評会に出すのは3〜5番目あたり（1995年）、質がよいのはふつう2〜3番目（1990年）と、同じ島根の指導者の解説でも幅がある。</td><td>良し悪しは描いていない</td></tr>
+          <tr><td>つるしたあと</td><td>次の日に袋を積み、圧をかけてさらに搾る蔵の例がある。</td><td>袋をおろす</td></tr>
+        </table>
+        <div class="src">出典：日本醸造協会誌 90(9) 1995 p.670・85(9) 1990 p.609・93(10) 1998 p.787・91(11) 1996 p.772</div>
+      </div>
+      <div class="card" data-how="kikai" hidden>
+        <h3>圧搾機：資料とこの絵</h3>
+        <table class="tb nw"><tr><th>項目</th><th>資料では</th><th>この絵では</th></tr>
+          <tr><td>醪を送る</td><td>7〜8時間かける。はじめは弱い圧で送り、30〜40分かけて上げる。粕の厚さをそろえるため、醪をかき混ぜながら送る。</td><td>約2時間<br>（短くした）</td></tr>
+          <tr><td>押しはじめ</td><td>醪を入れて6時間後から押した蔵の例がある。</td><td>6時間</td></tr>
+          <tr><td>押す強さ</td><td>0.5kg/cm²ほどから始め、30分後に6〜7kg/cm²まで上げる。</td><td>描いていない</td></tr>
+          <tr><td>押す時間</td><td>教科書では約12時間、蔵の例では16時間。</td><td>16時間</td></tr>
+          <tr><td>全部で</td><td>24時間。</td><td>24時間</td></tr>
+          <tr><td>板の数</td><td>40段くらいから260段くらいまで。ろ過板1枚で、醪およそ60L分。</td><td>醪の入る所が5つ</td></tr>
+        </table>
+        <div class="src">出典：『清酒製造技術』p.69・250-251／『酒造講本』p.161／日本醸造協会誌 84(8) 1989 p.555</div>
+      </div>
+      <div class="card foot" data-how="fune">
+        <p><b>中取りの始まりと、香りの違い</b><br>
+        圧をかける前の酒を中取りとする資料と、圧をかけてからとする資料がある。香りは、吟醸の槽しぼりでは後ほど減ったという報告と、普通酒では差が無かったという報告がある。</p>
+        <div class="src">出典：日本醸造協会誌 115(12) 2020 p.770・772・84(8) 1989 p.558／『清酒製造技術』p.292</div>
+      </div>
+      <div class="card foot">
+        <p><b>搾り方と、取れる酒の量</b><br>
+        吟醸の醪から取れる酒は、醪の量の、圧搾で70〜80%、袋吊りで35〜40%、遠心分離で50〜60%ほどという報告がある（どこまで搾るかでも変わる）。遠心分離は、醪を回して酒と粕に分ける、吟醸向けに開発された方法で、この数字は開発した側のもの。</p>
+        <div class="src">出典：日本醸造協会誌 109(8) 2014 p.550-551・555-556</div>
+      </div>
+      <div class="card foot">
+        <p><b>酒粕の重さ</b><br>
+        白米の重さに対して、普通酒で20〜30%、大吟醸で50〜60%ほど。普通酒の粕のアルコール分は約8%とされる。</p>
+        <div class="src">出典：『日本酒の基』製法 p.32／『清酒製造技術』p.293</div>
+        <p style="margin-top:.6rem"><b>搾る時期</b><br>
+        純米では、アルコール分が20%近くなったら速やかに搾るとする教科書がある。</p>
+        <div class="src">出典：『酒造講本』p.210</div>
+        <p style="margin-top:.6rem"><b>「こす」と清酒</b><br>
+        「こす」ことは、法律で決められた「清酒」の条件の一つ。こさないどぶろくは、清酒に入らない。</p>
+        <div class="src">出典：酒税法 第3条第7号／『日本酒の基』製法 p.35・表示 p.16</div>
+      </div>
+      <div class="card">
+        <h3>火入れと、生のつく酒</h3>
+        <table class="tb"><tr><th>呼び名</th><th>貯蔵の前</th><th>出荷のとき</th></tr>
+          <tr><td>ふつうの酒</td><td>火入れする</td><td>火入れする</td></tr>
+          <tr><td>生酒</td><td>しない</td><td>しない</td></tr>
+          <tr><td>生貯蔵酒</td><td>しない</td><td>火入れする</td></tr>
+          <tr><td>生詰</td><td>火入れする</td><td>しない</td></tr>
+        </table>
+        <div class="src">火入れの温度は60〜65℃くらいが目安（60〜70℃とする記述もある）。出典：『日本酒の基』製法 p.37・39／『清酒製造技術』p.363-364</div>
+      </div>
+    </details>
+  </details>
+</main>
+
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id), {cl, sm, mix, K, hex, TAU} = Ehon, END_H = 48;
+// ===== 絵の時間割（時間）。根拠は「さらにくわしく見る」の表。器の替え時と量は見せるための見本 =====
+const LOAD = 1.6, NAKA = 2.6, LID = 5, SWAP = 24, SEME = 25.2, OPEN = 45.5;
+const EV = [
+  {t:0,    text:'醪を袋に入れ、槽（ふね）の中に平らに積み重ねる'},
+  {t:.9,   text:'はじめは、白くにごった酒が早いペースで出る（あらばしり）'},
+  {t:NAKA, text:'あらばしりの次に出る酒を、別の器に受ける（中取り）'},
+  {t:LID,  text:'板をのせ、上から少しずつ圧をかける'},
+  {t:SWAP, text:'袋を積みかえて、もう一度圧をかける'},
+  {t:SEME, text:'最後の酒は、別の器に受ける（責め）'},
+  {t:OPEN, text:'圧をゆるめて袋を出し、中の酒粕を取り出す'},
+];
+// はじめの5時間に動きが集まるので、再生の位置 p（0〜100）と絵の時間 h を場面ごとに対応させる
+const KN = [[0, 0], [14, 1.6], [25, 2.6], [40, 5], [62, 23.6], [73, 25.2], [88, 45.2], [100, END_H]];
+const map = (v, a, z) => { let i = 0; while (i < KN.length - 2 && v > KN[i + 1][a]) i++; const A = KN[i], B = KN[i + 1]; return mix(A[z], B[z], cl((v - A[a]) / (B[a] - A[a]))); };
+const hOf = p => map(p, 0, 1), pOf = h => map(h, 1, 0);
+// 酒の出る勢い 0〜1
+const rate = t => t < .5 ? 0 : t < LID ? mix(1, .42, sm(1.6, LID, t)) : t < SWAP - .4 ? mix(.62, .16, sm(LID + 1, SWAP, t)) : t < SEME + .5 ? 0 : mix(.34, 0, sm(SEME + 2, OPEN - 1, t));
+const SAKE = ['#fdfaf0', '#f4e4a6', '#e8c471'], NAMES = ['あらばしり', '中取り', '責め'];
+const FROM = [.5, NAKA, SEME], TO = [NAKA, SWAP - .4, OPEN - 1];
+const bagCol = d => hex('#f0dfae', K.white, d);
+function bag(b, c, w, h, d){ b.shape(() => c.roundRect(-w / 2, -h / 2, w, h, Math.min(h / 2, 13)), bagCol(d)); if (h > 15) b.line(() => { c.moveTo(-w / 2 + 15, -h * .22); c.lineTo(-w / 2 + 15, h * .22); }, 3.5); }
+function drawFune(c, W, H, s, now){
+  const t = hOf(s.t), T = now / 1000;
+  Ehon.stage(c, W, H, 480, false, [.5, 190, 190], (b, w, px) => {
+    const m = w / 2, x0 = m - 205, x1 = m + 205, bot = 286;
+    c.fillStyle = K.floor; c.fillRect(-20, 446, w + 40, 60);
+    // しぼれ具合：袋がだんだん薄く、白くなる
+    const dr = cl(.42 * sm(.5, LID, t) + .4 * sm(LID, SWAP, t) + .18 * sm(SEME, OPEN - 1, t)), hb = mix(33, 15, dr), out = sm(OPEN + .5, END_H - .6, t);
+    // 槽の内がわ
+    c.fillStyle = K.air; c.fillRect(x0, 104, x1 - x0, bot - 104);
+    // 袋：3列×5段。はじめに1つずつ積む。積みかえでは一度浮いて、上下が入れ替わる
+    for (let r = 0; r < 5; r++) { const sw = sm(SWAP - .3 + (4 - r) * .15, SWAP + .3 + (4 - r) * .15, t), lift = Math.sin(Math.PI * sw); for (let q = 0; q < 3; q++) {
+      const i = r * 3 + q, u = cl((t - i * LOAD / 15) / .22), gone = cl(out * 1.6 - (14 - i) / 14 * .6);
+      if (u <= 0 || gone >= 1) continue;
+      const row = mix(r, 4 - r, sw), y = bot - 5 - hb * (row + .5) - lift * 26 - (1 - u) * (1 - u) * 190, x = m + (q - 1) * 133 + (r % 2 ? 5 : -5) * (1 - lift) + Math.sin(Math.PI * sw) * (q - 1) * 6;
+      b.at(x, y, 1 - gone * .8, 0, () => bag(b, c, 126, hb - 3, dr));
+    } }
+    // ふたと枕木：のって、少しずつ下がる。積みかえと最後に上がる
+    const on = sm(LID - .5, LID + .4, t) * (1 - sm(SWAP - 1, SWAP - .4, t)) + sm(SWAP + 1, SEME + .1, t) * (1 - sm(OPEN - .4, OPEN + .5, t));
+    if (on > .01) { const y = mix(-40, bot - 5 - hb * 5 - 14, on);
+      b.shape(() => c.rect(m - 9, -60, 18, y + 24), '#c9cdc6');
+      [-120, 120].forEach(d => b.shape(() => c.roundRect(m + d - 30, y - 18, 60, 18, 3), K.wood));
+      b.shape(() => c.roundRect(m - 158, y - 38, 316, 20, 4), K.wood);
+      b.shape(() => c.roundRect(x0 + 7, y, x1 - x0 - 14, 15, 4), K.wood); }
+    // 槽の壁と底
+    [[x0 - 16, 16], [x1, 16]].forEach(([x, ww]) => b.shape(() => c.roundRect(x, 96, ww, bot - 86, 4), K.wood));
+    b.shape(() => c.roundRect(x0 - 28, bot, x1 - x0 + 56, 18, 5), K.wood);
+    // 注ぎ口：いま受けている器の上へ動く
+    const cur = mix(mix(0, 1, sm(NAKA - .25, NAKA, t)), 2, sm(SWAP, SEME, t)), PX = [m - 178, m, m + 178], sx = cur <= 1 ? mix(PX[0], PX[1], cur) : mix(PX[1], PX[2], cur - 1), k = cur < .5 ? 0 : cur < 1.5 ? 1 : 2;
+    const lv = NAMES.map((_, i) => (i === 1 ? .48 * cl((t - NAKA) / (LID - NAKA)) + .38 * sm(LID, TO[1], t) : sm(FROM[i], TO[i], t) * [.62, 0, .08][i]) + (t > FROM[i] ? .04 : 0)), r = Math.abs(cur - k) > .02 ? 0 : rate(t), top = i => 440 - 74 * lv[i];
+    PX.forEach(x => { c.fillStyle = K.air; c.fillRect(x - 78, 362, 156, 78); });
+    if (r > .03) {
+      if (r > .3) { const y1 = top(k) + 3, ww = 4 + r * 9; c.fillStyle = SAKE[k]; c.fillRect(sx - ww / 2, 322, ww, y1 - 322); b.line(() => { c.moveTo(sx - ww / 2, 322); c.lineTo(sx - ww / 2, y1); c.moveTo(sx + ww / 2, 322); c.lineTo(sx + ww / 2, y1); }, 3.5); }
+      else for (let i = 0; i < 2; i++) { const u = (T * .8 + i * .5) % 1; b.at(sx, mix(330, top(k) - 6, u * u), .42 * Math.min(1, u * 6) * (r > .08 ? 1 : 1 - i), 0, () => b.shape(() => { c.moveTo(0, -26); c.bezierCurveTo(6, -14, 17, -4, 17, 8); c.arc(0, 8, 17, 0, Math.PI); c.bezierCurveTo(-17, -4, -6, -14, 0, -26); c.closePath(); }, SAKE[k], 8)); }
+    }
+    b.shape(() => { c.moveTo(sx - 17, bot + 18); c.lineTo(sx + 17, bot + 18); c.lineTo(sx + 9, bot + 38); c.lineTo(sx - 9, bot + 38); c.closePath(); }, K.wood);
+    // 3つの器。水位は、圧をかける前（5時間）までに約7割・責めは数%、という資料の値に近づけてある
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '800 ' + Math.max(21, 11.5 * px) + 'px "Hiragino Sans","Yu Gothic",sans-serif';
+    PX.forEach((x, i) => { const a = x - 78, z = x + 78, y = top(i);
+      if (lv[i] > .02) { c.save(); c.beginPath(); c.rect(a, 340, z - a, 101); c.clip(); const am = i === k && r > .3 ? 3 : 1.4; b.wave(a, z, y, am, T, 445, SAKE[i]); b.waveLine(a, z, y, am, T); c.restore(); }
+      b.line(() => b.pot(a, z, 358, 442, 14), 5.5);
+      c.fillStyle = K.ink; c.globalAlpha = lv[i] > .02 ? 1 : .5; c.fillText(NAMES[i], x, 462); c.globalAlpha = 1; });
+    // 酒粕：左に積み上がる
+    if (out > .01) { c.globalAlpha = sm(0, .12, out); b.shape(() => c.roundRect(4, 303, 118, 12, 4), K.wood); c.globalAlpha = 1; }
+    const nk = out * 5; for (let i = 0; i < 5; i++) { const u = cl(nk - i); if (u > .35) b.at(62 + (i % 2) * 6, 292 - i * 19 - (1 - u) * 40, 1, 0, () => b.shape(() => c.roundRect(-46, -8, 92, 16, 5), K.white)); }
+    if (out > .5) { c.fillStyle = K.ink; c.globalAlpha = sm(.5, .8, out); c.fillText('酒粕', 64, 336); c.globalAlpha = 1; }
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  });
+}
+// ===== 袋吊り。時間の資料が無いので、順番だけを見せる（s.t は再生の位置 0〜100）=====
+const ST = [[0, 'つるす'], [20, '1本目'], [43, '2本目'], [62, '3本目'], [82, '袋をおろす']];
+const EV2 = [
+  {t:0,  text:'醪を袋に入れ、口をしばってつるす'},
+  {t:20, text:'圧はかけず、落ちるしずくを斗瓶（とびん）に受ける'},
+  {t:43, text:'ある程度たまったら、次の瓶に替える'},
+  {t:62, text:'ふつう、早い瓶は味が薄く、あとの瓶ほど濃い'},
+  {t:82, text:'袋に残った醪は、別の方法で搾る'},
+];
+const TB = ['#fbf3d6', '#f4e4a6', '#ecd083'], TF = [18, 43, 62, 81];
+const tear = (b, c, y, z) => b.at(sxDrop, y, z, 0, () => b.shape(() => { c.moveTo(0, -26); c.bezierCurveTo(6, -14, 17, -4, 17, 8); c.arc(0, 8, 17, 0, Math.PI); c.bezierCurveTo(-17, -4, -6, -14, 0, -26); c.closePath(); }, dropCol, 8));
+let sxDrop = 0, dropCol = '#fff';
+function drawTsuri(c, W, H, s, now){
+  const p = s.t, T = now / 1000;
+  Ehon.stage(c, W, H, 480, false, [.5, 180, 180], (b, w, px) => {
+    const m = w / 2, thin = sm(16, 82, p), off = sm(84, 97, p), run = sm(14, 20, p) * (1 - sm(78, 82, p));
+    c.fillStyle = K.floor; c.fillRect(-20, 446, w + 40, 60);
+    const z0 = Math.min(1, (480 - 31 * px) / 418); c.translate(m * (1 - z0), 480 * (1 - z0)); c.scale(z0, z0);   // 小さい画面では、左上の時刻に当たらないように少し縮める
+    // 柱と横木
+    [m - 262, m + 246].forEach(x => b.shape(() => c.roundRect(x, 70, 16, 378, 4), K.wood));
+    // 袋：4つ。はじめに1つずつ掛け、しずくが落ちるほど細くなる。最後は右へ片づける
+    for (let i = 0; i < 4; i++) { const u = sm(i * 3, i * 3 + 4, p), g = cl(off * 1.9 - (3 - i) * .3); if (u <= .02 || g >= 1) continue;
+      const x = m - 168 + i * 112, sw = Math.sin(T * 1.3 + i * 1.7) * .018 * (1 - off), hw = mix(47, 33, thin), L = 138;
+      c.save(); c.translate(x + g * g * 520, 86 + (1 - u) * -240 + Math.sin(g * Math.PI) * 16); c.rotate(sw - g * .18);
+      b.shape(() => { c.moveTo(-9, 18); c.bezierCurveTo(-14, 38, -hw - 3, 56, -hw, L * .68); c.bezierCurveTo(-hw + 2, L * 1.02, -hw * .4, L + 8, 0, L + 10); c.bezierCurveTo(hw * .4, L + 8, hw - 2, L * 1.02, hw, L * .68); c.bezierCurveTo(hw + 3, 56, 14, 38, 9, 18); c.closePath(); }, bagCol(thin * .6));
+      b.shape(() => { c.moveTo(-9, 18); c.lineTo(-20, -2); c.lineTo(20, -2); c.lineTo(9, 18); c.closePath(); }, bagCol(thin * .6), 4);
+      b.line(() => { c.moveTo(-11, 18); c.lineTo(11, 18); }, 7);
+      b.line(() => { c.moveTo(-hw * .52, L * .5); c.quadraticCurveTo(-hw * .62, L * .74, -hw * .36, L * .9); }, 3.5);
+      if (g < .05) b.line(() => { c.moveTo(0, -2); c.lineTo(0, -16); }, 4);
+      c.restore();
+      if (run > .02) for (let k = 0; k < 2; k++) { const f = (T * .62 + i * .29 + k * .5) % 1; sxDrop = x; dropCol = TB[p < TF[1] ? 0 : p < TF[2] ? 1 : 2]; tear(b, c, mix(244, 282, f * f), .36 * run * Math.min(1, f * 5)); } }
+    b.shape(() => c.roundRect(m - 280, 62, 560, 18, 5), K.wood);
+    // 注ぎ口は、いま受けている瓶の上へ動く
+    const PX = [m - 160, m, m + 160], cur = sm(TF[1] - 2.5, TF[1], p) + sm(TF[2] - 2.5, TF[2], p), k = Math.round(cur), sx = mix(PX[0], PX[2], cur / 2), lv = PX.map((_, i) => sm(TF[i] - 1, TF[i] + 3, p) * .06 + .8 * cl((p - TF[i]) / (TF[i + 1] - TF[i] - 3)));
+    b.shape(() => { c.moveTo(m - 236, 280); c.lineTo(m + 236, 280); c.lineTo(m + 222, 304); c.lineTo(m - 222, 304); c.closePath(); }, '#c9cdc6');
+    b.shape(() => c.rect(sx - 8, 304, 16, 15), '#c9cdc6');
+    // 斗瓶：肩のある大きな瓶
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '800 ' + Math.max(21, 11.5 * px) + 'px "Hiragino Sans","Yu Gothic",sans-serif';
+    const top = i => 438 - 76 * lv[i], bin = x => { c.moveTo(x - 13, 332); c.lineTo(x - 13, 346); c.bezierCurveTo(x - 15, 358, x - 50, 356, x - 50, 380); c.lineTo(x - 50, 430); c.quadraticCurveTo(x - 50, 442, x - 38, 442); c.lineTo(x + 38, 442); c.quadraticCurveTo(x + 50, 442, x + 50, 430); c.lineTo(x + 50, 380); c.bezierCurveTo(x + 50, 356, x + 15, 358, x + 13, 346); c.lineTo(x + 13, 332); };
+    PX.forEach((x, i) => { c.save(); c.beginPath(); bin(x); c.closePath(); c.fillStyle = K.air; c.fill(); c.clip();
+      if (lv[i] > .02) { b.wave(x - 50, x + 50, top(i), 1.6, T, 446, TB[i]); b.waveLine(x - 50, x + 50, top(i), 1.6, T); } c.restore();
+      if (i === k && run > .02 && Math.abs(cur - k) < .02) for (let q = 0; q < 2; q++) { const f = (T * .95 + q * .5) % 1; sxDrop = x; dropCol = TB[i]; tear(b, c, mix(330, Math.max(338, top(i) - 5), f * f), .36 * run * Math.min(1, f * 6)); }
+      b.line(() => bin(x), 5); b.line(() => { c.moveTo(x - 18, 332); c.lineTo(x + 18, 332); }, 5);
+      c.fillStyle = K.ink; c.globalAlpha = lv[i] > .02 ? 1 : .5; c.fillText((i + 1) + '本目', x, 462); c.globalAlpha = 1; });
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  });
+}
+
+// ===== 圧搾機。6時間おいてから16時間加圧＝協会誌 84(8) p.555 の例 =====
+const PUSH = 6, REL = 22, PEEL = 23;
+const EV3 = [
+  {t:0,    text:'布を張った板の間に、醪を送りこむ'},
+  {t:1.2,  text:'酒は布を通りぬけ、下へ流れ出る'},
+  {t:PUSH, text:'空気の袋をふくらませて、醪を押す'},
+  {t:14,   text:'押され続けて、残りは薄く固まる'},
+  {t:REL,  text:'空気をぬいて、圧をゆるめる'},
+  {t:PEEL, text:'間に残った酒粕をはがす'},
+];
+const KN3 = [[0, 0], [30, 6], [70, 22], [76, 23], [100, 24]];
+// 流れの太さと、その積み重ね＝器の水位（0.05時間きざみ）。押しはじめは少しだけ増えて、だんだん細くなる
+const flow = t => t < .9 ? 0 : t < PUSH ? mix(1, .36, sm(1.2, PUSH, t)) : mix(.36, .5, sm(PUSH, PUSH + 1.5, t)) * (1 - sm(PUSH + 1.5, REL - .5, t));
+const SUM = [0]; for (let i = 1; i <= 480; i++) SUM[i] = SUM[i - 1] + flow(i / 20);
+function drawKikai(c, W, H, s, now){
+  const p = s.t, t = map3(p, 0, 1), T = now / 1000;
+  Ehon.stage(c, W, H, 480, false, [.5, 190, 190], (b, w, px) => {
+    const m = w / 2, N = 5, CW = 88, PW = 16, y0 = 92, y1 = 296, x0 = m - (N * CW + (N + 1) * PW) / 2, steel = '#c9cdc6';
+    const fill = sm(0, 1.6, t), dry = cl(.35 * sm(1, PUSH, t) + .65 * sm(PUSH, 20, t)), air = sm(PUSH, 19, t) * (1 - sm(REL, REL + .6, t)), peel = sm(PEEL, 23.85, t);
+    const r = flow(t), end = x0 + N * CW + (N + 1) * PW;
+    c.fillStyle = K.floor; c.fillRect(-20, 446, w + 40, 60);
+    const z0 = Math.min(1, (480 - 31 * px) / 418); c.translate(m * (1 - z0), 480 * (1 - z0)); c.scale(z0, z0);   // 小さい画面では、左上の時刻に当たらないように少し縮める
+    // 台と支え
+    [x0 - 22, end + 6].forEach(x => b.shape(() => c.rect(x, 300, 16, 146), steel));
+    // 醪の管
+    c.globalAlpha = 1; b.shape(() => c.roundRect(x0 + 40, 62, w, 16, 6), steel); if (t < 1.7) { c.fillStyle = '#f0dfae'; c.fillRect(x0 + 50, 66, w, 8); }
+    for (let i = 0; i < N; i++) { const a = x0 + PW + i * (CW + PW), z = a + CW, bagW = 6 + air * 58;
+      b.shape(() => c.rect(a + CW / 2 - 6, 74, 12, 20), steel);
+      c.fillStyle = K.air; c.fillRect(a, y0, CW, y1 - y0);
+      // 醪：上から入り、右の布へ押しつけられて、薄く白くなる
+      const mw = mix(CW - 6, CW - 6 - 58, t > REL ? 1 : air), fell = cl(peel * 1.7 - i * .14), my = mix(y1 - 4, y0 + 6, fill);
+      if (fill > .02 && fell <= 0) b.shape(() => c.roundRect(z - mw, my, mw - 2, y1 - 2 - my, mix(4, 7, dry)), bagCol(dry), 4);
+      if (fill > .9 && dry < .8 && fell <= 0) { c.fillStyle = K.white; c.globalAlpha = 1 - dry; for (let q = 0; q < 7; q++) { c.beginPath(); c.arc(z - mw + 12 + (q * 29) % Math.max(8, mw - 24), y0 + 26 + q * 25, 5, 0, TAU); c.fill(); } c.globalAlpha = 1; }
+      // 空気の袋
+      if (bagW > 7) b.shape(() => { c.moveTo(a, y0 + 8); c.quadraticCurveTo(a + bagW, y0 + 6, a + bagW, y0 + 40); c.lineTo(a + bagW, y1 - 40); c.quadraticCurveTo(a + bagW, y1 - 6, a, y1 - 8); c.closePath(); }, K.water, 4);
+      if (air > .25 && air < .98 && t < REL) { c.globalAlpha = sm(.25, .4, air); b.line(() => { const x = a + 9 + (Math.sin(T * 3) + 1) * 2.5; [-46, 0, 46].forEach(d => { const y = 194 + d; c.moveTo(x, y); c.lineTo(x + 17, y); c.moveTo(x + 10, y - 7); c.lineTo(x + 18, y); c.lineTo(x + 10, y + 7); }); }, 3.5); c.globalAlpha = 1; }
+    }
+    // 板（布は、醪の側に点線で）
+    for (let i = 0; i <= N; i++) { const x = x0 + i * (CW + PW); b.shape(() => c.roundRect(x, y0 - 6, PW, y1 - y0 + 12, 4), i % N ? K.wood : steel); if (i) { c.save(); c.setLineDash([7, 7]); b.line(() => { c.moveTo(x - 1, y0 + 4); c.lineTo(x - 1, y1 - 4); }, 3, K.white); c.restore(); } }
+    b.shape(() => c.roundRect(x0 - 26, y0 - 20, 26, y1 - y0 + 40, 5), steel); b.shape(() => c.roundRect(end, y0 - 20, 26, y1 - y0 + 40, 5), steel);
+    // 樋（とい）と注ぎ口、受ける器
+    const TX = m + 120, lv = .94 * SUM[Math.min(480, Math.round(t * 20))] / SUM[480], top = 440 - 72 * lv;
+    if (r > .03) for (let i = 1; i <= N; i++) { const f = (T * 1.1 + i * .37) % 1; sxDrop = x0 + i * (CW + PW) - 9; dropCol = SAKE[1]; tear(b, c, mix(304, 322, f), .3 * Math.min(1, f * 6) * Math.min(1, r * 3)); }
+    b.shape(() => { c.moveTo(x0 - 4, 318); c.lineTo(end + 4, 318); c.lineTo(end - 6, 336); c.lineTo(x0 + 6, 336); c.closePath(); }, steel);
+    b.shape(() => c.rect(TX - 9, 336, 18, 14), steel);
+    c.fillStyle = K.air; c.fillRect(TX - 110, 366, 220, 76);
+    if (r > .03) { const ww = 3 + r * 9; c.fillStyle = SAKE[1]; c.fillRect(TX - ww / 2, 352, ww, top - 349); b.line(() => { c.moveTo(TX - ww / 2, 352); c.lineTo(TX - ww / 2, top + 3); c.moveTo(TX + ww / 2, 352); c.lineTo(TX + ww / 2, top + 3); }, 3.5); }
+    if (lv > .02) { c.save(); c.beginPath(); c.rect(TX - 110, 350, 220, 91); c.clip(); b.wave(TX - 110, TX + 110, top, r > .2 ? 2.5 : 1.3, T, 446, SAKE[1]); b.waveLine(TX - 110, TX + 110, top, r > .2 ? 2.5 : 1.3, T); c.restore(); }
+    b.line(() => b.pot(TX - 110, TX + 110, 364, 442, 14), 5.5);
+    // 板粕：自分のすき間を真下へ落ち、左下に1枚ずつ重なる
+    for (let i = 0; i < N; i++) { const f = cl(peel * 1.7 - i * .14); if (f <= 0) continue; const g = cl(f / .55), q = cl((f - .55) / .3);
+      if (g < 1) { c.save(); c.beginPath(); c.rect(0, 0, w, 316); c.clip(); b.at(x0 + PW + i * (CW + PW) + CW - 16, 194 + g * g * 230, 1, 0, () => b.shape(() => c.roundRect(-10, -98, 20, 196, 4), K.white, 4)); c.restore(); }
+      if (q > 0) { c.globalAlpha = Math.min(1, q * 3); b.at(m - 140 + (i % 2) * 6, 434 - i * 14 - (1 - q) * (1 - q) * 34, 1, 0, () => b.shape(() => c.roundRect(-74, -6, 148, 12, 4), K.white, 4)); c.globalAlpha = 1; } }
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '800 ' + Math.max(21, 11.5 * px) + 'px "Hiragino Sans","Yu Gothic",sans-serif'; c.fillStyle = K.ink;
+    c.globalAlpha = lv > .02 ? 1 : .5; c.fillText('お酒', TX, 462); c.globalAlpha = sm(.5, .9, peel); c.fillText('酒粕', m - 137, 462); c.globalAlpha = 1;
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  });
+}
+const map3 = (v, a, z) => { let i = 0; while (i < KN3.length - 2 && v > KN3[i + 1][a]) i++; const A = KN3[i], B = KN3[i + 1]; return mix(A[z], B[z], cl((v - A[a]) / (B[a] - A[a]))); };
+const KEY = {bag: ['醪の袋', .5, (b, c) => bag(b, c, 108, 48, 0)], tsuri: ['醪の袋', .5, (b, c) => b.shape(() => { c.moveTo(-8, -40); c.lineTo(8, -40); c.quadraticCurveTo(52, 34, 0, 42); c.quadraticCurveTo(-52, 34, -8, -40); c.closePath(); }, '#f0dfae', 8)], moromi: ['醪', .8, (b, c) => b.shape(() => c.roundRect(-24, -24, 48, 48, 6), '#f0dfae')], air: ['空気の袋', .8, (b, c) => b.shape(() => c.roundRect(-18, -28, 36, 56, 16), K.water)]};
+
+// ===== くわしく見る。文と出典は sake-kb で裏取り済み（2026-12-23・Vault「搾り_裏取り表」）。限定の言葉を落とさない =====
+const jar = i => (b, c) => { b.shape(() => c.roundRect(-24, -14, 48, 40, 9), SAKE[i]); b.line(() => { c.moveTo(-24, -14); c.lineTo(-24, -26); c.moveTo(24, -14); c.lineTo(24, -26); }); };
+// 袋吊り・圧搾機の札の絵
+const bagIcon = (b, c) => { b.line(() => { c.moveTo(-28, -30); c.lineTo(28, -30); c.moveTo(0, -30); c.lineTo(0, -22); }, 5); b.shape(() => { c.moveTo(-9, -22); c.lineTo(9, -22); c.quadraticCurveTo(24, 4, 0, 10); c.quadraticCurveTo(-24, 4, -9, -22); c.closePath(); }, '#f0dfae'); b.shape(() => c.arc(0, 24, 6, 0, TAU), SAKE[1], 4); };
+const binIcon = i => (b, c) => { b.shape(() => { c.moveTo(-8, -28); c.lineTo(8, -28); c.lineTo(8, -18); c.quadraticCurveTo(25, -14, 25, 0); c.lineTo(25, 26); c.lineTo(-25, 26); c.lineTo(-25, 0); c.quadraticCurveTo(-25, -14, -8, -18); c.closePath(); }, i < 0 ? K.air : ['#fbf3d6', '#f4e4a6', '#ecd083'][i]); b.line(() => { c.moveTo(-12, -28); c.lineTo(12, -28); }, 5); };
+const cards = (el, L) => { el.innerHTML = L.map(z => `<div class="zk"><h4><canvas width="84" height="84" aria-hidden="true"></canvas>${z[0]}</h4><p>${z[1]}</p><div class="src">出典：${z[2]}</div></div>`).join('');
+  [...el.querySelectorAll('canvas')].forEach((v, i) => { const c = v.getContext('2d'); c.lineCap = c.lineJoin = 'round'; c.translate(40, 42); L[i][3](Ehon.brush(c, false), c); }); };
+cards($('zukan'), [
+  ['あらばしり', '袋を積んだはじめに出る、白くにごった酒。香りが高く荒々しいとする本も、味が淡いとする本もある。', '『日本酒の基』製法 p.32-33／『酒造講本』p.211-212', jar(0)],
+  ['中取り', 'あらばしりの次に出る酒。香りと味のつり合いがよいとされる。どこで区切るかは、蔵によって違う。', '『日本酒の基』製法 p.32-33／『清酒製造技術』p.292', jar(1)],
+  ['責め', '最後に強い圧で搾る酒。深みがある一方、苦味や雑味が出やすいとされる。', '『日本酒の基』製法 p.32-33／『酒造講本』p.212／『清酒製造技術』p.292', jar(2)],
+]);
+
+cards($('zTsuri'), [
+  ['しずくだけを集める', '醪を入れた袋の口をしばってぶら下げ、圧をかけずに、落ちてくる酒を受ける。', '『日本酒の基』製法 p.33／国税庁こうじ菌調査報告 p.131', bagIcon],
+  ['「雫酒」「斗瓶囲い」', '「袋搾り」「雫酒（しずくざけ）」「斗瓶囲い（とびんがこい）」は、同じ造り方を指すことが多い。斗瓶は、一斗（18L）の瓶。', '『日本酒の基』製法 p.33', binIcon(-1)],
+  ['瓶ごとに味が違う', 'ふつう、早い瓶は味が薄く、遅い瓶は濃い。どの瓶がよいかは、米や麹の出来でも変わる。', '日本醸造協会誌 90(9) 1995 p.670・85(9) 1990 p.609', binIcon(2)],
+  ['手間がかかり、量は少ない', '袋に醪を詰め、あとで袋から酒粕をはがす。人手がかかり、取れる量も少なめ。鑑評会に出す大吟醸などに使われ、高価な酒になることが多い。', '日本醸造協会誌 109(8) 2014 p.550・555／『日本酒の基』製法 p.33', (b, c) => { [-15, 15].forEach(x => b.shape(() => { c.moveTo(x - 6, -24); c.lineTo(x + 6, -24); c.quadraticCurveTo(x + 20, 14, x, 22); c.quadraticCurveTo(x - 20, 14, x - 6, -24); c.closePath(); }, '#f0dfae')); }],
+]);
+cards($('zKikai'), [
+  ['板と布と空気の袋', '布を張った「ろ過板」と「圧搾板」が、交互にたくさん並ぶ。間に醪を入れ、空気でゴムの膜をふくらませて押す。', '『清酒製造技術』p.250-253／『酒造講本』p.161', (b, c) => { b.shape(() => c.roundRect(-29, -24, 11, 50, 3), K.wood); b.shape(() => c.roundRect(-18, -20, 20, 42, 10), K.water); b.shape(() => c.rect(3, -20, 13, 42), '#f0dfae'); b.shape(() => c.roundRect(18, -24, 11, 50, 3), K.wood); }],
+  ['手間が少ない', 'こすのと押すのを、続けてできる。酒ににごりのもと（おり）が残りにくく、沈めて取り除く手間も省ける。ただし、機械は高価で、酒粕をはがすのは手作業のところが多い。', '『酒造講本』p.161-162／日本醸造協会誌 109(8) 2014 p.550-551', (b, c) => { b.shape(() => c.roundRect(-29, -20, 58, 38, 5), '#c9cdc6'); b.line(() => { for (let i = -2; i <= 2; i++) { c.moveTo(i * 10, -19); c.lineTo(i * 10, 17); } }, 3.5); b.line(() => { c.moveTo(-20, 18); c.lineTo(-20, 28); c.moveTo(20, 18); c.lineTo(20, 28); }); }],
+  ['空気にふれにくい', '醪が板の間に閉じこめられるので、香りが逃げにくい可能性がある。槽より香りの成分が変わりにくかったという報告もある。ただし、米も仕込みの大きさも違う酒を比べたもの。', '日本醸造協会誌 115(12) 2020 p.774-775／国税庁こうじ菌調査報告 p.131', (b, c) => { b.shape(() => c.rect(-13, -20, 26, 42), '#f0dfae'); [-25, 14].forEach(x => b.shape(() => c.roundRect(x, -26, 11, 54, 3), K.wood)); }],
+  ['強く押した酒', 'いちばん強く押した時に出た酒は、雑味や苦味、香りの劣化を指摘された、という報告がある。', '日本醸造協会誌 115(12) 2020 p.774', (b, c) => { b.shape(() => c.roundRect(-28, -18, 34, 38, 15), K.water); b.shape(() => c.roundRect(10, -22, 12, 46, 4), K.white); b.line(() => { c.moveTo(-20, 1); c.lineTo(-3, 1); c.moveTo(-10, -7); c.lineTo(-2, 1); c.lineTo(-10, 9); }, 4); }],
+]);
+
+// ===== 結末と次の頁 =====
+const u = new URLSearchParams(location.search), nama = u.get('fin') === 'nama';
+const GRADE = {daiginjo:'純米大吟醸', ginjo:'純米吟醸', junmai:'純米酒'};
+const RICE = {yamada:'山田錦', gohyaku:'五百万石', miyama:'美山錦', omachi:'雄町'}, rice = Object.hasOwn(RICE, u.get('rice')) ? RICE[u.get('rice')] : '';
+const name = !rice ? '' : [u.get('moto') === 'kimoto' ? '生酛' : '', rice, Object.hasOwn(GRADE, u.get('polish')) ? GRADE[u.get('polish')] : '', nama ? '無濾過生原酒' : ''].filter(Boolean).map(w => `<span style="white-space:nowrap">${w}</span>`).join(' ');
+$('rcta').innerHTML = `<a class="btn" href="${rice ? 'brew.html' : 'index.html'}">${rice ? '配合から、もう一本' : '仕組みへ戻る'}</a>`;
+$('more').addEventListener('toggle', () => pk.redraw());
+// ===== 3つの搾り方の切り替え =====
+const tail = nama ? 'このあと、ろ過も火入れもせず、搾ったままの酒として瓶に詰める。' : 'このあと、ろ過や火入れをし、水を加えて濃さを整えて、瓶に詰める。';
+const HOW = {
+  fune: {draw: drawFune, sec: 36, keys: [KEY.bag], fmt: p => Math.floor(hOf(p) + 1e-6) + '時間目', ev: EV.map(e => ({...e, t: pOf(e.t)})), title: 'お酒と酒粕に分かれた', text: '大吟醸などによく使われる搾り方。' + tail,
+    alt: '槽しぼりの絵。木の槽の中に、醪を入れた袋が積んである。出てきたお酒は、下の3つの器に、あらばしり、中取り、責めの順に分けて受ける。途中から上に板がのり、袋を押す。最後に左に酒粕が残る'},
+  tsuri: {draw: drawTsuri, sec: 28, keys: [KEY.tsuri], fmt: p => { let n = ''; for (const [t, x] of ST) if (p >= t - 1e-6) n = x; return n; }, ev: EV2, title: 'しずくの酒がとれた', text: '鑑評会に出す大吟醸などに使われる搾り方。取れる量は少なめ。' + tail,
+    alt: '袋吊りの絵。醪を入れた4つの袋が、横木からつるしてある。落ちるしずくを、下の3本の斗瓶に順番に受ける。袋はだんだん細くなり、最後に片づける'},
+  kikai: {draw: drawKikai, sec: 30, keys: [KEY.moromi, KEY.air], fmt: p => Math.floor(map3(p, 0, 1) + 1e-6) + '時間目', ev: EV3.map(e => ({...e, t: map3(e.t, 1, 0)})), title: 'お酒と酒粕に分かれた', text: 'いま最も広く使われている搾り方。' + tail,
+    alt: '圧搾機の断面の絵。縦の板が並び、その間に醪が入る。空気の袋がふくらんで醪を押し、布を通ったお酒が下の器にたまる。最後に、板の間から酒粕がはがれる'},
+};
+let how = 'fune';
+const pk = Kura.peek({ canvas: $('cv'), unit: '時間', draw: (...a) => HOW[how].draw(...a), interp: (a, b, f) => ({t: mix(a.t, b.t, f)}), list: $('list'), end: $('end'), aspect: 16 / 11, seconds: 36, captionHold: 5, fmt: p => HOW[how].fmt(p) });
+document.querySelector('.pk-seek').setAttribute('aria-label', '再生の位置');
+function show(v, play){
+  how = v; const h = HOW[v];
+  document.querySelectorAll('.seg.how button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v ? 'true' : 'false'));
+  document.querySelectorAll('[data-how]').forEach(e => { e.hidden = e.dataset.how !== v; });   // くわしい欄も、選んだ搾り方の物だけを出す
+  $('cv').setAttribute('aria-label', h.alt); Ehon.keys($('keys'), h.keys);
+  pk.load({t: [0, 100], s: [{t: 0}, {t: 100}]}, h.ev, {kind: 'ok', title: h.title, name, text: h.text}, {play, seconds: h.sec});
+}
+document.querySelectorAll('.seg.how').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b || b.dataset.v === how) return; const y = g.getBoundingClientRect().top; show(b.dataset.v, g.id === 'howSeg'); window.scrollBy({top: g.getBoundingClientRect().top - y, behavior: 'instant'}); }));   // 押したボタンの位置を動かさない。   // 絵を頭から動かすのは、絵の上のボタンだけ
+show('fune', false);
+})();
+</script>
+</body>
+</html>

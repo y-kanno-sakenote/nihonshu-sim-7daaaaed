@@ -75,6 +75,7 @@
 <nav class="road" id="road" data-here="play" aria-label="造りの道のり"></nav>
 <script src="shared.js"></script>
 <script src="ehon.js"></script>
+<script src="refs.js"></script>
 
 <main class="wrap">
   <header>
@@ -503,10 +504,9 @@ function interp(a,b,f){
 }
 
 // ===== 次の頁 =====
-// 醪は道の終わり。旧頁の結果画面と同じ行き先（配合から来た時は brew、そうでなければ koji）。
+// 配合や前の工程の値は、そのまま搾りの頁へ渡す
 (function setNext(){
-  const via=Kura.has('rice');
-  $('rcta').innerHTML=`<a class="btn" href="${via?'brew.html':'koji.html'}">${via?'配合から、もう一本':'新しい米で、もう一本'}</a>`;
+  $('rcta').innerHTML=`<a class="btn" href="press.html${location.search.replace(/[&"<>]/g,m=>'&#'+m.charCodeAt(0)+';')}">搾りへ進む</a>`;
 })();
 
 // ===== 主役の絵：タンクの中（部品と画風は ehon.js。個数と高さは模型の値から。漂う麹菌だけは模型に値が無いので、米の残りに合わせて減らす）=====
@@ -679,7 +679,7 @@ const pk=Kura.peek({
   canvas:$('cv'), unit:'日', draw, interp,
   list:$('list'), end:$('end'), presets:$('ex'),
   onPick:key=>{ const p=PRESETS[key]; peakEl.value=p.peak; showPeak(p.peak); build(p.peak, p.press, true); },
-  onReveal:()=>{ renderSpec(); Kura.roadTo('press'); },
+  onReveal:()=>renderSpec(),
   aspect:16/11, seconds:40, captionHold:1.6,
 });
 // 配合で選んだ発酵温度（?temp=low|high）→ つまみの初期値。低温＝12℃（酒造講本 p.112 の低温の醪 12〜13℃）、高温＝16.5℃（日本酒の基 2.製法 p.29 の濃醇な酒 15〜18℃）

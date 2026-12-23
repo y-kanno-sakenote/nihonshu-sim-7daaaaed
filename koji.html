@@ -76,6 +76,7 @@
 <nav class="road" id="road" data-here="koji" aria-label="造りの道のり"></nav>
 <script src="shared.js"></script>
 <script src="ehon.js"></script>
+<script src="refs.js"></script>
 
 <main class="wrap">
   <header>
@@ -397,21 +398,50 @@ function interp(a, b, f){
 const {cl:c01, mix, sm, K:C, TAU} = Ehon;
 let st = {};
 function ease(key, to, k){ if (st[key] == null || k >= 1) st[key] = to; else st[key] += (to - st[key]) * k; return st[key]; }
+// 盛りまでの、蒸米の山。はじめは固まり。切返しで端から大きくすくい上げ、上下を返しながらほぐす
+const KIRI = 3, gi0 = g => c01(g * 1.3), turn = u => u > 0 && u < 1 ? sm(0, 1, u) * TAU : 0;
+const pileUp = (rows, dx, dy, j) => rows.flatMap((n, r) => Array.from({length: n}, (_, i) => { const e = Math.sin(i * 12.9 + r * 78.2) * j; return [(i - (n - 1) / 2) * dx + (r % 2 ? 6 : 0) + e * dx, -24 - r * dy + Math.sin(i * 7.7 + r * 3.1) * j * 16, Math.sin(i * 5.3 + r * 9.1) * (.25 + j)]; }));
+const PA = pileUp([9, 8, 7, 5, 3], 47, 37, .05), PB = pileUp([10, 9, 8, 5], 53, 42, .22);
+// 行き先：いちばん近い列の、上下を入れ替えた所
+const GO = (() => { const free = PB.map((_, i) => i), out = []; PA.map((p, i) => i).sort((a, z) => PA[z][1] - PA[a][1]).forEach(i => { const w = -24 - 126 - PA[i][1] - 24; let k = 0, best = 1e9; free.forEach((q, j) => { const d = Math.abs(PB[q][0] - PA[i][0] * 1.15) + Math.abs(PB[q][1] - w) * .8; if (d < best) { best = d; k = j; } }); out[i] = free.splice(k, 1)[0]; }); return out; })();
+function heap(c, b, x0, x1, y1, kt, tn, bx, n, step, g, t, hot){
+  const m = (x0 + x1) / 2, sc = Math.min(1, (x1 - x0) / 545), run = kt / KIRI, whole = 1 - sm(0, .5, kt), al = 1 - sm(.15, .7, bx);
+  if (al <= .01) return;
+  c.save(); c.globalAlpha = al; c.translate(m, y1 - 6 + bx * 30); c.scale(sc, sc);
+  // 固まり：ひと続きのかたい山
+  if (whole > .01) { c.globalAlpha = al * whole; b.shape(() => { c.moveTo(-252, 0); c.bezierCurveTo(-262, -70, -190, -120, -140, -160); c.bezierCurveTo(-90, -218, 90, -218, 140, -160); c.bezierCurveTo(190, -120, 262, -70, 252, 0); c.closePath(); }, '#ead9b4', 5); c.globalAlpha = al; }
+  const G = PA.map((p, i) => { const q = PB[GO[i]], th = c01((tn - (p[0] + 230) / 460 * .5) / .7), hop = tn < 0 ? 0 : Math.sin(Math.PI * th) * (18 + p[1] * -.22),   // 手入れ：山のまま、上の米ほど大きく跳ねる
+      u = c01((run - (p[0] + 230) / 460 * .7) / .3), e = sm(0, 1, u), up = Math.sin(Math.PI * u), hi = 88 + 44 * Math.abs(Math.sin(i * 4.1));
+    return {i, u, x: mix(p[0], q[0], e) + up * 34 * Math.sin(i * 2.3), y: mix(p[1], q[1], e) - up * hi - hop, r: mix(p[2], q[2], e) + e * TAU * (i % 2 ? 1 : -1), z: up}; });
+  // 舞い上がっている粒は手前に描く
+  G.sort((a, z) => (a.z > .05) - (z.z > .05) || a.y - z.y).forEach(o => b.at(o.x, o.y, .66 * (1 + .12 * o.z), o.r, () => {
+    b.rice(41, 26, hot > .01 ? Ehon.hex(C.kome, '#e98b76', hot) : C.kome);
+    [0, 1, 2].forEach(j => { const q = b.even(41, 26, (j * 3 + .5 + o.i % 3) % 8 / 8), z = c01((g - .16 - j * .2 - o.i % 7 * .05) / .5); if (z > .15) b.moko(Math.cos(q) * 41, Math.sin(q) * 26, 14 * z, t * .6 + j, 4); });
+  }));
+  // 木べら：左から右へ、すくっては返す
+  if (run > -.04 && run < 1.02) { const q = c01(run / .8), dig = Math.sin(q * Math.PI * 6), X = mix(-265, 215, q), Y = -88 - 34 * dig;
+    c.globalAlpha = al * sm(-.04, .04, run) * (1 - sm(.86, 1, run)); c.save(); c.translate(X, Y); c.rotate(.42 - .5 * dig);
+    b.shape(() => c.roundRect(-190, -7, 170, 14, 6), C.wood); b.shape(() => { c.moveTo(-26, -13); c.lineTo(8, -31); c.lineTo(76, -26); c.quadraticCurveTo(88, 0, 76, 26); c.lineTo(8, 31); c.lineTo(-26, 13); c.closePath(); }, C.wood); c.restore(); }
+  c.restore(); c.globalAlpha = 1;
+}
 function draw(c, W, H, s, now, info){
   if (info.fresh) st = {};
   const still = info.still, k = still ? 1 : Math.min(1, info.dt * 6), t = now / 1000;
+  const opH = n => SCRIPT[preset][target].find(o => o.k === n).h, kt = info.t - opH('kiri');   // 切返しからの時間
   const g = c01(s.growth / 100), sw = res.style === 'sou' ? 1 : 0,   // 型は最後に決まる物で描く（途中で玉が減って見えないように）
         bx = ease('bx', info.t >= SCRIPT[preset][target].find(o => o.k === 'mori').h ? 1 : 0, k),   // 盛りで箱に小分けする
          hk = c01((s.temp - 34) / 8),
-        hot = ease('hot', s.temp > 42 ? 1 : 0, k), ck = ease('ck', s.cloth ? 1 : 0, k);
-  const since = info.t - s.lastTen, hopOn = !still && since >= 0 && since < .6;   // 手入れの直後は粒が跳ねる（時刻は模型の時間）
+        hot = ease('hot', s.temp > 42 ? 1 : 0, k), ck = ease('ck', s.cloth && !(info.t >= opH('kiri') - 1.5 && kt < KIRI + .2) ? 1 : 0, k);   // 切返しの間は布をめくる
+  const since = info.t - s.lastTen, hopOn = !still && since >= 0 && since < .8 + 4.2 * .12 * Math.max(1, W / H);   // 手入れの直後は粒が跳ねる（時刻は模型の時間）
   Ehon.stage(c, W, H, 480, true, [.42, 250, 205], (b, w, px) => {
     const x0 = 40, x1 = w - 122, y1 = 442, n = Math.max(3, Math.floor((x1 - x0 - 16) / 144)), step = (x1 - x0 - 16) / n;
     if (hk > .02) { const m = Math.round((x1 - x0) / 105); for (let i = 0; i < m; i++) b.curl(x0 + (x1 - x0) * (i + .5) / m, 146, 26 + 56 * hk, t + i * 1.7, hot > .5 ? '#ff7a62' : C.warm, 3 + 3 * hk); }   // 熱の筋
-    for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) {
-      const id = r * 5 + i, ord = id * 7 % 10 / 10, gi = c01(g * 1.3 - ord * .3), hp = since / .45 - i * .04,
-            hop = hopOn && hp > 0 && hp < 1 ? Math.sin(Math.PI * hp) * 20 : 0, a = 54, bb = 33;
-      b.at(x0 + 8 + step * (i + .5), 262 + r * 110 - hop, 1, (id * 5 % 7 - 3) * .05, () => {
+    if (bx < .98) heap(c, b, x0, x1, y1, still ? (kt >= 0 ? KIRI : -1) : kt, hopOn && Math.abs(s.lastTen - opH('kiri')) > .1 ? since : -1, bx, n, step, gi0(g), t, hot);
+    if (bx > .3) for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) {
+      const id = r * 5 + i, ord = id * 7 % 10 / 10, gi = c01(g * 1.3 - ord * .3), hp = since / .8 - i * .12,
+            hop = hopOn && hp > 0 && hp < 1 ? Math.sin(Math.PI * hp) * 46 : 0, a = 54, bb = 33;
+      const bu = sm(.3, 1, c01(bx * 1.25 - ord * .25)); if (bu < .02) continue;   // 盛り：山の米が箱へ下りてくる
+      b.at(x0 + 8 + step * (i + .5), 262 + r * 110 - hop - (1 - bu) * 90, mix(.62, 1, bu), (id * 5 % 7 - 3) * .05 + (hopOn ? turn(hp) : 0), () => {
         b.rice(a, bb, hot > .01 ? Ehon.hex(C.kome, '#e98b76', hot) : C.kome);
         for (let j = 0; j < 8; j++) {
           const main = j % 3 === 0, z = main ? 1 : sw;                         // 総破精＝8つでぐるり／突き破精＝3つだけ、中へ白く食い込む
