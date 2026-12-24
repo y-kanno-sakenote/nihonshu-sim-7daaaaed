@@ -246,13 +246,14 @@ const RICE = {yamada:'山田錦', gohyaku:'五百万石', miyama:'美山錦', om
 if (rice) { $('prior').hidden = false; $('prior').innerHTML = `<b>選んだ米</b>：${rice}（絵は、どの米でも同じ）`; }
 const fixed = !!(rice && Object.hasOwn(POL, u.get('polish')));   // 配合で決めて来た時は、選び直させない（途中で酒の名前が変わらないように）
 $('polSeg').hidden = fixed;
+const k0 = Kura.kept(); if (!fixed && k0 && Object.hasOwn(POL, k0.pol)) pol = k0.pol;
 function mark(){
   $('polSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === pol ? 'true' : 'false'));
   $('polNote').textContent = (fixed ? `${POL[pol]}%：` : '') + `けずったあとに、玄米の${POL[pol]}%が残る` + (fixed ? '' : '（この頁の絵だけに効く）');
   const s = new URLSearchParams(location.search).toString(); $('rcta').innerHTML = `<a class="btn" href="koji.html${s ? '?' + s.replace(/&/g, '&amp;') : ''}">麹へ進む</a>`;
 }
 const load = play => pk.load({t: [0, 100], s: [{t: 0}, {t: 100}]}, EV, {kind: 'ok', title: '蒸米ができた', text: '一部は麹になり、ほかは蒸したまま仕込みに使う。'}, {play});
-$('polSeg').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b || b.dataset.v === pol) return; pol = b.dataset.v; mark(); load(true); });
+$('polSeg').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b || b.dataset.v === pol) return; pol = b.dataset.v; Kura.keep({pol}); mark(); load(true); });
 $('more').addEventListener('toggle', () => pk.redraw());
 const pk = Kura.peek({ canvas: $('cv'), draw, interp: (a, b, f) => ({t: mix(a.t, b.t, f)}), list: $('list'), end: $('end'), aspect: 16 / 11, seconds: 36, captionHold: 5, fmt: p => { let n = ''; for (const [t, x] of ST) if (p >= t - 1e-6) n = x; return n; } });
 document.querySelector('.pk-seek').setAttribute('aria-label', '再生の位置');

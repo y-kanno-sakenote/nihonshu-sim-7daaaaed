@@ -443,8 +443,8 @@ function show(v, play){
   pk.load({t: [0, 100], s: [{t: 0}, {t: 100}]}, h.ev, {kind: 'ok', title: h.title, name: Mine.ok ? '' : name, text: Mine.ok ? tail : h.text}, {play, seconds: h.sec});
   setNext(); Mine.say({fune: '槽（ふね）', tsuri: '袋吊り', kikai: '圧搾機'}[v] + 'で搾る。搾り方は、ここで選ぶ');
 }
-document.querySelectorAll('.seg.how').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b || b.dataset.v === how) return; const y = g.getBoundingClientRect().top; show(b.dataset.v, g.id === 'howSeg'); window.scrollBy({top: g.getBoundingClientRect().top - y, behavior: 'instant'}); }));   // 押したボタンの位置を動かさない。   // 絵を頭から動かすのは、絵の上のボタンだけ
-show('fune', false);
+document.querySelectorAll('.seg.how').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b || b.dataset.v === how) return; const y = g.getBoundingClientRect().top; show(b.dataset.v, g.id === 'howSeg'); Kura.keep({how: b.dataset.v}); window.scrollBy({top: g.getBoundingClientRect().top - y, behavior: 'instant'}); }));   // 押したボタンの位置を動かさない。   // 絵を頭から動かすのは、絵の上のボタンだけ
+const k0 = Kura.kept(); show(k0 && Object.hasOwn(HOW, k0.how) ? k0.how : 'fune', false);
 })();
 </script>
 </body>

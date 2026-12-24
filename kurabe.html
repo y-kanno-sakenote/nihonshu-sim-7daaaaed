@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ワイン・ビール・日本酒は、何がちがう？</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px;margin:0 auto;padding:1rem 1rem 3rem}
+  header h1{font-size:clamp(1.25rem,5.2vw,1.8rem);font-weight:900;letter-spacing:.02em;line-height:1.35}
+  header p{color:var(--ink-dim);font-size:.88rem;margin:.3rem 0 .7rem}
+  h1 span,.nb{display:inline-block}
+  .pk-ex{margin-top:.8rem}
+  .ty{display:grid;grid-template-columns:4em 1fr;gap:.2rem .6rem;padding:.5rem 0;border-top:1px solid var(--line,#d9cfbb)} .ty:first-child{border-top:0} .ty small{display:inline-block;font-size:.8em;color:var(--ink-dim)}
+  .see{display:inline-flex;align-items:center;min-height:44px;margin-top:.6rem;font-size:.86rem;font-weight:700;color:var(--main);text-underline-offset:3px}
+  .foot{margin-top:.6rem;font-size:.74rem;color:var(--ink-dim);line-height:1.75}
+</style>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="road" id="road" data-here="log" aria-label="造りの道のり"></nav>
+<script src="shared.js"></script>
+<script src="ehon.js"></script>
+<script src="refs.js"></script>
+<main class="wrap">
+  <header>
+    <h1><span>ワイン・ビール・日本酒は、</span><span>何がちがう？</span></h1>
+    <p><span class="nb">酵母が食べる糖を、</span><span class="nb">いつ用意するかが</span><span class="nb">ちがう。</span></p>
+  </header>
+  <div class="pk light"><canvas id="cv" role="img"></canvas></div>
+  <div class="keys" id="keys"></div>
+  <div class="pk-ex" id="ex" role="group" aria-label="見比べる条件">
+    <button type="button" data-p="real">ふつうに造る</button>
+    <button type="button" data-p="none">麹と麦芽を使わない</button>
+  </div>
+  <div class="pk-end" id="end"></div>
+  <a class="see" href="heiko.html">日本酒の原酒は、なぜ20%近くになる？</a>
+  <p class="foot">絵は順番を見せる見本で、日数や量は実際とちがいます。器は、見分けやすい形にした例です（ワインは、多くはタンクで造ります）。ワインは白、日本酒は水を加える前の原酒です（ふだん飲むのは15%前後）。度数の差には、酵母の強さなど、ほかの理由もあります。<br>出典：『日本酒の基』四版 製法 p.3-5／『清酒製造技術』増補改訂第3版 p.230／国税庁こうじ菌調査報告 p.24／日本醸造協会誌 95(10) 2000 p.736、94(12) 1999 p.956</p>
+</main>
+<script>
+(function () {
+'use strict';
+const { cl, mix, sm, K, TAU } = Ehon, $ = id => document.getElementById(id);
+const GRAPE = '#bccf7c', MALT = '#dcb068';
+// 進み具合 p＝0〜100 の見本の値。s=糖、a=アルコール%（終わりの値だけが資料の数字）、r=でんぷんの残り、m=糖をつくる働き、f=発酵の勢い、y=酵母が入ったか
+const bump = (p, a, b, c, d) => sm(a, b, p) * (1 - sm(c, d, p));
+const REAL = {
+  wine: p => ({ s: 7 * (1 - .97 * sm(8, 92, p)), a: 12 * sm(8, 94, p), r: 0, m: 0, f: bump(p, 6, 26, 66, 95), y: 1 }),
+  beer: p => ({ s: 4 * sm(6, 38, p) * (1 - .85 * sm(55, 93, p)), a: 5 * sm(55, 95, p), r: 1 - sm(5, 38, p), m: bump(p, 3, 6, 37, 40), f: bump(p, 53, 64, 78, 96), y: sm(49, 54, p) }),
+  sake: p => ({ s: 2.6 * sm(3, 14, p) * (1 - .6 * sm(84, 98, p)), a: 18 * sm(8, 96, p), r: 1 - .85 * sm(4, 90, p), m: bump(p, 2, 6, 88, 95), f: bump(p, 7, 28, 68, 96), y: 1 }),
+};
+const idle = y => p => ({ s: 0, a: 0, r: 1, m: 0, f: 0, y: y(p) });
+const NONE = { wine: REAL.wine, beer: idle(p => sm(49, 54, p)), sake: idle(() => 1) };
+// 帯：[糖をつくる, 発酵] の始まりと終わり（進み具合）。ワインは、糖が左端にはじめからある
+const SEG = { wine: [null, [8, 92]], beer: [[4, 38], [54, 93]], sake: [[4, 90], [9, 93]] };
+let mode = 'real', st = {};
+// 出番（再生の位置 0〜100 のどこで動くか）。1つずつ前へ出て、最後に3つ並ぶ
+const TURN = { wine: [6, 25], beer: [28, 63], sake: [65, 92] };
+// 出番の中の進み具合 0〜100。ビールは、釜からタンクへ移す所（40〜49）をゆっくり見せる
+const prog = (id, q) => { const g = TURN[id], u = cl((q - g[0]) / (g[1] - g[0])); return id !== 'beer' || mode === 'none' ? u * 100 : u < .32 ? u / .32 * 40 : u < .64 ? 40 + (u - .32) / .32 * 9 : 49 + (u - .64) / .36 * 51; };
+// 置き場：横3×縦5の升目（0〜14）
+const LANE = [
+  { id: 'wine', name: 'ワイン', end: 12, y: [4, 9], s: [0, 7, 11, 5, 13, 3, 14], a: [12, 8, 1, 6], k: [] },
+  { id: 'beer', name: 'ビール', end: 5, y: [3, 8], s: [1, 10, 9, 4], a: [2, 13], k: [] },
+  { id: 'sake', name: '日本酒', end: 18, y: [4, 9], s: [6, 5, 0], a: [12, 14, 1, 7, 3, 11], k: [8, 10] },
+];
+const glassy = (b, c, path, y0, y1, col) => { b.shape(path, K.white); c.save(); c.beginPath(); path(); c.clip(); c.fillStyle = col; c.fillRect(-50, y0, 100, y1 - y0); c.restore(); b.line(path, 4); };
+const CUP = {   // できあがりの飲み物
+  wine: (b, c) => { b.line(() => { c.moveTo(0, 8); c.lineTo(0, 30); c.moveTo(-15, 31); c.lineTo(15, 31); }, 4.5); glassy(b, c, () => { c.moveTo(-17, -31); c.bezierCurveTo(-24, -4, -14, 10, 0, 10); c.bezierCurveTo(14, 10, 24, -4, 17, -31); c.closePath(); }, -14, 12, '#dfe39a'); },
+  beer: (b, c) => { b.line(() => c.arc(21, 3, 13, -1.4, 1.4), 5); glassy(b, c, () => c.roundRect(-22, -20, 42, 51, 6), -12, 32, '#f0bf5a'); b.cloud([[-17, -20, 9], [-3, -25, 11], [12, -20, 10]], K.white, true); },
+  sake: (b, c) => { b.shape(() => { c.moveTo(-32, -8); c.bezierCurveTo(-30, 14, -18, 22, -13, 24); c.lineTo(13, 24); c.bezierCurveTo(18, 22, 30, 14, 32, -8); c.closePath(); }, K.white, 4); b.shape(() => c.ellipse(0, -8, 32, 13, 0, 0, TAU), K.white, 4); b.line(() => c.ellipse(0, -5, 17, 6.5, 0, 0, TAU), 4); c.fillStyle = '#1f4e79'; c.beginPath(); c.ellipse(0, -5, 6.5, 2.8, 0, 0, TAU); c.fill(); },   // 蛇の目の猪口
+};
+const grape = (b, c, r) => { b.line(() => { c.moveTo(0, -r * 1.5); c.lineTo(r * .5, -r * 2.5); }, 4); [[-1, -.9], [1, -.9], [0, -.8], [-.55, .7], [.55, .7], [0, 2.1]].forEach(q => b.at(q[0] * r, q[1] * r, 1, 0, () => b.shape(() => c.arc(0, 0, r, 0, TAU), GRAPE, 3.5))); };
+const barley = (b, c, a, sprout) => { if (sprout) b.line(() => { c.moveTo(a * .8, 0); c.bezierCurveTo(a * 1.5, 0, a * 1.1, -a * .7, a * 1.6, -a * .8); }, 5, '#5f9e55'); b.shape(() => { c.moveTo(-a, 0); c.bezierCurveTo(-a * .8, -a * .72, a * .55, -a * .78, a, 0); c.bezierCurveTo(a * .55, a * .78, -a * .8, a * .72, -a, 0); c.closePath(); }, MALT); };
+// 器（底のまん中が原点・上がマイナス）。S＝液面、B＝粒を置く下の限り、hw＝高さごとの半分の幅、col＝ふちの色
+const VES = {
+  barrel: { S: -272, B: -40, col: '#d9b27c', hw: () => 118, path: c => { c.moveTo(-104, -352); c.quadraticCurveTo(-172, -178, -104, -6); c.lineTo(104, -6); c.quadraticCurveTo(172, -178, 104, -352); c.closePath(); } },
+  kettle: { S: -212, B: -34, col: '#d98f5c', hw: () => 116, path: c => { c.moveTo(-134, -232); c.lineTo(-134, -86); c.quadraticCurveTo(-134, -6, -48, -6); c.lineTo(48, -6); c.quadraticCurveTo(134, -6, 134, -86); c.lineTo(134, -232); c.quadraticCurveTo(124, -300, 16, -314); c.lineTo(16, -384); c.lineTo(-16, -384); c.lineTo(-16, -314); c.quadraticCurveTo(-124, -300, -134, -232); c.closePath(); } },
+  steel: { S: -270, B: -58, col: '#b9c8d2', hw: y => y < -118 ? 92 : mix(20, 92, (y + 6) / -112), path: c => { c.moveTo(-104, -330); c.quadraticCurveTo(-104, -368, -62, -368); c.lineTo(62, -368); c.quadraticCurveTo(104, -368, 104, -330); c.lineTo(104, -118); c.lineTo(22, -6); c.lineTo(-22, -6); c.lineTo(-104, -118); c.closePath(); } },
+  tank: { S: -262, B: -34, col: '#9fc4cf', open: true, hw: () => 122, path: c => { c.moveTo(-138, -392); c.lineTo(-138, -56); c.quadraticCurveTo(-138, -6, -88, -6); c.lineTo(88, -6); c.quadraticCurveTo(138, -6, 138, -56); c.lineTo(138, -392); } },
+};
+// 器と中身を1つ描く
+function vessel(c, b, V, o, p, v, none, k, t, tag, lv = 1) {   // lv＝液の量（0＝空）。粒の置き場は満タンの時のまま、液から出た粒だけ消す
+  const wine = o.id === 'wine', beer = o.id === 'beer', S0 = V.S, S = mix(8, S0, lv), sl = (key, n, x) => Ehon.slots(st, o.id + tag + key, n, x, k);
+  c.save(); c.beginPath(); V.path(c); if (!V.open) c.fillStyle = K.air; else { c.globalAlpha = .55; c.fillStyle = K.air; } c.fill(); c.globalAlpha = 1; c.clip();
+  const fh = v.f * (wine ? 30 : beer ? 32 : 54), wob = 2 + 5 * Math.max(v.f, v.boil || 0);
+  b.foam(t + 3, fh * 1.25, -140, 140, 6, S - 4, 40, false, 1.3);
+  b.wave(-150, 150, S, wob, t, 20, wine ? '#e9ebc0' : beer ? Ehon.hex('#ece6d2', '#f0cf86', none ? 0 : sm(6, 40, p)) : Ehon.hex(K.liq0, '#ece2c0', cl(v.a / 14)));
+  if (V === VES.barrel) { c.globalAlpha = .28; [-296, -62].forEach(y => b.line(() => { c.moveTo(-150, y); c.quadraticCurveTo(0, y + 14, 150, y); }, 7)); c.globalAlpha = 1; }   // たがを横まで通す
+  const step = (V.B - S0 - 62) / 4, xy = (q, sp) => { const y = S0 + 40 + (q / 3 | 0) * step + (q % 3 === 1 ? 10 : 0); return [((q % 3) - 1) * V.hw(y) * .64 + ((q / 3 | 0) % 2 ? 9 : -9) + Math.sin(t * .8 * sp + q * 2.1) * 6 * sp, y + Math.cos(t * .7 * sp + q * 1.6) * 5 * sp]; };
+  const put = (q, z, r, sp, f) => { const a = xy(q, sp); b.at(a[0], a[1], z * (lv < 1 ? sm(S + 4, S + 30, a[1]) : 1), r, f); };
+  const nb = Math.round(Math.max(v.f, v.boil || 0) * 6);
+  for (let i = 0; i < nb; i++) { const u = (i * .37 % 1 + t * (.14 + .2 * v.f + .4 * (v.boil || 0))) % 1, y = mix(-50, S + 8, u); b.at(V.hw(y) * .85 * (((i * .618 + .1) % 1) * 2 - 1), y, Math.min(1, u * 6) * (1 - sm(.92, 1, u)), 0, () => b.bub(8 + i % 3 * 3)); }
+  if (!wine && V !== VES.steel) sl('r', 9, v.r * 9).forEach((z, i) => { const up = i >= 5, w = up ? 4 : 5; b.at((Ehon.spread(up ? i - 5 : i, w) + .5 - w / 2) * 47, (up ? -56 : -27) + (i * 7 % 5 - 2) * 2, z, (i * 37 % 11 - 5) * .07, () => beer ? barley(b, c, 25, !none) : b.rice(24, 15)); });
+  if (!none) sl('k', o.k.length, o.k.length).forEach((z, i) => put(o.k[i], z, 0, 1, () => b.moko(0, 0, 27, t * 1.4 + i)));
+  sl('s', o.s.length, v.s).forEach((z, i) => put(o.s[i], z, i + t * .25 * (i % 2 ? 1 : -1), 1, () => b.sugar(15)));
+  sl('a', o.a.length, v.a / 3).forEach((z, i) => put(o.a[i], z, Math.sin(t + i) * .09, 1, () => b.drop(.9)));
+  // 麦芽・麹から糖が飛び出す
+  if (v.m > .3) for (let i = 0; i < (beer ? 2 : 3); i++) { const u = (t * .32 + i * (beer ? .5 : .333)) % 1, f = beer ? [(i - .5) * 130, -50] : xy(o.k[i % 2], 1), pop = 1 + Math.sin(cl(u / .3) * Math.PI) * .45;
+    if (u < .3) { c.save(); c.globalAlpha = 1 - u / .3; b.line(() => { for (let j = 0; j < 5; j++) { const q = -2.7 + j * .56, d = 24 + u * 60; c.moveTo(f[0] + Math.cos(q) * d, f[1] + Math.sin(q) * d); c.lineTo(f[0] + Math.cos(q) * (d + 11), f[1] + Math.sin(q) * (d + 11)); } }, 4, '#d99512'); c.restore(); }
+    b.at(f[0] + Math.sin(u * 5 + i * 2) * 14 * u, f[1] - (beer ? 130 : 80) * u, Math.min(1, u * 6) * pop * (1 - sm(.8, 1, u)), t * .8 + i, () => b.sugar(15)); }
+  // 酵母：糖があれば食べて弾む。なければ、傾いてじっとしている
+  if (v.y > .02) o.y.forEach((q, i) => { const a = xy(q, none ? .4 : 1), u = (t / 2.8 + i * .27) % 1, go = v.f > .08; let sx = 1, sy = 1; const y = mix(S - 70, a[1], sm(0, 1, v.y));
+    if (go && u > .42 && u < .78) { const w = (u - .42) / .36, z = Math.sin(w * Math.PI * 3) * (1 - w) * .16; sx += z; sy -= z; }
+    b.at(a[0], y, [sx, sy], none ? .45 + Math.sin(t * .5 + i) * .05 : Math.sin(t * .6 + i) * .14, () => b.yeast(25));
+    if (go && u < .46) { const w = u / .44, g = w * w * (3 - 2 * w), d = i % 2 ? 1 : -1; b.at(mix(a[0] + d * 60, a[0], g), mix(y + 28, y, g) - Math.sin(g * Math.PI) * 14, Math.min(1, w * 5) * (1 - sm(.86, 1, w)), g * 3, () => b.sugar(14)); } });
+  b.waveLine(-150, 150, S, wob, t); b.foam(t, fh, -140, 140, 7, S + 4, 38, true, 0);
+  c.restore();
+  if (V === VES.kettle && !none && v.m + (v.boil || 0) > .2) for (let i = 0; i < 2; i++) b.curl((i - .5) * 26, -392, 28, t + i * 1.7, '#8fb0c4', 6);   // 湯気
+  b.line(() => V.path(c), 19); b.line(() => V.path(c), 10, V.col);
+  if (V === VES.barrel) [-296, -62].forEach(y => { const f = (y + 352) / 346, x = 104 + 136 * f * (1 - f) + 2; [-1, 1].forEach(d => b.line(() => { c.moveTo(d * (x - 12), y); c.lineTo(d * (x + 12), y); }, 11)); });   // たが
+  if (V === VES.kettle) b.line(() => { c.moveTo(-130, -238); c.quadraticCurveTo(0, -218, 130, -238); }, 5);   // ふたの合わせ目
+  if (V === VES.steel) b.line(() => { c.moveTo(-108, -124); c.lineTo(-108, 0); c.moveTo(108, -124); c.lineTo(108, 0); }, 7);   // 脚
+}
+// ビールの2つの器：釜で糖をつくり、横に出したタンクへ管で液を移す。空いた釜は引っ込み、タンクが前へ出る
+function brew2(c, b, o, p, v, none, k, t) {
+  const u = none ? 0 : cl((p - 40) / 9), split = sm(0, .2, u), dry = { ...v, y: 0 }, pour = cl((u - .27) / .47), out = sm(.8, 1, u), pipe = sm(.14, .24, u) * (1 - sm(.76, .82, u)), z = .52;
+  const put = (V, x, s, tag, lv) => { if (s < .08) return; c.save(); c.translate(x, 0); c.scale(s, s); vessel(c, b, V, o, p, V === VES.kettle && !none ? dry : v, none, k, t, tag, lv); c.restore(); };
+  if (pipe > .01) {
+    const P = [[-20, -34], [10, -34], [10, -216], [84, -216], [84, -176]], L = [30, 182, 74, 40], all = 326;
+    const path = () => { c.moveTo(...P[0]); c.arcTo(...P[1], ...P[2], 14); c.arcTo(...P[2], ...P[3], 18); c.arcTo(...P[3], ...P[4], 18); c.lineTo(...P[4]); };
+    c.save(); c.setLineDash([330 * pipe, 999]); b.line(path, 25); b.line(path, 16, K.air); c.setLineDash([]);   // 管は、釜からタンクへ伸びてつながる
+    if (pour > 0 && pour < 1) { b.line(path, 16, '#f0cf86');
+      for (let i = 0; i < 4; i++) { let d = ((t * .55 + i / 4) % 1) * all, n = 0; while (n < 3 && d > L[n]) d -= L[n++]; const f = d / L[n]; b.at(mix(P[n][0], P[n + 1][0], f), mix(P[n][1], P[n + 1][1], f), 1, t + i, () => b.sugar(7)); } }
+    c.restore();
+  }
+  put(VES.kettle, -73 * split, mix(1, z, split) * (1 - out), 'a', 1 - pour);
+  if (pour > 0 && pour < 1) { c.save(); c.translate(84, 0); b.line(() => { c.moveTo(0, -172); c.lineTo(0, Math.min(-12, mix(8, VES.steel.S, pour) * z)); }, 12, '#f0cf86'); c.restore(); }
+  put(VES.steel, 84 * (1 - out), mix(z * split, 1, out), 'b', pour);
+}
+// 上の段：名前と2本の帯。場所は動かさない
+function head(c, b, m, wd, o, p, act, px) {
+  const none = mode === 'none' && o.id !== 'wine', wine = o.id === 'wine', beer = o.id === 'beer', F = z => c.font = '800 ' + z + 'px "Hiragino Sans","Yu Gothic",sans-serif', got = none ? 0 : sm(94, 98, p);
+  b.at(m, 40, 1 - got, 0, () => wine ? grape(b, c, 11) : beer ? barley(b, c, 30, !none) : b.at(0, 0, 1, -.15, () => b.rice(32, 20)));
+  b.at(m, 40, got * (1 + Math.sin(got * Math.PI) * .2), 0, () => CUP[o.id](b, c));
+  c.textAlign = 'center'; c.textBaseline = 'middle'; F(Math.max(28, 14 * px)); const tw = c.measureText(o.name).width;
+  if (act > .02) { c.globalAlpha = act; c.fillStyle = K.ink; c.beginPath(); c.roundRect(m - tw / 2 - 16, 78, tw + 32, 40, 20); c.fillStyle = '#1f4e79'; c.fill(); c.globalAlpha = 1; }
+  c.fillStyle = act > .5 ? K.white : K.ink; c.fillText(o.name, m, 99); c.fillStyle = K.ink;
+  const bw = Math.min(wd - 22, 300), bx = m - bw / 2, X = q => bx + bw * q / 100, h = 17, y0 = 154, z = Math.max(20, 10.5 * px);
+  c.textAlign = 'left'; F(z); c.fillText(wine ? '糖ははじめから' : '糖をつくる', bx, y0 - z * .5 - 4); c.fillText('発酵', bx, y0 + h * 2 + z * .5 + 7);
+  [[SEG[o.id][0], K.sugar], [SEG[o.id][1], '#a78fdd']].forEach(([g, col], i) => { const y = y0 + h * i;
+    if (!g) return b.at(bx + 10, y + h / 2 + 4, 1, 0, () => b.sugar(8));
+    c.globalAlpha = .35; b.line(() => { c.moveTo(bx, y + h / 2); c.lineTo(bx + bw, y + h / 2); }, 2.5); c.globalAlpha = 1;
+    if (!none && p > g[0] + .5) { const e = X(Math.min(p, g[1])); c.beginPath(); c.roundRect(X(g[0]), y, e - X(g[0]), h, Math.min(5, (e - X(g[0])) / 2)); c.fillStyle = col; c.fill(); c.strokeStyle = K.ink; c.lineWidth = 2.5; c.stroke(); } });
+}
+function draw(c, W, H, s, now, info) {
+  if (info.fresh) st = {};
+  const k = info.still || info.fresh ? 1 : Math.min(1, info.dt * 5), t = now / 1000, q = info.t;
+  Ehon.stage(c, W, H, 724, false, [.5, 330, 0], (b, w, px) => {
+    c.fillStyle = K.floor; c.fillRect(0, 622, w, 200);
+    const act = [sm(2, 5, q) * (1 - sm(25, 28, q)), sm(25, 28, q) * (1 - sm(62, 65, q)), sm(62, 65, q) * (1 - sm(92, 95, q))], all = cl(1 - act[0] - act[1] - act[2]);
+    const room = (w - 24) / 296, same = Math.min(1, room / 3), small = Math.min(.6, (room - 1) / 2), bp = prog('beer', q), wide = mode === 'none' ? 0 : sm(40, 41.8, bp) * (1 - sm(47.2, 49, bp)) * .17,   // 移す間は、両隣をさらに控えてビールに場所をあける
+      Z = act.map((f, i) => mix(mix(small, same, all), 1, f) + (i === 1 ? 2 : -1) * wide), sum = Z.reduce((a, z) => a + z * 296, 0), gap = Math.min(70, (w - 24 - sum) / 2);
+    const hw = Math.min(330, (w - 20) / 3), hx = (w - hw * 3) / 2; let x = (w - sum - gap * 2) / 2;
+    LANE.forEach((o, i) => { const p = prog(o.id, q), none = mode === 'none' && o.id !== 'wine', v = (mode === 'real' ? REAL : NONE)[o.id](p), m = x + Z[i] * 148; x += Z[i] * 296 + gap;
+      c.save(); c.translate(m, 632); c.scale(Z[i], Z[i]);
+      if (o.id !== 'beer') vessel(c, b, o.id === 'wine' ? VES.barrel : VES.tank, o, p, v, none, k, t, '');
+      else brew2(c, b, o, p, v, none, k, t);
+      c.restore();
+      if (p > 97) { c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = K.ink; c.font = '800 ' + Math.max(32, 16 * px) + 'px "Hiragino Sans","Yu Gothic",sans-serif'; c.fillText(none ? 'できない' : '約' + o.end + '%', m, 694); c.font = '800 ' + Math.max(20, 10 * px) + 'px "Hiragino Sans","Yu Gothic",sans-serif'; c.fillText('アルコール', m, 660); }
+      head(c, b, hx + hw * (i + .5), hw, o, p, act[i], px); });
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  });
+}
+const EV = {
+  real: [[0, '原料は、ぶどう・麦・米'], [3, 'ワイン：ぶどうの果汁には、はじめから糖がある'], [11, '酵母が、その糖をすぐに食べはじめる'], [26, 'ビール：麦にあるのは、おもにでんぷん'], [31, '芽を出した麦（麦芽）の力で、先に糖をつくる'], [39, '糖ができたら、別のタンクへ移す'], [50, 'そこへ酵母を入れて、発酵させる'], [63, '日本酒：米も、おもにでんぷん'], [68, '同じタンクで、麹が糖をつくるそばから、酵母が食べる'], [93, 'ビールの帯は前後に分かれ、日本酒の帯は重なる']],
+  none: [[0, '麹と麦芽を使わずに、酵母だけを入れてみる'], [3, 'ワイン：いつもどおり。糖は、はじめから果汁にある'], [26, 'ビール：麦は、芽を出していない'], [49, '糖がないので、発酵がはじまらない'], [63, '日本酒：米に、麹がない'], [72, 'こちらも、発酵がはじまらない'], [93, '帯が伸びたのは、ワインだけ']],
+};
+const END = {
+  real: { kind: 'ok', title: '<span class="nb">ちがうのは、</span><span class="nb">糖をいつ用意するか</span>', text: '<span class="ty"><b>ワイン</b><span><strong>単発酵</strong><small>（たんはっこう）</small><br>糖がはじめからあり、発酵だけ</span></span><span class="ty"><b>ビール</b><span><strong>単行複発酵</strong><small>（たんこうふくはっこう）</small><br>糖をつくってから、発酵</span></span><span class="ty"><b>日本酒</b><span><strong>並行複発酵</strong><small>（へいこうふくはっこう）</small><br>糖をつくりながら、発酵</span></span>' },
+  none: { kind: 'warn', title: '<span class="nb">お酒になったのは、</span><span class="nb">ワインだけ</span>', text: '酒造りの酵母は、でんぷんのままでは食べられない。だから、ビールには麦芽、日本酒には麹が必要。' },
+};
+const ALT = {
+  real: '3つの器の絵。1つずつ順番に大きくなって動き、最後に並ぶ。ワインは樽で、はじめから金色の糖があり、酵母がすぐ食べてアルコールに変える。ビールは、先に麦芽から糖をつくり、そのあと管で別のタンクへ移し、酵母を入れて発酵させる。日本酒は、麹から糖が出るのと、酵母が食べるのが同時に進む。絵の上の帯では、糖をつくる時間と発酵の時間が、ビールは前後に分かれ、日本酒は重なる',
+  none: '3つの器の絵。1つずつ順番に大きくなり、最後に並ぶ。ワインは発酵してアルコールができる。麦芽のないビールと、麹のない日本酒は、糖ができず、酵母がじっとしたまま変わらない',
+};
+Ehon.keys($('keys'), [['糖', 1, b => b.sugar(19)], ['酵母', .62, b => b.at(-6, 6, 1, 0, () => b.yeast())], ['アルコール', 1, b => b.drop(1.05)], ['麹', 1, b => b.moko(0, 0, 25, 0, 5)], ['麦芽', 1, (b, c) => b.at(-4, 4, 1, 0, () => barley(b, c, 22, true))]]);
+const pk = Kura.peek({ canvas: $('cv'), draw, end: $('end'), presets: $('ex'), onPick: key => { mode = key; Kura.keep({ mode }); load(true); }, aspect: innerWidth < 600 ? .94 : 16 / 10, minH: 340, seconds: 42, fmt: () => '' });
+document.querySelector('.pk-seek').setAttribute('aria-label', '再生の位置');
+function load(play) { $('cv').setAttribute('aria-label', ALT[mode]); pk.mark(mode); pk.load({ t: [0, 100], s: [{}, {}] }, EV[mode].map(([t, text]) => ({ t, text })), END[mode], { play }); }
+const k0 = Kura.kept(); if (k0 && Object.hasOwn(EV, k0.mode)) mode = k0.mode;
+load(false);
+})();
+</script>
+</body>
+</html>

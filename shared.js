@@ -390,7 +390,11 @@
     return pic;
   }
 
-  window.Kura = {motionOK:motionOK, motionButton:motionButton, has:has, hrefTo:hrefTo, road:render, roadTo:roadTo,
+  /* 頁で選んだ物を、ブラウザの「戻る」で開き直した時のために履歴へ覚える（URL は変えない）。kept() は、無ければ null */
+  function keep(o){ try{ history.replaceState(Object.assign({}, history.state, {kura:o}), ''); }catch(e){} }
+  function kept(){ try{ return (history.state && history.state.kura) || null; }catch(e){ return null; } }
+
+  window.Kura = {keep:keep, kept:kept, motionOK:motionOK, motionButton:motionButton, has:has, hrefTo:hrefTo, road:render, roadTo:roadTo,
                  grow:grow, count:count, loop:loop, koji:koji, moto:moto, tank:tank, demo:demo};
 
   /* ===== のぞく型の再生枠（Kura.peek）＝使い方は先頭のコメント ===== */
@@ -425,7 +429,7 @@
     }
     function resize(){
       var w = Math.round(view.clientWidth); if(!w) return;
-      var h = Math.round(Math.min(w / aspect, Math.max(220, window.innerHeight * 0.55)));
+      var h = Math.round(Math.min(w / aspect, Math.max(o.minH || 220, window.innerHeight * 0.55)));
       if(w===W && h===H) return;
       var d = Math.min(2, window.devicePixelRatio || 1);
       W = w; H = h; cv.width = W * d; cv.height = H * d; cv.style.height = H + 'px';

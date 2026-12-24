@@ -20,6 +20,8 @@ var P = [
 [93, 9, 747, 774, "平成10年度日本醸造学会大会講演要旨集", "https://www.jstage.jst.go.jp/article/jbrewsocjapan1988/93/9/93_9_747/_article/-char/ja"],
 [93, 10, 784, 787, "南部杜氏の背景と現状そしてわたしの酒造り", "https://www.jstage.jst.go.jp/article/jbrewsocjapan1988/93/10/93_10_784/_article/-char/ja"],
 [94, 3, 187, 200, "麦味噌・豆味噌", "https://www.jstage.jst.go.jp/article/jbrewsocjapan1988/94/3/94_3_187/_article/-char/ja"],
+[94, 12, 956, 965, "ワイン製造 (その2)", "https://www.jstage.jst.go.jp/article/jbrewsocjapan1988/94/12/94_12_956/_article/-char/ja"],
+[95, 10, 729, 739, "仕込 (2)", "https://www.jstage.jst.go.jp/article/jbrewsocjapan1988/95/10/95_10_729/_article/-char/ja"],
 [97, 7, 474, 480, "清酒酵母の高泡形成に関与する遺伝子AWA1", "https://www.jstage.jst.go.jp/article/jbrewsocjapan1988/97/7/97_7_474/_article/-char/ja"],
 [99, 2, 134, 144, "心白を持つ胚乳変異体米の構造観察と酒造適性分析 (第1報)", "https://www.jstage.jst.go.jp/article/jbrewsocjapan1988/99/2/99_2_134/_article/-char/ja"],
 [102, 10, 755, 763, "きょうかい1801号清酒酵母使用後のアンケート調査", "https://www.jstage.jst.go.jp/article/jbrewsocjapan1988/102/10/102_10_755/_article/-char/ja"],
@@ -37,7 +39,7 @@ var P = [
 [116, 3, 134, 150, "無通風箱培養法による試験製麹技術の開発と応用", "https://www.jstage.jst.go.jp/article/jbrewsocjapan/116/3/116_134/_article/-char/ja"],
 [118, 5, 340, 364, "精米条件が酒造用原料米の酒造適性変化に及ぼす影響～扁平精米条件と通常精米条件の比較～", "https://www.jstage.jst.go.jp/article/jbrewsocjapan/118/5/118_340/_article/-char/ja"]
 ];
-var A = {"佐藤2016": 29, "溝口2013": 24, "藤原2013": 25, "山本1989": 1};
+var A = {"佐藤2016": 31, "溝口2013": 26, "藤原2013": 27, "山本1989": 1};
 // 論文でない出典
 var O = {
   '国税庁こうじ菌調査報告': ['「日本の伝統的なこうじ菌を使った酒造り」調査報告（国税庁）', 'https://www.nta.go.jp/taxes/sake/koujikin/01.htm'],

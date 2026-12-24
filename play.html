@@ -252,8 +252,9 @@ let vinProtein=0, yeastInfo=null;
       const yp=vigorToYeast(vigor);
       P.t0=yp.t0; P.tau=yp.tau;
       const mtype=u.get('moto')==='kimoto'?'kimoto':(u.get('moto')==='sokujo'?'sokujo':null);
-      const acid=u.has('acid')?Math.max(0,Math.min(100,parseFloat(u.get('acid')))):null;
-      const amino=u.has('amino')?Math.max(0,Math.min(100,parseFloat(u.get('amino')))):null;
+      const num=k=>isFinite(parseFloat(u.get(k)));
+      const acid=num('acid')?Math.max(0,Math.min(100,parseFloat(u.get('acid')))):null;
+      const amino=num('amino')?Math.max(0,Math.min(100,parseFloat(u.get('amino')))):null;
       const sando=(mtype==='kimoto'?1.3:0.9)+(acid!=null?acid:50)/100*0.6;
       // 今年の米のタンパクをアミノ酸に上乗せ
       const aminodo=0.9+clampv((amino!=null?amino:35)+vinProtein,0,100)/100*1.4;
@@ -490,6 +491,7 @@ function eventsOf(s, temps, peak, ok){
 
 // ===== 計算して記録を載せる =====
 function build(peak, press, play){
+  if(play) Kura.keep({peak, press});
   const temps=schedule(peak);
   sim=simulate(temps, press);
   stg=stagesOf(sim.rec);
@@ -694,7 +696,8 @@ const pk=Kura.peek({
   aspect:16/11, seconds:40, captionHold:1.6,
 });
 // 配合で選んだ発酵温度（?temp=low|high）→ つまみの初期値。低温＝12℃（酒造講本 p.112 の低温の醪 12〜13℃）、高温＝16.5℃（日本酒の基 2.製法 p.29 の濃醇な酒 15〜18℃）
-peakEl.value=start; showPeak(start); markPeak(start); build(start, null, false);
+const k0=Kura.kept(), p0=k0 && k0.peak>=7 && k0.peak<=22 ? k0.peak : start, press0=k0 && isFinite(k0.press) ? k0.press : null;
+peakEl.value=p0; showPeak(p0); if(press0==null) markPeak(p0); else pk.mark(Object.keys(PRESETS).find(k=>PRESETS[k].peak===p0 && PRESETS[k].press===press0)||''); build(p0, press0, false);
 </script>
 </body>
 </html>

@@ -354,6 +354,7 @@ const CARE_LABEL = { sou:'要注意例：冷やしすぎる', tsuki:'要注意�
 
 // ===== 台本を一気に計算して、記録と出来事を作る =====
 function build(play){
+  if (play) Kura.keep({ target, preset, way });
   const ops = SCRIPT[preset][target];
   const rec2 = {t:[], s:[]}, ev = [], flags = {};
   let lastTen = -9;
@@ -685,7 +686,8 @@ const pk = Kura.peek({
   draw, interp, list: $('list'), end: $('end'), presets: $('ex'),
   onPick: key => { preset = key; build(true); }, aspect: 16 / 11, seconds: 45, captionHold: 2.4, onReveal: () => renderMore(),
 });
-markWay(); markAim(); build(false);
+const k0 = Kura.kept(); if (k0 && Object.hasOwn(SCRIPT, k0.preset) && Object.hasOwn(STYLE, k0.target) && Object.hasOwn(WAY, k0.way)) ({ target, preset, way } = k0);
+markWay(); markAim(); pk.mark(preset); build(false);
 })();
 </script>
 </body>

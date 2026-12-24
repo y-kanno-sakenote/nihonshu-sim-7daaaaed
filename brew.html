@@ -126,7 +126,8 @@ let idx=0, chosen=[], lock=false;
 const $=s=>document.querySelector(s);
 const recipe=()=>Object.fromEntries(chosen.map((o,i)=>[QUESTIONS[i].key,o.v]));
 
-function restart(){ $('#result').style.display='none'; $('#quiz').style.display='block'; idx=0; chosen=[]; render(); window.scrollTo(0,0); }
+const save=()=>Kura.keep({a:chosen.map((o,i)=>QUESTIONS[i].options.indexOf(o))});   // 「戻る」で開いた時に、答えたところから続ける
+function restart(){ $('#result').style.display='none'; $('#quiz').style.display='block'; idx=0; chosen=[]; save(); render(); window.scrollTo(0,0); }
 
 function render(){
   const q=QUESTIONS[idx];
@@ -141,11 +142,11 @@ function render(){
   document.querySelectorAll('.opt canvas').forEach((cv,i)=>Mine.icon(cv,q.key,q.options[i].v));
   $('#qback').hidden=idx===0;
 }
-$('#qback').addEventListener('click',()=>{ if(!idx||lock) return; idx--; chosen.length=idx; render(); });
+$('#qback').addEventListener('click',()=>{ if(!idx||lock) return; idx--; chosen.length=idx; save(); render(); });
 
 function choose(i){
   if(lock)return; lock=true; setTimeout(()=>lock=false,450);
-  chosen[idx]=QUESTIONS[idx].options[i];
+  chosen[idx]=QUESTIONS[idx].options[i]; save();
   if(idx<QUESTIONS.length-1){ idx++; render(); window.scrollTo({top:0,behavior:'smooth'}); }
   else{ $('#progbar').style.width='100%'; showResult(); }
 }
@@ -181,7 +182,9 @@ function showResult(){
   window.scrollTo(0,0);
 }
 
-render();
+const k0=Kura.kept(), a0=k0 && Array.isArray(k0.a) && k0.a.length<=QUESTIONS.length && k0.a.every((n,i)=>Number.isInteger(n) && QUESTIONS[i].options[n]) ? k0.a : [];
+chosen=a0.map((n,i)=>QUESTIONS[i].options[n]); idx=chosen.length;
+if(idx===QUESTIONS.length){ idx--; $('#progbar').style.width='100%'; showResult(); } else render();
 </script>
 </body>
 </html>

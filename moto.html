@@ -261,6 +261,7 @@ function endOf(s) {
 
 // ---- 計算して記録を載せる ----
 function build(play) {
+  if (play) Kura.keep({ type, preset });
   const c = type === 'kimoto' ? M.generate(1, 'kimoto', { ...PRESETS[preset] }) : M.generate(1, 'sokujo', SOKUJO_FIX);
   sim = M.simulate(c, { recEvery: 0.1 });
   const end = endOf(sim);
@@ -484,6 +485,7 @@ const pk = Kura.peek({
   draw, interp, list: $('list'), end: $('end'), presets: $('ex'),
   onPick: key => { preset = key; build(true); }, onReveal: () => renderMore(), aspect: 16 / 11, seconds: 45,
 });
+const k0 = Kura.kept(); if (k0 && Object.hasOwn(PRESETS, k0.preset) && ['kimoto', 'sokujo'].includes(k0.type)) ({ type, preset } = k0);
 markType(); build(false);
 })();
 </script>
