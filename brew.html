@@ -4,8 +4,8 @@
   <meta name="robots" content="noindex, nofollow">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>あなたが、杜氏になる。｜日本酒づくり体験</title>
-<meta name="description" content="米選びから仕上げまで、7つの問いで自分だけの一本を醸す。実際の酒造りをなぞる日本酒体験。">
+<title>日本酒を造ってみる</title>
+<meta name="description" content="7つの質問に答えて、米選びから仕上げまで、日本酒を一本造る。">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
@@ -44,8 +44,6 @@
   .r-eyebrow{text-align:center;font-weight:800;letter-spacing:.3em;font-size:.72rem;color:var(--gold);margin-bottom:1.2rem}
   .r-name{text-align:center;font-weight:900;font-size:clamp(1.35rem,5vw,2rem);line-height:1.3;letter-spacing:.02em}
   .r-spec{text-align:center;color:var(--gold);font-weight:800;font-size:clamp(.9rem,3vw,1.1rem);margin-top:.6rem;letter-spacing:.03em}
-  .memo{max-width:30rem;margin:1.4rem auto 0;border:1px dashed rgba(138,90,8,.6);border-radius:14px;padding:1rem 1.2rem;background:rgba(242,180,58,.12);
-    color:var(--gold);font-size:.9rem;line-height:1.7;font-weight:700}
   .recap{margin:.6rem auto 0;max-width:30rem}
   .recap ol{list-style:none;counter-reset:c;border:1px solid var(--line);border-radius:16px;overflow:hidden}
   .recap li{counter-increment:c;padding:.7rem 1.1rem;display:flex;gap:.8rem;align-items:baseline;font-size:.86rem;border-bottom:1px solid var(--line);background:var(--bg2)}
@@ -75,10 +73,9 @@
 
 <!-- RESULT -->
 <section id="result"><div class="wrap">
-  <div class="r-eyebrow">決まった、仕込みの配合</div>
+  <div class="r-eyebrow">仕込みの配合</div>
   <div class="r-name" id="rname"></div>
   <div class="r-spec" id="rspec"></div>
-  <div class="memo" id="rmemo" style="display:none"></div>
   <div class="navrow">
     <span id="rcta"></span>
     <button class="btn ghost" onclick="restart()">別の配合を試す</button>
@@ -89,37 +86,37 @@
 <script>
 // 選択肢の v は URL へ渡す値。味わいへの足し引きは mine.js の表にまとめてある
 const QUESTIONS=[
- {key:'rice',title:'まず、どのお米で醸す？',note:'品種で、酒の向かう方向が変わる。',
+ {key:'rice',title:'まず、どのお米で醸す？',note:'お米の品種で、酒の味わいが変わる。',
   options:[
-   {v:'yamada',k:'山田錦',d:'上品で、つり合いがよい',rc:'万能・上品'},
+   {v:'yamada',k:'山田錦',d:'上品でつり合いがよい',rc:'万能・上品'},
    {v:'gohyaku',k:'五百万石',d:'すっきり、キレがよい',rc:'淡麗・キレ'},
-   {v:'miyama',k:'美山錦',d:'軽快で、さわやか',rc:'軽快・爽やか'},
-   {v:'omachi',k:'雄町',d:'ふくよかで、濃い',rc:'濃醇・力強い'}]},
+   {v:'miyama',k:'美山錦',d:'軽快でさわやか',rc:'軽快・爽やか'},
+   {v:'omachi',k:'雄町',d:'ふくよかで濃い',rc:'濃醇・力強い'}]},
  {key:'polish',title:'お米を、どこまで磨く？',note:'磨くほど香りが立ち、磨かないほど米の旨みが残る。',
   options:[
-   {v:'daiginjo',k:'よく磨く',d:'50%を残す。華やかに',rc:'精米歩合50%'},
-   {v:'ginjo',k:'標準',d:'60%を残す。ほどよく',rc:'精米歩合60%'},
-   {v:'junmai',k:'あまり磨かない',d:'70%を残す。旨みたっぷり',rc:'精米歩合70%'}]},
+   {v:'daiginjo',k:'よく磨く',d:'50%を残す',rc:'精米歩合50%'},
+   {v:'ginjo',k:'標準',d:'60%を残す',rc:'精米歩合60%'},
+   {v:'junmai',k:'あまり磨かない',d:'70%を残す',rc:'精米歩合70%'}]},
  {key:'haze',title:'麹の型は、どちらで？',note:'麹菌の生え方で、米を糖に変える力が変わる。',
   options:[
-   {v:'tsuki',k:'突き破精（つきはぜ）',d:'まばらに、中へ。軽快な酒に',rc:'軽快に'},
-   {v:'sou',k:'総破精（そうはぜ）',d:'米全体に。コクのある酒に',rc:'濃醇に'}]},
- {key:'moto',title:'酵母を育てる“もと”は？',note:'速醸は「そくじょう」、生酛は「きもと」。',
+   {v:'tsuki',k:'突き破精（つきはぜ）',d:'まばらに生え、中へ伸びる。軽快な酒',rc:'軽快に'},
+   {v:'sou',k:'総破精（そうはぜ）',d:'米全体に生える。コクのある酒',rc:'濃醇に'}]},
+ {key:'moto',title:'酵母を育てる酛（もと）は？',note:'速醸は「そくじょう」、生酛は「きもと」。',
   options:[
-   {v:'sokujo',k:'速醸でクリーンに',d:'乳酸を加えて手早く。軽快に',rc:'手早く安全に'},
-   {v:'kimoto',k:'生酛で攻める',d:'米をすり、乳酸菌を育てる。複雑に',rc:'時間をかけて複雑に'}]},
- {key:'yeast',title:'どんな酵母で仕込む？',note:'酵母は、香りの担い手。',
+   {v:'sokujo',k:'速醸',d:'乳酸を加えて早く造る。軽快な味',rc:'手早く安全に'},
+   {v:'kimoto',k:'生酛',d:'米をすり、乳酸菌を育てる。複雑な味',rc:'時間をかけて複雑に'}]},
+ {key:'yeast',title:'どんな酵母で仕込む？',note:'酵母は、酒の香りをつくる。',
   options:[
    {v:'kaori',k:'華やか系',d:'メロンや洋梨のような香り',rc:'吟醸香を重視'},
    {v:'odaya',k:'穏やか系',d:'香りは控えめ。食事に合う',rc:'食中向けの香り'}]},
  {key:'temp',title:'発酵の温度は、どうする？',note:'醪（もろみ）の温度で、発酵の勢いが変わる。',
   options:[
-   {v:'low',k:'低温でじっくり',d:'きれいで、香り高い酒に',rc:'吟醸造り'},
-   {v:'high',k:'高温で力強く',d:'飲みごたえのある、辛口寄りに',rc:'力強く辛口に'}]},
+   {v:'low',k:'低温でじっくり',d:'きれいで香りの高い酒',rc:'吟醸造り'},
+   {v:'high',k:'高温で力強く',d:'飲みごたえのある辛口寄りの酒',rc:'力強く辛口に'}]},
  {key:'fin',title:'最後、どう瓶に詰める？',note:'火入れは、温めて酒を落ち着かせること。加水は、水で濃さを整えること。',
   options:[
-   {v:'stable',k:'火入れして加水',d:'まろやかで、安定した味に',rc:'火入れ＋加水で安定'},
-   {v:'nama',k:'無濾過・生・原酒',d:'搾ったほぼそのまま。濃厚に',rc:'無濾過・生・原酒'}]}
+   {v:'stable',k:'火入れして加水',d:'まろやかで安定した味',rc:'火入れ＋加水で安定'},
+   {v:'nama',k:'無濾過・生・原酒',d:'搾ったほぼそのままの濃い味',rc:'無濾過・生・原酒'}]}
 ];
 
 let idx=0, chosen=[], lock=false;
@@ -152,26 +149,9 @@ function choose(i){
 }
 
 function showResult(){
-  const r=recipe(), m=Mine.meters(r), taste=Mine.taste(m), {rice,polish,haze,moto,fin}=r;
-  // 杜氏メモ（配合の狙いへの一言）
-  let memo='';
-  if((rice==='omachi'||rice==='gohyaku') && polish==='daiginjo')
-    memo='杜氏メモ：'+Mine.T.rice[rice].n+'は心白が大きく高精白が難しい米。50%まで磨く、攻めた配合です。';
-  else if(rice==='yamada' && polish==='daiginjo' && haze==='tsuki' && m.aroma>70)
-    memo='杜氏メモ：山田錦を磨き込み、低温で華やかに——鑑評会の王道を狙う配合です。';
-  else if(rice==='gohyaku' && taste==='辛口')
-    memo='杜氏メモ：五百万石で淡麗辛口。新潟の真骨頂を狙う。';
-  else if(rice==='omachi' && moto==='kimoto')
-    memo='杜氏メモ：雄町×生酛。濃醇好きにはたまらない、腰の据わった組み合わせ。';
-  else if(rice==='miyama' && m.aroma>62 && m.body<50)
-    memo='杜氏メモ：美山錦で軽快な吟醸。信州や東北らしい、澄んだ狙い。';
-  else if(haze==='sou' && fin==='nama' && m.body>66)
-    memo='杜氏メモ：総破精麹の無濾過生原酒。飲みごたえたっぷりの“濃い”酒を狙う配合。';
-
+  const r=recipe();
   $('#rname').innerHTML=Mine.nameHTML(r);                             // 種別＝仕込む酒の設計
   $('#rspec').textContent='狙い：'+Mine.LABEL[Mine.bucket(r)];          // この配合が向かう方向
-  const memoEl=$('#rmemo');
-  if(memo){memoEl.textContent=memo;memoEl.style.display='block';} else {memoEl.style.display='none';}
   $('#rrecap').innerHTML=chosen.map(o=>'<li><span class="rc-k">'+o.k+'</span>'+(o.rc!==o.k?'<span class="rc-v">'+o.rc+'</span>':'')+'</li>').join('');
   // この配合を、米→麹→酛→醪→搾りの頁が引き継ぐ
   const bp=new URLSearchParams(); for(const k of ['rice','polish','yeast','haze','moto','temp','fin']) bp.set(k,r[k]);

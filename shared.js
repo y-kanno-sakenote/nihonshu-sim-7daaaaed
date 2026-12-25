@@ -58,7 +58,7 @@
   var LABEL = {brew:'配合', kome:'米', koji:'麹', moto:'酛', play:'醪', press:'搾り'};
   var FILE  = {brew:'brew.html', kome:'kome.html', koji:'koji.html', moto:'moto.html', play:'play.html', press:'press.html'};
   /* その工程へ戻るとき URL から外すキー（＝その工程より後ろで生まれた値。古い値で次の工程が始まるのを防ぐ） */
-  var DROP  = {kome:['toka','vigor','acid','amino','kend','mend','peak','how'], koji:['toka','vigor','acid','amino','kend','mend','peak','how'], moto:['vigor','acid','amino','mend','peak','how'], play:['mend','how'], press:['how']};   /* 後ろ4つは mine.js の説明にある物 */
+  var DROP  = {kome:['toka','vigor','acid','amino','kend','mend','peak','mizu','how'], koji:['toka','vigor','acid','amino','kend','mend','peak','mizu','how'], moto:['vigor','acid','amino','mend','peak','mizu','how'], play:['mend','how'], press:['how']};   /* kend から後ろは mine.js の説明にある物 */
 
   function query(){ return new URLSearchParams(location.search); }
   function has(k){ return query().has(k); }

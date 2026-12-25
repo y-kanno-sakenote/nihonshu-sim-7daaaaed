@@ -45,7 +45,7 @@ const SPECIES = {
   leuco: { name: '球状乳酸菌（Leuconostoc）', short: '球状乳酸菌', group: 'lab', shape: 'coccus', color: '#ffd166',
     mu8: 1.9, Q: 2.0, Tmax: 35, K: 3e8, acidLimit: 1.0, ethanolLimit: 7,
     note: '低温・少ない栄養でも先に増える。乳酸は弱く、亜硝酸を濃く加えた実験では酸度1.0（pH4.8）まで。教科書は乳酸0.5%程度までとし、数字が分かれる。酸性下で亜硝酸に弱く、桿状乳酸菌に交代する',
-    src: '赤本 p.191／溝口2013（2日目10^3.5→7日目10^7.5）／佐藤2016（最高酸度1.0、pH4.8）／藤原2013（アルコール7%まで）' },
+    src: '赤本 p.172／溝口2013（2日目10^3.5→7日目10^7.5）／佐藤2016（最高酸度1.0、pH4.8）／藤原2013（アルコール7%まで）' },
   sakei: { name: '桿状乳酸菌（Lactobacillus sakei）', short: '桿状乳酸菌', group: 'lab', shape: 'rod2', color: '#ff9f43',
     mu8: 2.6, Q: 2.0, Tmax: 37, K: 1e9, acidLimit: 7, ethanolLimit: 8, needsPeptide: true,
     note: '麹から入る。アミノ酸・ペプチドを多く要求。亜硝酸に強く、10^9まで増えて酸度を大きく上げる。アルコール8%くらいまでしか増えない',
@@ -53,7 +53,7 @@ const SPECIES = {
   wild: { name: '野生酵母', short: '野生酵母', group: 'yeast', shape: 'yeast', color: '#c792ea',
     mu8: 0.5, Q: 3.5, Tmax: 38, K: 3e8,
     note: '主に麹から約10^3〜10^4/g。亜硝酸・濃い糖・低温・酸が重なると、ほとんど死ぬ。この重なりが崩れると生き残り、先に湧くことがある（早湧き）',
-    src: '赤本 p.191-192／醸造協会誌 93(5) 1998 p.336' },
+    src: '赤本 p.172-173／醸造協会誌 93(5) 1998 p.336' },
   film: { name: '産膜酵母', short: '産膜酵母', group: 'yeast', shape: 'yeast', color: '#9aa0a6',
     mu8: 0.4, Q: 3.5, Tmax: 35, K: 5e7, ethanolLimit: 5,
     note: '原料から入る。野生酵母と同じく膨れ前に淘汰される',
@@ -214,11 +214,11 @@ function fmtN(v) { if (v < 1) return '0'; const e = Math.floor(Math.log10(v)); r
 // ---- 判定：赤本の早湧き4パターン＋湧き遅れ（佐藤2016）----
 function causesOf(o) {
   const c = o.c, R = o.rec, at = t => R.reduce((p, r) => Math.abs(r.t - t) < Math.abs(p.t - t) ? r : p), out = [];
-  if (c.utaseT > 8) out.push('④打瀬の品温が高すぎた');
-  if (o.peak.v < 2) out.push('②硝酸還元菌が働かず、亜硝酸がほとんど出なかった');
+  if (c.utaseT > 8) out.push('打瀬の品温が高すぎた');
+  if (o.peak.v < 2) out.push('硝酸還元菌が働かず、亜硝酸がほとんど出なかった');
   const gone = R.find(r => r.t > o.peak.t && r.E.nitrite < 1);
-  if (o.peak.v >= 2 && gone && gone.t < 9) out.push('①亜硝酸が早く消えすぎた' + (c.enteroShare > 0.3 ? '（亜硝酸まで分解する腸内細菌型の硝酸還元菌が優勢）' : ''));
-  if (at(9).E.acid < 0.8) out.push('③乳酸菌の酸が足りなかった' + (c.labScarce ? '（蔵に乳酸菌が少なかった）' : ''));
+  if (o.peak.v >= 2 && gone && gone.t < 9) out.push('亜硝酸が早く消えすぎた' + (c.enteroShare > 0.3 ? '（亜硝酸まで分解する腸内細菌型の硝酸還元菌が優勢）' : ''));
+  if (at(9).E.acid < 0.8) out.push('乳酸菌の酸が足りなかった' + (c.labScarce ? '（蔵に乳酸菌が少なかった）' : ''));
   return out;
 }
 function judge(o) {
@@ -227,7 +227,7 @@ function judge(o) {
   const wildEnd = end.N.wild + end.N.film, yeastEnd = wildEnd + end.N.sake;
   if (c.type !== 'kimoto') return wildEnd / Math.max(1, yeastEnd) > 0.05
     ? { ok: false, label: '野生酵母が混ざった', why: '速醸の乳酸は野生酵母を抑えない。清酒酵母の数が足りなかった' }
-    : { ok: true, label: '正常', why: '最初に入れた清酒酵母が数で圧倒した' };
+    : { ok: true, label: '正常', why: '最初に入れた清酒酵母が、数で勝った' };
   const wildAtAdd = add.N.wild + add.N.film;
   const wildMaxBefore = Math.max(...R.filter(r => r.t <= (o.addT ?? 0) + 2).map(r => r.N.wild + r.N.film));
   const causes = causesOf(o);
@@ -237,8 +237,8 @@ function judge(o) {
   if (!late || late.t - o.addT > 4.5) return { ok: false, label: '湧き遅れ',
     why: '酵母を入れても増えるのが遅い' + (at(o.addT).E.nitrite >= 1 ? '（亜硝酸が残っていた）' : '（糖と酸が濃すぎた）') + (causes.length ? '／' + causes.join('／') : '') };
   if (wildAtAdd >= 100) return { ok: true, warn: true, label: '野生酵母が残った',
-    why: `酵母を入れた時点で野生酵母が1gに${fmtN(wildAtAdd)}個ほど生き残った。主役は取られていないが、淘汰しきれていない` + (causes.length ? '（' + causes.join('／') + '）' : '') };
-  return { ok: true, label: '正常', why: '野生酵母は酵母添加の前にほぼ淘汰され（1gに100個未満）、添加した清酒酵母が主役になった' };
+    why: `酵母を入れた時点で野生酵母が1gに${fmtN(wildAtAdd)}個ほど残っていた。清酒酵母のほうが多いが、抑えきれてはいない` + (causes.length ? '（' + causes.join('／') + '）' : '') };
+  return { ok: true, label: '正常', why: '野生酵母は清酒酵母を加える前にほぼ死に（1gに100個未満）、加えた清酒酵母がよく増えた' };
 }
 
 // ---- 出来事を物語にする ----
@@ -260,12 +260,12 @@ function narrate(o) {
     push(first(r => r.N.wild < 1 && r.N.film < 1), 'purge', '野生酵母と産膜酵母がいなくなった');
     const atPeak = R.reduce((p, r) => Math.abs(r.t - o.peak.t) < Math.abs(p.t - o.peak.t) ? r : p), w0 = atPeak.N.wild + atPeak.N.film;
     push(R.find(r => r.t > o.peak.t && (o.addT == null || r.t < o.addT) && r.N.wild + r.N.film > Math.max(1e4, 3 * w0)), 'revive',
-      o.peak.v < 2 ? '亜硝酸の守りがないまま、野生酵母が増えはじめた' : '亜硝酸の守りが切れ、生き残った野生酵母がまた増えはじめた');
+      o.peak.v < 2 ? '亜硝酸が足りないまま、野生酵母が増えはじめた' : '亜硝酸がなくなり、残っていた野生酵母がまた増えはじめた');
     push(first(r => r.N.wild + r.N.film > 1e6 && (o.addT == null || r.t < o.addT + 2)), 'hayawaki', '野生酵母が勝手に湧きはじめた（早湧き）');
   }
   const fuk = R.find((r, i) => i >= 4 && r.E.ethanol - R[i - 4].E.ethanol > 0.8);    // 発酵の勢い（アルコールが1日0.8%以上増える）
   push(fuk, 'fukure', '酵母の発酵が勢いづき、炭酸ガスでぷくぷく膨れてきた（膨れ）');
-  push(first(r => r.t > 3 && r.E.ethanol > 7.5 && (r.N.leuco + r.N.sakei) < 1e5), 'labout', 'アルコールが増えて、乳酸菌たちも退場');
+  push(first(r => r.t > 3 && r.E.ethanol > 7.5 && (r.N.leuco + r.N.sakei) < 1e5), 'labout', 'アルコールが増えて、乳酸菌もほとんどいなくなった');
   ev.push({ t: R[R.length - 1].t, kind: 'end', text: `判定：${o.verdict.label}。${o.verdict.why}` });
   return ev.sort((a, b) => a.t - b.t);
 }

@@ -118,7 +118,7 @@
       <button class="btn ghost sm" onclick="document.getElementById('fileInput').click()">ファイルから読み込む</button>
       <input type="file" id="fileInput" accept="application/json" onchange="importFile(event)">
     </div>
-    <div class="note">記録はこの端末のブラウザの中に残ります。iPhoneのSafariは、しばらく開かないと記録を消すことがあります。ときどき「ファイルに書き出す」を。</div>
+    <div class="note">記録はこの端末のブラウザの中に残ります。iPhoneのSafariは、しばらく開かないと記録を消すことがあります。ときどき「ファイルに書き出す」を押してください。</div>
   </section>
 
   <!-- ===== DETAIL VIEW ===== -->
@@ -146,7 +146,7 @@
     </div>
     <div class="note">帯と点は<b>酒類総合研究所の実施仕込<span id="refN2"></span>件の実測</b>。点線＝中央値、濃い帯＝真ん中の半数、薄い帯＝全件の幅。①最高ボーメ ②最高品温 ③上槽時のボーメ（点＝各仕込）。</div>
     <details class="src"><summary>目安の出どころ</summary>
-      <div class="note">酒類醸造講習の総米20kg・60%山田錦・速醸・純米。異常4件を除く。帯の高さは実測、①②の横位置（日）は教科書の目安です。①留後3〜4日目（清酒製造技術 p.265）②醪日数の1/3〜2/3（同 p.263）③日本酒度から換算（同 p.270）。</div>
+      <div class="note">酒類醸造講習の総米20kg・60%山田錦・速醸・純米。異常4件を除く。帯の高さは実測、①②の横位置（日）は教科書の目安です。①留後3〜4日目（清酒製造技術 p.246）②醪日数の1/3〜2/3（同 p.244）③日本酒度から換算（同 p.251）。</div>
     </details>
 
     <div class="entryForm" id="entryForm">
@@ -373,8 +373,8 @@ function refLayer(x,yT,yB){
       +`<line x1="${x(x0).toFixed(1)}" y1="${y(st.med).toFixed(1)}" x2="${x(x1).toFixed(1)}" y2="${y(st.med).toFixed(1)}" stroke="${col}" stroke-width="1.6" stroke-dasharray="3 3" opacity=".75"/>`;
   };
   const D=R.days.med;
-  s+=band(D/3, 2*D/3, R.maxT, yT, 'var(--temp)');             // ②最高品温：醪日数の1/3〜2/3（赤本p.263）
-  s+=band(3, 4, R.maxB, yB, 'var(--baume)');                    // ①最高ボーメ：留後3〜4日目（赤本p.265）
+  s+=band(D/3, 2*D/3, R.maxT, yT, 'var(--temp)');             // ②最高品温：醪日数の1/3〜2/3（赤本p.244）
+  s+=band(3, 4, R.maxB, yB, 'var(--baume)');                    // ①最高ボーメ：留後3〜4日目（赤本p.246）
   s+=band(R.days.q1-.5, R.days.q3+.5, R.endB, yB, 'var(--baume)'); // ③上槽時のボーメ：醪日数の四分位の幅
   R.pts.forEach(p=>{ s+=`<circle cx="${x(p[1]).toFixed(1)}" cy="${yB(p[2]).toFixed(1)}" r="3" fill="none" stroke="var(--baume)" stroke-width="1.4" opacity=".7"/>`; });
   // 注記の①②③を、それぞれの帯の上端の上に出す

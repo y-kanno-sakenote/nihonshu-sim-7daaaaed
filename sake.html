@@ -43,11 +43,11 @@
     <div class="look-side">
       <div><h1 id="name"></h1><p class="got" id="got"></p></div>
       <div class="card"><h2 id="mt"></h2><div class="meters" id="bars"></div><p class="why" id="why"></p><p class="note">配合から見た目安で、実際の成分ではない。</p></div>
-      <div class="navrow"><a class="btn" href="brew.html">もう一本、醸す</a></div>
+      <div class="navrow"><a class="btn" href="brew.html">もう一本造る</a></div>
     </div>
     <div class="look-log"><div class="card"><h2>この酒ができるまで</h2><ol class="way" id="way"></ol></div></div>
   </div>
-  <div id="none" hidden style="text-align:center;margin-top:3rem"><h1>まだ、お酒がない</h1><p style="margin-top:.6rem">配合を決めて醸すと、ここにできあがる。</p><div class="navrow"><a class="btn" href="brew.html">醸してみる</a></div></div>
+  <div id="none" hidden style="text-align:center;margin-top:3rem"><h1>まだお酒がない</h1><p style="margin-top:.6rem">配合を決めて醸すと、ここにできあがる。</p><div class="navrow"><a class="btn" href="brew.html">醸してみる</a></div></div>
 </main>
 <script>
 (function(){
@@ -59,28 +59,28 @@ if(!Mine.ok){ $('has').hidden = true; $('has').style.display = 'none'; $('none')
 const m = Mine.meters(now), bk = Mine.bucket(now), bk0 = Mine.bucket(plan), mend = Mine.own({stop:1, weak:1, hot:1, early:1}, u.get('mend') || '') ? u.get('mend') : '', vig = parseFloat(u.get('vigor')), kend = u.get('kend');
 const slipped = [kend === 'ng' && '麹', vig <= 30 && '酛'].filter(Boolean).join('と');   // 途中でうまくいかなかった工程
 const BAD = {
-  stop:  ['ng', '発酵が止まり、糖の残った重たい酒に'],
-  weak:  ['ng', '発酵が荒れ、雑味の乗った濃い酒に'],
-  hot:   ['ng', '発酵が荒れ、雑味の乗った濃い酒に'],
-  early: ['mid', '発酵しきらず、軽めの酒に']};
+  stop:  ['ng', '発酵が止まり、糖が残って重い酒になった'],
+  weak:  ['ng', '発酵が荒れて、雑味のある濃い酒になった'],
+  hot:   ['ng', '発酵が荒れて、雑味のある濃い酒になった'],
+  early: ['mid', '発酵しきらず、軽めの酒になった']};
 $('name').innerHTML = Mine.nameHTML(now);
-const moved = ['haze', 'moto', 'temp'].some(k => now[k] !== plan[k]);   // 札は同じでも、配合とちがう造りになった
-const got = mend ? BAD[mend] : slipped ? ['mid', slipped + 'でつまずいたが、' + Mine.WORD[bk] + 'に'] : bk === bk0 ? ['ok', (moved ? '狙いに近い、' : '狙いどおり。') + Mine.WORD[bk]] : ['mid', '狙いは「' + Mine.LABEL[bk0] + '」。できたのは、' + Mine.WORD[bk]];
-$('got').className = 'got ' + got[0]; $('got').textContent = got[1];
+const moved = Mine.meters(now).body !== Mine.meters({...now, cut:''}).body || ['haze', 'moto', 'temp'].some(k => now[k] !== plan[k]);   // 札は同じでも、配合とちがう造りになった
+const got = mend ? BAD[mend] : slipped ? ['mid', slipped + 'は失敗したが、' + Mine.WORD[bk] + 'になった'] : bk === bk0 ? ['ok', (moved ? '狙いに近い、' : '狙いどおり。') + Mine.WORD[bk]] : ['mid', '狙いは「' + Mine.LABEL[bk0] + '」。できたのは、' + Mine.WORD[bk]];
+$('got').className = 'got ' + got[0]; $('got').innerHTML = got[1].replace(/酒になった$/, '<span style="white-space:nowrap">$&</span>');
 $('mt').textContent = mend ? 'うまく発酵していたら、こんな味' : 'この酒の味わい';
 Mine.bars($('bars'), m, Mine.meters(plan)); $('why').innerHTML = Mine.why(now, plan).join('<br>');
 
 // ===== できるまで：選んだ物と、うまくいかなかった事 =====
 const how = {tsuri:'袋吊り', kikai:'圧搾機'}[Mine.own({tsuri:1, kikai:1}, u.get('how') || '') ? u.get('how') : ''] || '槽（ふね）';
 const peak0 = Mine.PEAK[plan.temp], peak = Mine.peak != null ? Mine.peak : peak0 || 16, red = t => [t, ''], gold = t => [t, 'mid'];
-const off = now.haze !== Mine.aim, slip = off ? `めざした${T.haze[Mine.aim].n}から、ずれた` : '';
+const off = now.haze !== Mine.aim, slip = off ? `めざした${T.haze[Mine.aim].n}からずれた` : '';
 const ROW = [
   ['米', 'rice', now.rice, T.rice[now.rice].n],
-  ['精米', 'polish', now.polish, T.polish[now.polish].pct + '%を残して磨いた'],
+  ['精米', 'polish', now.polish, T.polish[now.polish].pct + '%を残して' + ({gen: '、原形のまま', hen: '扁平に'}[now.cut] || '') + '磨いた'],
   ['麹', 'haze', now.haze, now.haze && T.haze[now.haze].n + (Mine.aim !== plan.haze && now.haze !== plan.haze ? `（配合では${T.haze[plan.haze].n}）` : ''), kend === 'ng' ? red(off ? `うまく育たず、めざした${T.haze[Mine.aim].n}にならなかった` : 'うまく育たなかった') : slip ? gold(slip) : kend === 'warn' ? gold('熱の上がりすぎた時間があった') : 0],
-  ['酛', 'moto', now.moto, now.moto && T.moto[now.moto].n + (now.moto !== plan.moto ? `（配合では${T.moto[plan.moto].n}）` : ''), vig <= 30 ? red('清酒酵母が、主役になりきれなかった') : vig <= 65 ? gold('野生酵母が、少し生き残った') : 0],
+  ['酛', 'moto', now.moto, now.moto && T.moto[now.moto].n + (now.moto !== plan.moto ? `（配合では${T.moto[plan.moto].n}）` : ''), vig <= 30 ? red('野生酵母が先に湧いてしまった') : vig <= 65 ? gold('野生酵母が少し残った') : 0],
   ['酵母', 'yeast', now.yeast, now.yeast && T.yeast[now.yeast].n],
-  ['醪', 'temp', now.temp, `いちばん高い温度は${peak}℃` + (peak0 && peak !== peak0 ? `（配合では${peak0}℃）` : ''), {stop:red('途中で発酵が止まった'), weak:red('酛の酵母が弱く、発酵が荒れた'), hot:red('温度を上げて急いだので、発酵が荒れた'), early:gold('発酵が落ち着く前に搾った')}[mend]],
+  ['醪', 'temp', now.temp, (now.mizu ? T.mizu[now.mizu].n + 'で仕込み、' : '') + `いちばん高い温度は${peak}℃` + (peak0 && peak !== peak0 ? `（配合では${peak0}℃）` : ''), {stop:red('途中で発酵が止まった'), weak:red('酛の酵母が弱く、発酵が荒れた'), hot:red('温度を上げて急いだので、発酵が荒れた'), early:gold('発酵が落ち着く前に搾った')}[mend]],
   ['搾り', 'how', how, how + 'で搾った'],
   ['仕上げ', 'fin', now.fin, now.fin && T.fin[now.fin].n]].filter(r => r[2]);
 $('way').innerHTML = ROW.map(r => `<li><canvas aria-hidden="true"></canvas><b>${r[0]}</b><span>${r[3]}${r[4] ? `<small class="${r[4][1]}">${r[4][0]}</small>` : ''}</span></li>`).join('');

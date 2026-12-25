@@ -1,7 +1,7 @@
 /* mine.js — 「醸してみる」の自分の一本（配合の計算・あなたの酒の帯・造りの変え先の畳み・小さな絵）。window.Mine だけを外に出す。
    読み込み位置：shared.js の直後（ehon.js があればその後）。配合から来た時（rice と polish がそろった URL）だけ Mine.ok が真になり、帯と畳みが出る。
    URL のキー：brew が付ける rice/polish/haze/moto/yeast/temp/fin と、各工程が「配合とちがう時・うまくいかなかった時だけ」足す
-     aim＝めざした麹の型（できた型とちがう時）／haze0＝配合で選んだ麹の型（めざす型を変えた時）／kend＝麹の結末／moto0＝配合で選んだ酛／peak＝醪のいちばん高い温度／mend＝醪の結末／how＝搾り方。 */
+     cut＝磨き方（原形か扁平を選んだ時）／mizu＝仕込みの水（軟水か硬水を選んだ時）／aim＝めざした麹の型（できた型とちがう時）／haze0＝配合で選んだ麹の型（めざす型を変えた時）／kend＝麹の結末／moto0＝配合で選んだ酛／peak＝醪のいちばん高い温度／mend＝醪の結末／how＝搾り方。 */
 (function(){
 'use strict';
 const own = (o, k) => Object.hasOwn(o, k) ? o[k] : undefined;
@@ -16,6 +16,12 @@ const T = {
     daiginjo:{n:'純米大吟醸', pct:50, c:'よく磨いた米',       fx:{aroma:18, body:-12, acid:-8}},
     ginjo:   {n:'純米吟醸',   pct:60, c:'60%まで磨いた米',    fx:{aroma:6, sweet:2}},
     junmai:  {n:'純米酒',     pct:70, c:'あまり磨かない米',   fx:{aroma:-6, body:18, acid:6, sweet:6}}},
+  cut: {   // 磨き方（米の頁で選ぶ。球状は URL に付けない）。扁平は、同じ精米歩合で比べた1つの試験で「味がきれいで軽快な傾向」（醸協 89(6) 1994 p.491）。精米歩合1段分より小さく動かす。原形は味を比べた資料が無いので動かさない
+    gen: {n:'原形', c:'原形に磨いた米', fx:{}},
+    hen: {n:'扁平', c:'扁平に磨いた米', fx:{body:-6}}},
+  mizu: {   // 仕込みの水（醪の頁で選ぶ。中くらいは URL に付けない）。甘辛は教科書と試験で向きが逆なので、味は動かさない
+    nan: {n:'軟水', c:'軟水', fx:{}},
+    kou: {n:'硬水', c:'硬水', fx:{}}},
   haze: {
     tsuki: {n:'突き破精', c:'突き破精の麹', fx:{body:-8, aroma:6, sweet:-4}},
     sou:   {n:'総破精',   c:'総破精の麹',   fx:{body:12, sweet:8, aroma:-4}}},
@@ -32,7 +38,7 @@ const T = {
     stable: {n:'火入れして加水', c:'火入れと加水', fx:{aroma:-4, body:-4}},
     nama:   {n:'無濾過・生・原酒', c:'無濾過の生原酒', fx:{aroma:8, body:12, acid:6, sweet:4}}}
 };
-const KEYS = ['rice', 'polish', 'haze', 'moto', 'yeast', 'temp', 'fin'], AX = ['aroma', 'body', 'sweet', 'acid'];
+const KEYS = ['rice', 'polish', 'cut', 'mizu', 'haze', 'moto', 'yeast', 'temp', 'fin'], AX = ['aroma', 'body', 'sweet', 'acid'];
 const AXN = {aroma:'香り', body:'コク', sweet:'甘み', acid:'酸味'};
 const PEAK = {low:12, high:16.5};   // 配合の温度 → 醪の頁の「いちばん高い温度」（play.html と同じ）
 
@@ -52,7 +58,7 @@ function bucket(r){
   return r.fin === 'nama' && m.aroma > 58 ? 'nama' : m.aroma > 66 ? 'kaori' : m.body > 64 ? 'koku' : taste(m) === '辛口' ? 'dry' : 'bal';
 }
 const LABEL = {kaori:'華やか・繊細', koku:'芳醇・コク', kimoto:'複雑・力強い', kimotoL:'複雑・軽やか', nama:'フレッシュ', dry:'辛口・キレ', bal:'バランス'};
-const WORD = {kaori:'香りの華やかな酒', koku:'コクのある酒', kimoto:'コクのある、複雑な味の酒', kimotoL:'軽やかで、複雑な味の酒', nama:'香りのよい、いきいきした酒', dry:'キレのよい、辛口の酒', bal:'まとまりのよい酒'};
+const WORD = {kaori:'香りの華やかな酒', koku:'コクのある酒', kimoto:'コクのある複雑な味の酒', kimotoL:'軽やかで複雑な味の酒', nama:'香りのよい、いきいきした酒', dry:'キレのよい辛口の酒', bal:'まとまりのよい酒'};
 /* 酒の名前（並びは配合の頁と同じ） */
 const words = r => [r.moto === 'kimoto' ? '生酛' : '', (pick('rice', r) || {}).n, (pick('polish', r) || {}).n, r.fin === 'nama' ? '無濾過生原酒' : ''].filter(Boolean);
 const nameHTML = r => words(r).map(w => '<span style="white-space:nowrap">' + w + '</span>').join(' ');
@@ -66,7 +72,8 @@ function why(r, p){
   if(Math.abs(d[1]) >= 8) out.push(AXN[d[0]] + 'がはじめの配合より' + (d[0] === 'aroma' ? (d[1] > 0 ? '高い' : '低い') : (d[1] > 0 ? '強い' : '弱い')) + 'のは、' + by(d[0], Math.sign(d[1]), k => fx(k, r, d[0]) - fx(k, p, d[0])) + 'から。');
   AX.map(a => [a, m[a] - 50]).filter(x => Math.abs(x[1]) >= 14 && !(out.length && x[0] === d[0])).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).slice(0, 2 - out.length)
     .forEach(([a, v]) => out.push((a === 'aroma' && v > 0 && v < 20 ? '香りが高めな' : (v > 0 ? HI : LO)[a]) + 'のは、' + by(a, Math.sign(v), k => fx(k, r, a)) + 'から。'));
-  return out.length ? out : ['大きくとび出す所のない、おだやかな組み合わせ。'];
+  if(r.cut === 'hen' && m.body !== meters(Object.assign({}, r, {cut:''})).body && !out.some(t => t.includes(T.cut.hen.c))) out.push('扁平に磨いた分、味が少し軽くなった。');
+  return out.length ? out : ['とくに強く出る所のない、おだやかな組み合わせ。'];
 }
 
 /* ===== URL から読む ===== */
@@ -74,6 +81,7 @@ const u = new URLSearchParams(location.search), g = k => { const v = u.get(k); r
 const now = {}; KEYS.forEach(k => { now[k] = g(k); });                       // いまの一本（途中で変えた物は、変えた後）
 const plan = Object.assign({}, now);                                          // はじめの配合
 const aim = own(T.haze, u.get('aim') || '') ? u.get('aim') : now.haze;            // 麹の頁でめざした型
+plan.cut = plan.mizu = '';                                                                // 配合では磨き方を決めていない＝球状
 plan.haze = own(T.haze, u.get('haze0') || '') ? u.get('haze0') : aim;
 if(own(T.moto, u.get('moto0') || '')) plan.moto = u.get('moto0');
 const pk0 = parseFloat(u.get('peak')), peak = isFinite(pk0) && pk0 >= 7 && pk0 <= 22 ? pk0 : null;
@@ -118,9 +126,9 @@ function bars(el, m, goal){
 /* ===== 絵（部品は ehon.js） ===== */
 /* 瓶の形。中心 x=0・底 y=0、高さ 340。首の太さ 20・胴の太さ 78（どれも半分の幅） */
 const bottle = c => { c.moveTo(-20, -338); c.lineTo(-20, -268); c.bezierCurveTo(-22, -238, -78, -236, -78, -190); c.lineTo(-78, -16); c.quadraticCurveTo(-78, 0, -62, 0); c.lineTo(62, 0); c.quadraticCurveTo(78, 0, 78, -16); c.lineTo(78, -190); c.bezierCurveTo(78, -236, 22, -238, 20, -268); c.lineTo(20, -338); };
-const SAKE = {stable:'#fdf8e4', nama:'#f4e4a6'};   // 無濾過は淡い黄色が残る（『日本酒の基』製法 p.36）
+const SAKE = {stable:'#fdf8e4', nama:'#f4e4a6'};   // 無濾過は淡い黄色が残る（『日本酒の基』製法 p.86）
 /* 配合の問いの小さな絵。-60〜60 の枠に描く。
-   米の心白：山田錦＝線状で小さめ・五百万石＝大きい・雄町＝大粒で眼状（『日本酒の基』原料 p.9・15-16）。美山錦は形の資料が無いので、ふつうの大きさ */
+   米の心白：山田錦＝線状で小さめ・五百万石＝大きい・雄町＝大粒で眼状（『日本酒の基』原料 p.23・29-30）。美山錦は形の資料が無いので、ふつうの大きさ */
 function art(key, v, b, c){
   const {K, TAU} = Ehon, P = '#e79ab0';
   if(key === 'rice'){ const [a, h, x, y] = {yamada:[45, 29, 21, 4.5], gohyaku:[43, 28, 21, 14], miyama:[41, 26, 15, 8], omachi:[51, 34, 25, 17]}[v];

@@ -8,6 +8,9 @@ var P = [
 [84, 8, 525, 528, "酒造技術面から見た生翫物語り", "https://www.jstage.jst.go.jp/article/jbrewsocjapan1988/84/8/84_8_525/_article/-char/ja"],
 [84, 8, 555, 559, "清酒モロミ上槽圧力と酒質について", "https://www.jstage.jst.go.jp/article/jbrewsocjapan1988/84/8/84_8_555/_article/-char/ja"],
 [85, 9, 603, 609, "島根県の吟醸造りについて", "https://www.jstage.jst.go.jp/article/jbrewsocjapan1988/85/9/85_9_603/_article/-char/ja"],
+[87, 1, 51, 51, "伏見の酒造水", "https://www.jstage.jst.go.jp/article/jbrewsocjapan1988/87/1/87_1_51/_article/-char/ja"],
+[88, 3, 170, 177, "酒造用白米の形状と精米効率", "https://www.jstage.jst.go.jp/article/jbrewsocjapan1988/88/3/88_3_170/_article/-char/ja"],
+[89, 6, 489, 491, "偏平精米を用いた清酒醸造試験", "https://www.jstage.jst.go.jp/article/jbrewsocjapan1988/89/6/89_6_489/_article/-char/ja"],
 [89, 11, 873, 881, "麹菌と麹", "https://www.jstage.jst.go.jp/article/jbrewsocjapan1988/89/11/89_11_873/_article/-char/ja"],
 [89, 12, 954, 964, "麹菌と麹", "https://www.jstage.jst.go.jp/article/jbrewsocjapan1988/89/12/89_12_954/_article/-char/ja"],
 [90, 1, 27, 31, "硬質外米処理の原理と実際", "https://www.jstage.jst.go.jp/article/jbrewsocjapan1988/90/1/90_1_27/_article/-char/ja"],
@@ -26,6 +29,7 @@ var P = [
 [99, 2, 134, 144, "心白を持つ胚乳変異体米の構造観察と酒造適性分析 (第1報)", "https://www.jstage.jst.go.jp/article/jbrewsocjapan1988/99/2/99_2_134/_article/-char/ja"],
 [102, 10, 755, 763, "きょうかい1801号清酒酵母使用後のアンケート調査", "https://www.jstage.jst.go.jp/article/jbrewsocjapan1988/102/10/102_10_755/_article/-char/ja"],
 [105, 3, 124, 138, "「生もと造り」に関する一考察", "https://www.jstage.jst.go.jp/article/jbrewsocjapan/105/3/105_3_124/_article/-char/ja"],
+[105, 5, 273, 284, "酒造用白米の客観的評価法私案", "https://www.jstage.jst.go.jp/article/jbrewsocjapan/105/5/105_5_273/_article/-char/ja"],
 [106, 2, 103, 111, "水浸裂傷の発生要因の検討", "https://www.jstage.jst.go.jp/article/jbrewsocjapan/106/2/106_103/_article/-char/ja"],
 [107, 7, 517, 528, "清酒麹から分離したPichia angusta Y-11393の亜硝酸消失能", "https://www.jstage.jst.go.jp/article/jbrewsocjapan/107/7/107_517/_article/-char/ja"],
 [108, 4, 285, 294, "清酒醪における生酸菌の酵母増殖活性に及ぼす影響", "https://www.jstage.jst.go.jp/article/jbrewsocjapan/108/4/108_285/_article/-char/ja"],
@@ -35,11 +39,13 @@ var P = [
 [109, 5, 389, 396, "米麹を用いたそやし水製造における微生物の遷移と特徴", "https://www.jstage.jst.go.jp/article/jbrewsocjapan/109/5/109_389/_article/-char/ja"],
 [109, 8, 550, 556, "遠心分離方式による新しい上槽システムの開発と普及", "https://www.jstage.jst.go.jp/article/jbrewsocjapan/109/8/109_550/_article/-char/ja"],
 [111, 3, 167, 175, "生もと系酒母における亜硝酸の非酵素的な消失", "https://www.jstage.jst.go.jp/article/jbrewsocjapan/111/3/111_167/_article/-char/ja"],
+[115, 10, 561, 569, "新型醸造用精米機での扁平精米試験について", "https://www.jstage.jst.go.jp/article/jbrewsocjapan/115/10/115_561/_article/-char/ja"],
 [115, 12, 769, 776, "上槽中における製成酒の香気成分および遊離脂肪酸の挙動", "https://www.jstage.jst.go.jp/article/jbrewsocjapan/115/12/115_769/_article/-char/ja"],
 [116, 3, 134, 150, "無通風箱培養法による試験製麹技術の開発と応用", "https://www.jstage.jst.go.jp/article/jbrewsocjapan/116/3/116_134/_article/-char/ja"],
+[117, 8, 580, 608, "仕込水の性質が清酒醸造に及ぼす影響", "https://www.jstage.jst.go.jp/article/jbrewsocjapan/117/8/117_580/_article/-char/ja"],
 [118, 5, 340, 364, "精米条件が酒造用原料米の酒造適性変化に及ぼす影響～扁平精米条件と通常精米条件の比較～", "https://www.jstage.jst.go.jp/article/jbrewsocjapan/118/5/118_340/_article/-char/ja"]
 ];
-var A = {"佐藤2016": 31, "溝口2013": 26, "藤原2013": 27, "山本1989": 1};
+var A = {"佐藤2016": 35, "溝口2013": 30, "藤原2013": 31, "山本1989": 1};
 // 論文でない出典
 var O = {
   '国税庁こうじ菌調査報告': ['「日本の伝統的なこうじ菌を使った酒造り」調査報告（国税庁）', 'https://www.nta.go.jp/taxes/sake/koujikin/01.htm'],
