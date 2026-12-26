@@ -1,7 +1,7 @@
 /* mine.js — 「醸してみる」の自分の一本（配合の計算・あなたの酒の帯・造りの変え先の畳み・小さな絵）。window.Mine だけを外に出す。
    読み込み位置：shared.js の直後（ehon.js があればその後）。配合から来た時（rice と polish がそろった URL）だけ Mine.ok が真になり、帯と畳みが出る。
    URL のキー：brew が付ける rice/polish/haze/moto/yeast/temp/fin と、各工程が「配合とちがう時・うまくいかなかった時だけ」足す
-     cut＝磨き方（原形か扁平を選んだ時）／mizu＝仕込みの水（軟水か硬水を選んだ時）／aim＝めざした麹の型（できた型とちがう時）／haze0＝配合で選んだ麹の型（めざす型を変えた時）／kend＝麹の結末／moto0＝配合で選んだ酛／peak＝醪のいちばん高い温度／mend＝醪の結末／how＝搾り方。 */
+     cut＝磨き方（原形か扁平を選んだ時）／mizu＝仕込みの水（軟水か硬水を選んだ時）／aim＝めざした麹の型（できた型とちがう時）／haze0＝配合で選んだ麹の型（めざす型を変えた時）／kend＝麹の結末／moto0＝配合で選んだ酛／fin0＝配合で選んだ仕上げ方／peak＝醪のいちばん高い温度／mend＝醪の結末／how＝搾り方。 */
 (function(){
 'use strict';
 const own = (o, k) => Object.hasOwn(o, k) ? o[k] : undefined;
@@ -36,7 +36,7 @@ const T = {
     high: {n:'高温', c:'高めの温度の発酵', fx:{aroma:-10, body:16, acid:8, sweet:-6}}},
   fin: {
     stable: {n:'火入れして加水', c:'火入れと加水', fx:{aroma:-4, body:-4}},
-    nama:   {n:'無濾過・生・原酒', c:'無濾過の生原酒', fx:{aroma:8, body:12, acid:6, sweet:4}}}
+    nama:   {n:'無濾過・生・原酒', c:'搾ったままに近い仕上げ', fx:{aroma:8, body:12, acid:6, sweet:4}}}
 };
 const KEYS = ['rice', 'polish', 'cut', 'mizu', 'haze', 'moto', 'yeast', 'temp', 'fin'], AX = ['aroma', 'body', 'sweet', 'acid'];
 const AXN = {aroma:'香り', body:'コク', sweet:'甘み', acid:'酸味'};
@@ -65,28 +65,52 @@ const nameHTML = r => words(r).map(w => '<span style="white-space:nowrap">' + w 
 /* なぜこの味か（1項目1行・2行まで）。狙いとちがう酒になった時は、いちばんずれた項目を、変わった工程の名前で先に言う。
    あとは 50 から離れた項目を、同じ向きに効いた物の大きい順に2つまで */
 const HI = {aroma:'香りが高い', body:'コクがある', sweet:'甘みがある', acid:'酸味がきいている'}, LO = {aroma:'香りが控えめな', body:'軽い味な', sweet:'甘みが控えめな', acid:'酸味がおだやかな'};
-function why(r, p){
-  const m = meters(r), g = p ? meters(p) : m, fx = (k, q, a) => { const o = pick(k, q); return o && o.fx[a] || 0; }, out = [];
-  const by = (a, s, f) => KEYS.map(k => [pick(k, r), f(k) * s]).filter(x => x[0] && x[1] > 0).sort((x, y) => y[1] - x[1]).slice(0, 2).map(x => x[0].c).join('と、');
-  const d = AX.map(a => [a, m[a] - g[a]]).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1]))[0];
-  if(Math.abs(d[1]) >= 8) out.push(AXN[d[0]] + 'がはじめの配合より' + (d[0] === 'aroma' ? (d[1] > 0 ? '高い' : '低い') : (d[1] > 0 ? '強い' : '弱い')) + 'のは、' + by(d[0], Math.sign(d[1]), k => fx(k, r, d[0]) - fx(k, p, d[0])) + 'から。');
-  AX.map(a => [a, m[a] - 50]).filter(x => Math.abs(x[1]) >= 14 && !(out.length && x[0] === d[0])).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).slice(0, 2 - out.length)
-    .forEach(([a, v]) => out.push((a === 'aroma' && v > 0 && v < 20 ? '香りが高めな' : (v > 0 ? HI : LO)[a]) + 'のは、' + by(a, Math.sign(v), k => fx(k, r, a)) + 'から。'));
+const fx = (k, q, a) => { const o = pick(k, q); return o && o.fx[a] || 0; };
+const by = (r, a, s, f) => KEYS.map(k => [pick(k, r), f(k) * s]).filter(x => x[0] && x[1] > 0).sort((x, y) => y[1] - x[1]).slice(0, 2).map(x => x[0].c).join('と');
+/* p の酒とくらべて、いちばん差のある項目と、そのわけ。差が小さい時は空 */
+function gap(r, p, than){
+  const m = meters(r), g = meters(p), d = AX.map(a => [a, m[a] - g[a]]).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1]))[0];
+  if(Math.abs(d[1]) < 8) return {axis:'', text:''};
+  const w = by(r, d[0], Math.sign(d[1]), k => fx(k, r, d[0]) - fx(k, p, d[0]));
+  return {axis:d[0], text:than + 'より' + AXN[d[0]] + 'が' + (d[0] === 'aroma' ? (d[1] > 0 ? '高い' : w ? '控えめな' : '控えめ') : (d[1] > 0 ? '強い' : '弱い')) + (w ? 'のは、' + w + 'から。' : '。')};
+}
+function why(r, p, said){   // said＝もう言った項目（前の一本とくらべた所）。同じ項目を二度は言わない
+  const m = meters(r), d = p ? gap(r, p, 'はじめの配合') : {axis:'', text:''}, out = d.text && d.axis !== said ? [d.text] : [];
+  AX.map(a => [a, m[a] - 50]).filter(x => Math.abs(x[1]) >= 14 && x[0] !== d.axis && x[0] !== said).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).slice(0, 2 - out.length)
+    .forEach(([a, v]) => out.push((a === 'aroma' && v > 0 && v < 20 ? '香りが高めな' : (v > 0 ? HI : LO)[a]) + 'のは、' + by(r, a, Math.sign(v), k => fx(k, r, a)) + 'から。'));
   if(r.cut === 'hen' && m.body !== meters(Object.assign({}, r, {cut:''})).body && !out.some(t => t.includes(T.cut.hen.c))) out.push('扁平に磨いた分、味が少し軽くなった。');
-  return out.length ? out : ['とくに強く出る所のない、おだやかな組み合わせ。'];
+  return out.length || said ? out : ['とくに強く出る所のない、おだやかな組み合わせ。'];
 }
 
 /* ===== URL から読む ===== */
-const u = new URLSearchParams(location.search), g = k => { const v = u.get(k); return v && own(T[k] || {}, v) ? v : ''; };
+function read(q){
+const u = new URLSearchParams(q), g = k => { const v = u.get(k); return v && own(T[k] || {}, v) ? v : ''; };
 const now = {}; KEYS.forEach(k => { now[k] = g(k); });                       // いまの一本（途中で変えた物は、変えた後）
 const plan = Object.assign({}, now);                                          // はじめの配合
 const aim = own(T.haze, u.get('aim') || '') ? u.get('aim') : now.haze;            // 麹の頁でめざした型
 plan.cut = plan.mizu = '';                                                                // 配合では磨き方を決めていない＝球状
 plan.haze = own(T.haze, u.get('haze0') || '') ? u.get('haze0') : aim;
 if(own(T.moto, u.get('moto0') || '')) plan.moto = u.get('moto0');
+if(own(T.fin, u.get('fin0') || '')) plan.fin = u.get('fin0');
 const pk0 = parseFloat(u.get('peak')), peak = isFinite(pk0) && pk0 >= 7 && pk0 <= 22 ? pk0 : null;
 if(peak != null && now.temp) now.temp = peak < 14.25 ? 'low' : 'high';        // 醪の頁で温度を変えた時は、近いほうで見る
-const ok = !!(now.rice && now.polish);
+return {u, now, plan, aim, peak, ok:!!(now.rice && now.polish)};
+}
+const {u, now, plan, aim, peak, ok} = read(location.search);
+/* ===== 前の一本：できあがりの頁を開いた時に、この端末へ覚える（新しいほうから20本）。
+   前に造った酒を「戻る」や読み直しで開いた時は、増やさずに、その酒より1つ古い物とくらべる。仕上げの頁から来た時だけ、同じ配合でも新しい1本と数える ===== */
+function last(){
+  try{
+    const K = 'kura-ippon', q = location.search; let a = [];
+    try{ a = JSON.parse(localStorage.getItem(K)); }catch(e){}                // 壊れた記録は、空からやり直す
+    a = Array.isArray(a) ? a.filter(x => typeof x === 'string') : [];
+    const nav = performance.getEntriesByType('navigation')[0], made = nav && nav.type === 'navigate' && /\/shiage(\.html)?(\?|$)/.test(document.referrer);
+    let i = a.indexOf(q);
+    if(i < 0 || i > 0 && made){ a.unshift(q); i = 0; }
+    localStorage.setItem(K, JSON.stringify(a.slice(0, 20)));
+    const p = a[i + 1] ? read(a[i + 1]) : null; return p && p.ok ? p : null;
+  }catch(e){ return null; }
+}
 
 /* ===== あなたの酒の帯（道の帯のすぐ下） ===== */
 let bar = null;
@@ -116,16 +140,16 @@ function href(file, o){
   return file + '?' + p.toString();
 }
 
-/* ===== 味わいの4本の棒。goal を渡すと、はじめの狙いを印で重ねる ===== */
-function bars(el, m, goal){
+/* ===== 味わいの4本の棒。goal を渡すと、くらべる相手を印で重ねる（name＝その呼び名。from＝棒を相手の長さから動かす） ===== */
+function bars(el, m, goal, name, from){
   const diff = goal && AX.some(a => Math.round(m[a]) !== Math.round(goal[a]));
-  el.innerHTML = AX.map(a => '<div class="meter"><div class="lbl">' + AXN[a] + '</div><div class="track"><i data-w="' + Math.round(m[a]) + '"></i>' + (diff ? '<s style="left:' + Math.round(goal[a]) + '%"></s>' : '') + '</div></div>').join('') + (diff ? '<p class="meter-key"><s></s>はじめの配合</p>' : '');
-  requestAnimationFrame(() => setTimeout(() => el.querySelectorAll('i').forEach(i => { i.style.width = i.dataset.w + '%'; }), 120));
+  el.innerHTML = AX.map(a => '<div class="meter"><div class="lbl">' + AXN[a] + '</div><div class="track"><i' + (from ? ' style="width:' + Math.round(goal[a]) + '%"' : '') + ' data-w="' + Math.round(m[a]) + '"></i>' + (diff ? '<s style="left:' + Math.round(goal[a]) + '%"></s>' : '') + '</div></div>').join('') + (diff ? '<p class="meter-key"><s></s><span>' + (name || 'はじめの配合') + '</span></p>' : '');
+  requestAnimationFrame(() => setTimeout(() => el.querySelectorAll('i').forEach(i => { i.style.width = i.dataset.w + '%'; }), from ? 700 : 120));
 }
 
 /* ===== 絵（部品は ehon.js） ===== */
 /* 瓶の形。中心 x=0・底 y=0、高さ 340。首の太さ 20・胴の太さ 78（どれも半分の幅） */
-const bottle = c => { c.moveTo(-20, -338); c.lineTo(-20, -268); c.bezierCurveTo(-22, -238, -78, -236, -78, -190); c.lineTo(-78, -16); c.quadraticCurveTo(-78, 0, -62, 0); c.lineTo(62, 0); c.quadraticCurveTo(78, 0, 78, -16); c.lineTo(78, -190); c.bezierCurveTo(78, -236, 22, -238, 20, -268); c.lineTo(20, -338); };
+const bottle = c => Ehon.bottle(c);
 const SAKE = {stable:'#fdf8e4', nama:'#f4e4a6'};   // 無濾過は淡い黄色が残る（『日本酒の基』製法 p.86）
 /* 配合の問いの小さな絵。-60〜60 の枠に描く。
    米の心白：山田錦＝線状で小さめ・五百万石＝大きい・雄町＝大粒で眼状（『日本酒の基』原料 p.23・29-30）。美山錦は形の資料が無いので、ふつうの大きさ */
@@ -149,5 +173,5 @@ function art(key, v, b, c){
 }
 function icon(cv, key, v){ cv.width = cv.height = 132; const c = cv.getContext('2d'); c.scale(1.1, 1.1); c.translate(58, 58); c.lineCap = c.lineJoin = 'round'; art(key, v, Ehon.brush(c, false, .7), c); }
 
-window.Mine = {ok, now, plan, aim, peak, u, own, T, KEYS, PEAK, meters, taste, bucket, LABEL, WORD, words, nameHTML, why, say, fold, href, bars, bottle, SAKE, icon};
+window.Mine = {ok, now, plan, aim, peak, u, last, gap, own, T, KEYS, PEAK, meters, taste, bucket, LABEL, WORD, words, nameHTML, why, say, fold, href, bars, bottle, SAKE, icon};
 })();

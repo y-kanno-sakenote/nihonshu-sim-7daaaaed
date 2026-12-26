@@ -125,13 +125,6 @@
       <div class="src">出典：『日本酒の基』製法 p.82・84／日本醸造協会誌 109(1) 2014 p.12</div>
     </div>
     <div class="card foot">
-      <p><b>搾ったあと</b><br>
-      搾りたての酒には、細かな米や酵母が残っている。しばらく置いて沈め、上の澄んだ酒を分ける（おり引き）。機械で搾った酒では、省くのが一般的。</p>
-      <p>残った固形物や酵母を除き、色や味を整える（ろ過）。ろ過しない酒もある。</p>
-      <p>酒を温めて菌を殺し、残った酵素の働きを止める（火入れ）。一度も火入れしない酒が「生酒」。</p>
-      <div class="src">出典：『酒造講本』p.221／『日本酒の基』製法 p.85-87・89／『清酒製造技術』p.323・344-345</div>
-    </div>
-    <div class="card foot">
       <p><b>いつ搾るか</b><br>
       発酵がほぼ終わったころに搾る。早すぎると、いやな香りが出ることがある。アルコールが高くなった醪を長く置くと、酵母が弱って死に、中身が溶け出して、雑味や色づきのもとになる。</p>
       <div class="src">出典：『酒造講本』p.194／『清酒製造技術』p.272・303</div>
@@ -194,16 +187,6 @@
         <p style="margin-top:.6rem"><b>「こす」と清酒</b><br>
         「こす」ことは、法律で決められた「清酒」の条件の一つ。こさないどぶろくは、清酒に入らない。</p>
         <div class="src">出典：酒税法 第3条第7号／『日本酒の基』製法 p.85・表示 p.112</div>
-      </div>
-      <div class="card">
-        <h3>火入れと、生のつく酒</h3>
-        <table class="tb"><tr><th>呼び名</th><th>貯蔵の前</th><th>出荷のとき</th></tr>
-          <tr><td>ふつうの酒</td><td>火入れする</td><td>火入れする</td></tr>
-          <tr><td>生酒</td><td>しない</td><td>しない</td></tr>
-          <tr><td>生貯蔵酒</td><td>しない</td><td>火入れする</td></tr>
-          <tr><td>生詰</td><td>火入れする</td><td>しない</td></tr>
-        </table>
-        <div class="src">火入れの温度は60〜65℃くらいが目安（60〜70℃とする記述もある）。出典：『日本酒の基』製法 p.87・89／『清酒製造技術』p.344-345</div>
       </div>
     </details>
   </details>
@@ -422,16 +405,15 @@ const u = new URLSearchParams(location.search), nama = u.get('fin') === 'nama';
 const GRADE = {daiginjo:'純米大吟醸', ginjo:'純米吟醸', junmai:'純米酒'};
 const RICE = {yamada:'山田錦', gohyaku:'五百万石', miyama:'美山錦', omachi:'雄町'}, rice = Object.hasOwn(RICE, u.get('rice')) ? RICE[u.get('rice')] : '';
 const name = !rice ? '' : [u.get('moto') === 'kimoto' ? '生酛' : '', rice, Object.hasOwn(GRADE, u.get('polish')) ? GRADE[u.get('polish')] : '', nama ? '無濾過生原酒' : ''].filter(Boolean).map(w => `<span style="white-space:nowrap">${w}</span>`).join(' ');
-function setNext(){ $('rcta').innerHTML = Mine.ok ? `<a class="btn" href="${Mine.href('sake.html', {how: how === 'fune' ? null : how})}">瓶に詰める</a>` : `<a class="btn" href="${rice ? 'brew.html' : 'index.html'}">${rice ? 'もう一本造る' : '仕組みへ戻る'}</a>`; }
+function setNext(){ $('rcta').innerHTML = `<a class="btn" href="${Mine.ok ? Mine.href('shiage.html', {how: how === 'fune' ? null : how}) : 'shiage.html'}">仕上げへ進む</a>`; }
 $('more').addEventListener('toggle', () => pk.redraw());
 // ===== 3つの搾り方の切り替え =====
-const tail = nama ? 'このあと、ろ過も火入れもせず、搾ったままの酒として瓶に詰める。' : 'このあと、ろ過や火入れをし、水を加えて濃さを整えて、瓶に詰める。';
 const HOW = {
-  fune: {draw: drawFune, sec: 36, keys: [KEY.bag], fmt: p => Math.floor(hOf(p) + 1e-6) + '時間目', ev: EV.map(e => ({...e, t: pOf(e.t)})), title: 'お酒と酒粕に分かれた', text: '大吟醸などによく使われる搾り方。' + tail,
+  fune: {draw: drawFune, sec: 36, keys: [KEY.bag], fmt: p => Math.floor(hOf(p) + 1e-6) + '時間目', ev: EV.map(e => ({...e, t: pOf(e.t)})), title: 'お酒と酒粕に分かれた', text: '大吟醸などによく使われる搾り方。',
     alt: '槽しぼりの絵。木の槽の中に、醪を入れた袋が積んである。出てきたお酒は、下の3つの器に、あらばしり、中取り、責めの順に分けて受ける。途中から上に板がのり、袋を押す。最後に左に酒粕が残る'},
-  tsuri: {draw: drawTsuri, sec: 28, keys: [KEY.tsuri], fmt: p => { let n = ''; for (const [t, x] of ST) if (p >= t - 1e-6) n = x; return n; }, ev: EV2, title: 'しずくの酒がとれた', text: '鑑評会に出す大吟醸などに使われる搾り方。取れる量は少なめ。' + tail,
+  tsuri: {draw: drawTsuri, sec: 28, keys: [KEY.tsuri], fmt: p => { let n = ''; for (const [t, x] of ST) if (p >= t - 1e-6) n = x; return n; }, ev: EV2, title: 'しずくの酒がとれた', text: '鑑評会に出す大吟醸などに使われる搾り方。取れる量は少なめ。',
     alt: '袋吊りの絵。醪を入れた4つの袋が、横木からつるしてある。落ちるしずくを、下の3本の斗瓶に順番に受ける。袋はだんだん細くなり、最後に片づける'},
-  kikai: {draw: drawKikai, sec: 30, keys: [KEY.moromi, KEY.air], fmt: p => Math.floor(map3(p, 0, 1) + 1e-6) + '時間目', ev: EV3.map(e => ({...e, t: map3(e.t, 1, 0)})), title: 'お酒と酒粕に分かれた', text: 'いま最も広く使われている搾り方。' + tail,
+  kikai: {draw: drawKikai, sec: 30, keys: [KEY.moromi, KEY.air], fmt: p => Math.floor(map3(p, 0, 1) + 1e-6) + '時間目', ev: EV3.map(e => ({...e, t: map3(e.t, 1, 0)})), title: 'お酒と酒粕に分かれた', text: 'いま最も広く使われている搾り方。',
     alt: '圧搾機の断面の絵。縦の板が並び、その間に醪が入る。空気の袋がふくらんで醪を押し、布を通ったお酒が下の器にたまる。最後に、板の間から酒粕がはがれる'},
 };
 let how = 'fune';
@@ -443,7 +425,7 @@ function show(v, play){
   document.getElementById('howNote').textContent = {fune:'木の箱に袋を積み、上から押す', tsuri:'袋をつるし、落ちるしずくを受ける', kikai:'あっさくき：板の間に入れ、空気の袋で押す'}[v];
   document.querySelectorAll('[data-how]').forEach(e => { e.hidden = e.dataset.how !== v; });   // くわしい欄も、選んだ搾り方の物だけを出す
   $('cv').setAttribute('aria-label', h.alt); Ehon.keys($('keys'), h.keys);
-  pk.load({t: [0, 100], s: [{t: 0}, {t: 100}]}, h.ev, {kind: 'ok', title: h.title, name: Mine.ok ? '' : name, text: Mine.ok ? tail : h.text}, {play, seconds: h.sec});
+  pk.load({t: [0, 100], s: [{t: 0}, {t: 100}]}, h.ev, {kind: 'ok', title: h.title, name: Mine.ok ? '' : name, text: h.text}, {play, seconds: h.sec});
   setNext(); Mine.say({fune: '槽（ふね）', tsuri: '袋吊り', kikai: '圧搾機'}[v] + 'で搾る。搾り方は、ここで選ぶ');
 }
 document.querySelectorAll('.seg.how').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b || b.dataset.v === how) return; const y = g.getBoundingClientRect().top; show(b.dataset.v, g.id === 'howSeg'); Kura.keep({how: b.dataset.v}); window.scrollBy({top: g.getBoundingClientRect().top - y, behavior: 'instant'}); }));   // 押したボタンの位置を動かさない。   // 絵を頭から動かすのは、絵の上のボタンだけ

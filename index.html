@@ -161,6 +161,7 @@
       <li><a href="moto.html"><span class="scene"><canvas id="wMoto" aria-hidden="true"></canvas></span><span class="t"><b><ruby>酛<rt>もと</rt></ruby></b><span><span>酵母を増やす</span></span></span></a></li>
       <li><a href="play.html"><span class="scene"><canvas id="wMoromi" aria-hidden="true"></canvas></span><span class="t"><b><ruby>醪<rt>もろみ</rt></ruby></b><span><span>大きなタンクで</span><span>発酵</span></span><small>約3〜5週間</small></span></a></li>
       <li><a href="press.html"><span class="scene"><canvas id="wPress" aria-hidden="true"></canvas></span><span class="t"><b><ruby>搾<rt>しぼ</rt></ruby>り</b><span><span>お酒と酒粕に</span><span>分ける</span></span></span></a></li>
+      <li><a href="shiage.html"><span class="scene"><canvas id="wFin" aria-hidden="true"></canvas></span><span class="t"><b><ruby>仕上<rt>しあ</rt></ruby>げ</b><span><span>整えて、</span><span>瓶に詰める</span></span></span></a></li>
     </ol>
   </section>
   <div class="go"><a href="brew.html" class="playbtn">醸してみる</a></div>
@@ -184,7 +185,7 @@
   addEventListener('resize',size);size();Kura.loop(foam,draw);
 
   /* 絵で読む：4つの場面と5つの工程。描き方は ehon.js */
-  for(const [id,name] of [['cvRice','rice'],['cvKoji','koji'],['cvYeast','yeast'],['cvTank','tank'],['wPrep','prep'],['wKoji','kojiW'],['wMoto','moto'],['wMoromi','moromi'],['wPress','press']])
+  for(const [id,name] of [['cvRice','rice'],['cvKoji','koji'],['cvYeast','yeast'],['cvTank','tank'],['wPrep','prep'],['wKoji','kojiW'],['wMoto','moto'],['wMoromi','moromi'],['wPress','press'],['wFin','fin']])
     Ehon.mount(document.getElementById(id),name);
 </script>
 </body>

@@ -46,7 +46,8 @@ body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto S
 .road .ul{position:absolute;left:0;right:0;bottom:-6px;height:2px;background:var(--main);view-transition-name:road-here}
 .road a:focus-visible,.navrow a:focus-visible,.linkbtn:focus-visible{outline:2px solid var(--main);outline-offset:-2px;border-radius:6px}
 @media (max-width:400px){ .road a,.road span.pt{font-size:.72rem} .road-in{padding:0 10px} }
-@media (max-width:345px){ .road a,.road span.pt{min-width:40px} .road .home{min-width:0;padding-right:8px} .road-in{padding:0 6px 0 10px} }   /* 6つの工程を並べても「仕組み」が左に詰まらないように */
+@media (max-width:430px){ .road .pts a.pt,.road .pts span.pt{min-width:0;width:100%;padding:0} .road .pts li{flex:1 1 auto} .road .pts li+li::before{left:-4px;width:8px} }   /* 押せる所は、となりの工程との間まで広げる */
+@media (max-width:345px){ .road a,.road span.pt{min-width:0;letter-spacing:.02em} .road .home{min-width:0;padding-right:8px} .road-in{padding:0 6px 0 10px} }   /* 7つの工程を並べても「仕組み」が左に詰まらないように */
 
 /* 帯のぶん、導入画面の高さを引く（koji・moto・play） */
 #intro{min-height:calc(100svh - var(--road-h) - 1px)}
@@ -233,7 +234,7 @@ details.kw>*+*{margin-top:.8rem}
 .look .pick[hidden]{display:none}
 .look .picklbl{font-size:.78rem;font-weight:800;color:var(--ink-dim)}
 .look .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
-.look .seg button{padding:0 .25rem}
+.look .seg button{padding:0 .25rem;text-wrap:balance}
 .look .typenote{grid-column:2;font-size:.72rem;line-height:1.5}
 .look .pk-ex{display:flex;gap:.3rem}
 .look .pk-ex.two{display:grid;grid-template-columns:1fr 1fr}

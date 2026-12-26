@@ -406,7 +406,7 @@ function setNext(kind){
   const p=new URLSearchParams(riceSrc.param);
   p.set('toka',res.toka); p.set('haze',res.style); if(res.style!==target) p.set('aim',target);   // 道のりで戻った時に、めざす麹が変わらないように
   if(_carry.get('yeast')) p.set('yeast',_carry.get('yeast'));
-  for(const k of ['moto','moto0','temp','fin']) if(_carry.get(k)) p.set(k,_carry.get(k));   // この頁では使わず、先へ渡すだけ
+  for(const k of ['moto','moto0','temp','fin','fin0']) if(_carry.get(k)) p.set(k,_carry.get(k));   // この頁では使わず、先へ渡すだけ
   if(Mine.ok && target!==AIM0) p.set('haze0',AIM0);   // 配合の型を、できあがりの頁と「配合どおりに戻す」が使う
   if(Mine.ok && kind!=='ok') p.set('kend',kind);   // うまくいかなかった事を、できあがりの頁へ伝える
   $('rcta').innerHTML=`<a class="btn" href="moto.html?${p}">酛へ進む</a>`;

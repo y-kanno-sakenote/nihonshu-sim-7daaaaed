@@ -54,9 +54,9 @@
   }
 
   /* ===== 道の帯 ===== */
-  var ORDER = ['brew','kome','koji','moto','play','press'];
-  var LABEL = {brew:'配合', kome:'米', koji:'麹', moto:'酛', play:'醪', press:'搾り'};
-  var FILE  = {brew:'brew.html', kome:'kome.html', koji:'koji.html', moto:'moto.html', play:'play.html', press:'press.html'};
+  var ORDER = ['brew','kome','koji','moto','play','press','shiage'];
+  var LABEL = {brew:'配合', kome:'米', koji:'麹', moto:'酛', play:'醪', press:'搾り', shiage:'仕上げ'};
+  var FILE  = {brew:'brew.html', kome:'kome.html', koji:'koji.html', moto:'moto.html', play:'play.html', press:'press.html', shiage:'shiage.html'};
   /* その工程へ戻るとき URL から外すキー（＝その工程より後ろで生まれた値。古い値で次の工程が始まるのを防ぐ） */
   var DROP  = {kome:['toka','vigor','acid','amino','kend','mend','peak','mizu','how'], koji:['toka','vigor','acid','amino','kend','mend','peak','mizu','how'], moto:['vigor','acid','amino','mend','peak','mizu','how'], play:['mend','how'], press:['how']};   /* kend から後ろは mine.js の説明にある物 */
 
@@ -66,7 +66,7 @@
   /* 済みの判定は URL だけ。moto キーは brew が「酒母の型」として先に入れるので使わない（酛の済みは vigor で見る） */
   function doneMap(here){
     var q = query();
-    return {brew:q.has('rice'), kome:true, koji:q.has('toka'), moto:q.has('vigor'), play:here==='press' || here==='sake', press:here==='sake'};   /* sake＝できあがりの頁（帯には並べない） */
+    return {brew:q.has('rice'), kome:true, koji:q.has('toka'), moto:q.has('vigor'), play:here==='press' || here==='shiage' || here==='sake', press:here==='shiage' || here==='sake', shiage:here==='sake'};   /* sake＝できあがりの頁（帯には並べない） */
   }
   function hrefTo(step){
     if(step==='index') return 'index.html';

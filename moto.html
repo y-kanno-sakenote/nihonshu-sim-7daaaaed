@@ -281,7 +281,7 @@ const HAND = { ok: 85, warn: 65, ng: 30 }, BASE = { sokujo: { acid: 62, amino: 3
 function setNext(kind) {
   const p = new URLSearchParams(riceParam);
   if (kojiInfo) { p.set('toka', kojiInfo.toka); p.set('haze', kojiInfo.haze); }
-  for (const k of ['aim', 'haze0', 'kend', 'yeast', 'temp', 'fin']) if (_c.get(k)) p.set(k, _c.get(k));   // この頁では使わず、先へ渡すだけ
+  for (const k of ['aim', 'haze0', 'kend', 'yeast', 'temp', 'fin', 'fin0']) if (_c.get(k)) p.set(k, _c.get(k));   // この頁では使わず、先へ渡すだけ
   p.set('moto', type); if (Mine.ok && type !== TYPE0) p.set('moto0', TYPE0); p.set('vigor', HAND[kind]); p.set('acid', BASE[type].acid); p.set('amino', BASE[type].amino);
   $('rcta').innerHTML = `<a class="btn" href="play.html?${p.toString()}">醪へ進む</a>`;
 }

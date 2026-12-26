@@ -163,6 +163,18 @@ S.press={w:300,h:250,sec:6.5,still:.74,moon:[0,0,0],paint(c,b,s,t){
   const a=sm(.56,.68,s)*(1-sm(.93,.98,s));if(a>0){c.globalAlpha=a;c.fillStyle=K.ink;c.font='800 27px "Hiragino Sans","Yu Gothic",sans-serif';c.textBaseline='middle';c.fillText('酒粕',x1+16,112);c.fillText('お酒',x1+16,206);c.globalAlpha=1}
 }};
 
+// 仕上げ：湯で温めた酒を瓶に詰め、栓をする
+S.fin={w:300,h:250,sec:6,still:.8,moon:[0,0,0],paint(c,b,s,t){
+  const f=sm(.14,.62,s),run=s>.1&&s<.64,cap=sm(.66,.72,s),out=1-sm(.94,.99,s),top=mix(-4,-262,f),col='#fdf8e4';
+  b.shape(()=>c.rect(-10,18,172,22),'#c9cdc6');b.shape(()=>c.rect(140,40,20,14),'#c9cdc6');
+  if(run){c.fillStyle=col;c.fillRect(146,54,8,20);b.line(()=>{c.moveTo(146,54);c.lineTo(146,74);c.moveTo(154,54);c.lineTo(154,74)},3)}
+  c.globalAlpha=.85;[96,204].forEach((x,i)=>{if(run)b.curl(x,96,36,t+i*2,K.warm,5)});c.globalAlpha=1;
+  b.at(150,232,.48,0,()=>{c.globalAlpha=1;c.save();c.beginPath();bottle(c);c.closePath();c.fillStyle='#e6eff0';c.fill();c.clip();c.globalAlpha=out;
+    if(run){c.fillStyle=col;c.fillRect(-8,-350,16,top+352)}if(f>.01){b.wave(-84,84,top,run?5:1.5,t*1.8,6,col);b.waveLine(-84,84,top,run?5:1.5,t*1.8)}c.restore();
+    b.line(()=>bottle(c),9.5);b.line(()=>{c.moveTo(-54,-176);c.lineTo(-54,-60)},9,K.white);
+    if(cap*out>0){c.globalAlpha=cap*out;c.fillStyle=LN;c.beginPath();c.roundRect(-30,-366-(1-cap)*50,60,40,7);c.fill();c.globalAlpha=1}});
+}};
+
 /* 紙のざらつき（1度だけ作る） */
 const paper=document.createElement('canvas');paper.width=paper.height=200;{const g=paper.getContext('2d'),d=g.createImageData(200,200);let s=9;for(let i=0;i<d.data.length;i+=4){s=s*16807%2147483647;const q=s%255;d.data[i]=d.data[i+1]=d.data[i+2]=q>127?255:0;d.data[i+3]=Math.abs(q-127)*.12}g.putImageData(d,0,0)}
 
@@ -207,5 +219,7 @@ const spread=(i,m)=>i*(m%5?5:m%3?3:7)%m;
 // 凡例：絵と同じ部品で小さく描く。L=[[名前, 倍率, f(部品, c), 地が藍か]…]
 function keys(el,L){el.textContent='';L.forEach(([name,z,f,dark])=>{const sp=document.createElement('span'),v=document.createElement('canvas');v.width=v.height=66;v.className='kc';v.setAttribute('aria-hidden','true');
   const c=v.getContext('2d');c.translate(33,33);c.scale(z,z);c.lineCap=c.lineJoin='round';f(brush(c,dark),c);sp.append(v,name);el.append(sp)})}
-window.Ehon={mount,brush,stage,thermo,slots,spread,keys,K,hex,cl,sm,mix,TAU};
+/* 瓶の形。中心 x=0・底 y=0、高さ 340。首の太さ 20・胴の太さ 78（どれも半分の幅） */
+const bottle=c=>{c.moveTo(-20, -338); c.lineTo(-20, -268); c.bezierCurveTo(-22, -238, -78, -236, -78, -190); c.lineTo(-78, -16); c.quadraticCurveTo(-78, 0, -62, 0); c.lineTo(62, 0); c.quadraticCurveTo(78, 0, 78, -16); c.lineTo(78, -190); c.bezierCurveTo(78, -236, 22, -238, 20, -268); c.lineTo(20, -338);};
+window.Ehon={bottle,mount,brush,stage,thermo,slots,spread,keys,K,hex,cl,sm,mix,TAU};
 })();

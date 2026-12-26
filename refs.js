@@ -11,6 +11,7 @@ var P = [
 [87, 1, 51, 51, "伏見の酒造水", "https://www.jstage.jst.go.jp/article/jbrewsocjapan1988/87/1/87_1_51/_article/-char/ja"],
 [88, 3, 170, 177, "酒造用白米の形状と精米効率", "https://www.jstage.jst.go.jp/article/jbrewsocjapan1988/88/3/88_3_170/_article/-char/ja"],
 [89, 6, 489, 491, "偏平精米を用いた清酒醸造試験", "https://www.jstage.jst.go.jp/article/jbrewsocjapan1988/89/6/89_6_489/_article/-char/ja"],
+[89, 7, 551, 551, "お答えします", "https://www.jstage.jst.go.jp/article/jbrewsocjapan1988/89/7/89_7_551/_article/-char/ja"],
 [89, 11, 873, 881, "麹菌と麹", "https://www.jstage.jst.go.jp/article/jbrewsocjapan1988/89/11/89_11_873/_article/-char/ja"],
 [89, 12, 954, 964, "麹菌と麹", "https://www.jstage.jst.go.jp/article/jbrewsocjapan1988/89/12/89_12_954/_article/-char/ja"],
 [90, 1, 27, 31, "硬質外米処理の原理と実際", "https://www.jstage.jst.go.jp/article/jbrewsocjapan1988/90/1/90_1_27/_article/-char/ja"],
@@ -40,12 +41,13 @@ var P = [
 [109, 8, 550, 556, "遠心分離方式による新しい上槽システムの開発と普及", "https://www.jstage.jst.go.jp/article/jbrewsocjapan/109/8/109_550/_article/-char/ja"],
 [111, 3, 167, 175, "生もと系酒母における亜硝酸の非酵素的な消失", "https://www.jstage.jst.go.jp/article/jbrewsocjapan/111/3/111_167/_article/-char/ja"],
 [115, 10, 561, 569, "新型醸造用精米機での扁平精米試験について", "https://www.jstage.jst.go.jp/article/jbrewsocjapan/115/10/115_561/_article/-char/ja"],
+[115, 11, 614, 622, "高圧処理が生酒品質に及ぼす影響の検討について", "https://www.jstage.jst.go.jp/article/jbrewsocjapan/115/11/115_614/_article/-char/ja"],
 [115, 12, 769, 776, "上槽中における製成酒の香気成分および遊離脂肪酸の挙動", "https://www.jstage.jst.go.jp/article/jbrewsocjapan/115/12/115_769/_article/-char/ja"],
 [116, 3, 134, 150, "無通風箱培養法による試験製麹技術の開発と応用", "https://www.jstage.jst.go.jp/article/jbrewsocjapan/116/3/116_134/_article/-char/ja"],
 [117, 8, 580, 608, "仕込水の性質が清酒醸造に及ぼす影響", "https://www.jstage.jst.go.jp/article/jbrewsocjapan/117/8/117_580/_article/-char/ja"],
 [118, 5, 340, 364, "精米条件が酒造用原料米の酒造適性変化に及ぼす影響～扁平精米条件と通常精米条件の比較～", "https://www.jstage.jst.go.jp/article/jbrewsocjapan/118/5/118_340/_article/-char/ja"]
 ];
-var A = {"佐藤2016": 35, "溝口2013": 30, "藤原2013": 31, "山本1989": 1};
+var A = {"佐藤2016": 36, "溝口2013": 31, "藤原2013": 32, "山本1989": 1};
 // 論文でない出典
 var O = {
   '国税庁こうじ菌調査報告': ['「日本の伝統的なこうじ菌を使った酒造り」調査報告（国税庁）', 'https://www.nta.go.jp/taxes/sake/koujikin/01.htm'],
