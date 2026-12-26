@@ -175,6 +175,34 @@ S.fin={w:300,h:250,sec:6,still:.8,moon:[0,0,0],paint(c,b,s,t){
     if(cap*out>0){c.globalAlpha=cap*out;c.fillStyle=LN;c.beginPath();c.roundRect(-30,-366-(1-cap)*50,60,40,7);c.fill();c.globalAlpha=1}});
 }};
 
+/* ---- ほかの頁へ行く札の絵 ---- */
+const glassy = (b, c, path, y0, y1, col) => { b.shape(path, K.white); c.save(); c.beginPath(); path(); c.clip(); c.fillStyle = col; c.fillRect(-50, y0, 100, y1 - y0); c.restore(); b.line(path, 4); };
+const CUP = {   // できあがりの飲み物
+  wine: (b, c) => { b.line(() => { c.moveTo(0, 8); c.lineTo(0, 30); c.moveTo(-15, 31); c.lineTo(15, 31); }, 4.5); glassy(b, c, () => { c.moveTo(-17, -31); c.bezierCurveTo(-24, -4, -14, 10, 0, 10); c.bezierCurveTo(14, 10, 24, -4, 17, -31); c.closePath(); }, -14, 12, '#dfe39a'); },
+  beer: (b, c) => { b.line(() => c.arc(21, 3, 13, -1.4, 1.4), 5); glassy(b, c, () => c.roundRect(-22, -20, 42, 51, 6), -12, 32, '#f0bf5a'); b.cloud([[-17, -20, 9], [-3, -25, 11], [12, -20, 10]], K.white, true); },
+  sake: (b, c) => { b.shape(() => { c.moveTo(-32, -8); c.bezierCurveTo(-30, 14, -18, 22, -13, 24); c.lineTo(13, 24); c.bezierCurveTo(18, 22, 30, 14, 32, -8); c.closePath(); }, K.white, 4); b.shape(() => c.ellipse(0, -8, 32, 13, 0, 0, TAU), K.white, 4); b.line(() => c.ellipse(0, -5, 17, 6.5, 0, 0, TAU), 4); c.fillStyle = '#1f4e79'; c.beginPath(); c.ellipse(0, -5, 6.5, 2.8, 0, 0, TAU); c.fill(); },   // 蛇の目の猪口
+};
+// くらべる：ワイン・ビール・日本酒が順にはねる
+S.cups={w:300,ox:-4.5,h:190,sec:5,still:0,moon:[0,0,0],paint(c,b,s,t){
+  [['wine',46,0],['beer',128,0],['sake',230,10]].forEach(([id,x,dy],i)=>{const u=cl((s-.12-i*.2)/.16),z=sin(u*Math.PI);b.at(x,98+dy-z*20,[1.45-z*.04,1.45+z*.05],0,()=>CUP[id](b,c))});
+}};
+// 2つのタンク：左は糖がぎっしりで酵母が鈍い。右は糖が少しずつできて、アルコールがふえる
+S.two={w:330,ox:-15,h:250,sec:7,still:.72,moon:[0,0,0],paint(c,b,s,t){
+  const T=34,B=226,out=1-sm(.92,.97,s);
+  [[14,140,0],[160,286,1]].forEach(([L,R,right])=>{const m=(L+R)/2,Y=92,f=right?sm(.1,.3,s)*(1-sm(.9,.97,s)):0;
+    c.save();c.beginPath();b.pot(L,R,T,B,26);c.closePath();c.fillStyle=K.air;c.fill();c.clip();
+    b.foam(t+3,f*30,L,R,3,Y-3,26,false,1.3);b.wave(L,R,Y,right?3.5:1.5,t,250,right?K.liq0:'#f0dfa9');
+    if(right){[[-36,206,.2],[2,210,-.2],[38,205,.1]].forEach(([x,y,r])=>b.at(m+x,y,1,r,()=>b.rice(18,11)));
+      b.moko(m-26,166,18,t*1.4);
+      const u=(t*.45)%1;b.at(mix(m-10,m+16,u),mix(162,142,u)-sin(u*Math.PI)*10,Math.min(1,u*6)*(1-sm(.8,1,u)),u*3,()=>b.sugar(9));
+      b.at(m+28+sin(t)*2,136+cos(t*.9)*3,1,sin(t*.8)*.14,()=>b.yeast(17));
+      [[-38,128,.2],[34,176,.38],[-4,120,.56],[2,182,.72]].forEach(([x,y,a],i)=>b.at(m+x+sin(t+i*2)*2,y,s>a?Math.max(0,back((s-a)/.06))*out:0,0,()=>b.drop(.6)));
+    }else{[[-40,118],[-4,112],[38,122],[-44,154],[40,160],[-30,190],[4,204],[40,198],[-2,176]].forEach(([x,y],i)=>b.at(m+x+sin(t*.4+i*2)*1.5,y,1,i*1.3+t*.06*(i%2?1:-1),()=>b.sugar(10)));
+      b.at(m-3,144,1,.45+sin(t*.5)*.05,()=>b.yeast(17))}
+    b.waveLine(L,R,Y,right?3.5:1.5,t);b.foam(t,f*22,L,R,4,Y+3,24,true,0);c.restore();
+    b.line(()=>b.pot(L,R,T,B,26),6);b.line(()=>{c.moveTo(L-8,T);c.lineTo(L,T);c.moveTo(R,T);c.lineTo(R+8,T)},6)});
+}};
+
 /* 紙のざらつき（1度だけ作る） */
 const paper=document.createElement('canvas');paper.width=paper.height=200;{const g=paper.getContext('2d'),d=g.createImageData(200,200);let s=9;for(let i=0;i<d.data.length;i+=4){s=s*16807%2147483647;const q=s%255;d.data[i]=d.data[i+1]=d.data[i+2]=q>127?255:0;d.data[i+3]=Math.abs(q-127)*.12}g.putImageData(d,0,0)}
 
@@ -221,5 +249,5 @@ function keys(el,L){el.textContent='';L.forEach(([name,z,f,dark])=>{const sp=doc
   const c=v.getContext('2d');c.translate(33,33);c.scale(z,z);c.lineCap=c.lineJoin='round';f(brush(c,dark),c);sp.append(v,name);el.append(sp)})}
 /* 瓶の形。中心 x=0・底 y=0、高さ 340。首の太さ 20・胴の太さ 78（どれも半分の幅） */
 const bottle=c=>{c.moveTo(-20, -338); c.lineTo(-20, -268); c.bezierCurveTo(-22, -238, -78, -236, -78, -190); c.lineTo(-78, -16); c.quadraticCurveTo(-78, 0, -62, 0); c.lineTo(62, 0); c.quadraticCurveTo(78, 0, 78, -16); c.lineTo(78, -190); c.bezierCurveTo(78, -236, 22, -238, 20, -268); c.lineTo(20, -338);};
-window.Ehon={bottle,mount,brush,stage,thermo,slots,spread,keys,K,hex,cl,sm,mix,TAU};
+window.Ehon={CUP,bottle,mount,brush,stage,thermo,slots,spread,keys,K,hex,cl,sm,mix,TAU};
 })();

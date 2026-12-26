@@ -92,8 +92,8 @@
         var lb = LABEL[s];
         if(s===here){
           h += '<li><span class="pt here" aria-current="step"><span class="lb">'+lb+ul+'</span></span></li>';
-        } else if(s==='brew' || (done[s] && (hi<0 || i<hi))){
-          h += '<li><a class="pt done" href="'+hrefTo(s)+'"><span class="lb">'+lb+'</span></a></li>';
+        } else if(here==='index' || s==='brew' || (done[s] && (hi<0 || i<hi))){   /* トップからは、どの工程へも行ける。hi<0 は並びに無い頁（sake） */
+          h += '<li><a class="pt done" href="'+(here==='index' ? FILE[s] : hrefTo(s))+'"><span class="lb">'+lb+'</span></a></li>';
         } else {
           h += '<li><span class="pt todo" aria-disabled="true"><span class="lb">'+lb+'</span></span></li>';
         }

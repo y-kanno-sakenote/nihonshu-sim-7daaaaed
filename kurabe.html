@@ -14,8 +14,8 @@
   h1 span,.nb{display:inline-block}
   .pk-ex{margin-top:.8rem}
   .ty{display:grid;grid-template-columns:4em 1fr;gap:.2rem .6rem;padding:.5rem 0;border-top:1px solid var(--line,#d9cfbb)} .ty:first-child{border-top:0} .ty small{display:inline-block;font-size:.8em;color:var(--ink-dim)}
-  .see{display:inline-flex;align-items:center;min-height:44px;margin-top:.6rem;font-size:.86rem;font-weight:700;color:var(--main);text-underline-offset:3px}
-  .foot{margin-top:.6rem;font-size:.74rem;color:var(--ink-dim);line-height:1.75}
+  .wrap .fuda{margin-left:0}
+  .foot{margin-top:1.6rem;font-size:.74rem;color:var(--ink-dim);line-height:1.75}
 </style>
 <link rel="stylesheet" href="shared.css">
 </head>
@@ -36,7 +36,7 @@
     <button type="button" data-p="none">麹と麦芽を使わない</button>
   </div>
   <div class="pk-end" id="end"></div>
-  <a class="see" href="heiko.html">日本酒の原酒は、なぜ20%近くになる？</a>
+  <a class="fuda" href="heiko.html"><span class="scene"><canvas id="wTwo" aria-hidden="true"></canvas></span><span class="t"><b><span>日本酒はなぜ</span><span>度数が高い？</span></b><small><span>先に米を全部</span><span>糖にした時と</span><span>見くらべる</span></small></span></a>
   <p class="foot">日数や量は実際とちがいます。器は見分けやすい形にしました（ワインは、多くはタンクで造ります）。ワインは白、日本酒は水を加える前の原酒です（ふだん飲むのは15%前後）。度数の差には、酵母の強さなど、ほかの理由もあります。<br>出典：『日本酒の基』四版 製法 p.53-55／『清酒製造技術』増補改訂第3版 p.211／国税庁こうじ菌調査報告 p.16／日本醸造協会誌 95(10) 2000 p.736、94(12) 1999 p.956</p>
 </main>
 <script>
@@ -66,12 +66,8 @@ const LANE = [
   { id: 'beer', name: 'ビール', end: 5, y: [3, 8], s: [1, 10, 9, 4], a: [2, 13], k: [] },
   { id: 'sake', name: '日本酒', end: 18, y: [4, 9], s: [6, 5, 0], a: [12, 14, 1, 7, 3, 11], k: [8, 10] },
 ];
-const glassy = (b, c, path, y0, y1, col) => { b.shape(path, K.white); c.save(); c.beginPath(); path(); c.clip(); c.fillStyle = col; c.fillRect(-50, y0, 100, y1 - y0); c.restore(); b.line(path, 4); };
-const CUP = {   // できあがりの飲み物
-  wine: (b, c) => { b.line(() => { c.moveTo(0, 8); c.lineTo(0, 30); c.moveTo(-15, 31); c.lineTo(15, 31); }, 4.5); glassy(b, c, () => { c.moveTo(-17, -31); c.bezierCurveTo(-24, -4, -14, 10, 0, 10); c.bezierCurveTo(14, 10, 24, -4, 17, -31); c.closePath(); }, -14, 12, '#dfe39a'); },
-  beer: (b, c) => { b.line(() => c.arc(21, 3, 13, -1.4, 1.4), 5); glassy(b, c, () => c.roundRect(-22, -20, 42, 51, 6), -12, 32, '#f0bf5a'); b.cloud([[-17, -20, 9], [-3, -25, 11], [12, -20, 10]], K.white, true); },
-  sake: (b, c) => { b.shape(() => { c.moveTo(-32, -8); c.bezierCurveTo(-30, 14, -18, 22, -13, 24); c.lineTo(13, 24); c.bezierCurveTo(18, 22, 30, 14, 32, -8); c.closePath(); }, K.white, 4); b.shape(() => c.ellipse(0, -8, 32, 13, 0, 0, TAU), K.white, 4); b.line(() => c.ellipse(0, -5, 17, 6.5, 0, 0, TAU), 4); c.fillStyle = '#1f4e79'; c.beginPath(); c.ellipse(0, -5, 6.5, 2.8, 0, 0, TAU); c.fill(); },   // 蛇の目の猪口
-};
+Ehon.mount($('wTwo'), 'two');
+const CUP = Ehon.CUP;   // できあがりの飲み物（トップの札と同じ絵）
 const grape = (b, c, r) => { b.line(() => { c.moveTo(0, -r * 1.5); c.lineTo(r * .5, -r * 2.5); }, 4); [[-1, -.9], [1, -.9], [0, -.8], [-.55, .7], [.55, .7], [0, 2.1]].forEach(q => b.at(q[0] * r, q[1] * r, 1, 0, () => b.shape(() => c.arc(0, 0, r, 0, TAU), GRAPE, 3.5))); };
 const barley = (b, c, a, sprout) => { if (sprout) b.line(() => { c.moveTo(a * .8, 0); c.bezierCurveTo(a * 1.5, 0, a * 1.1, -a * .7, a * 1.6, -a * .8); }, 5, '#5f9e55'); b.shape(() => { c.moveTo(-a, 0); c.bezierCurveTo(-a * .8, -a * .72, a * .55, -a * .78, a, 0); c.bezierCurveTo(a * .55, a * .78, -a * .8, a * .72, -a, 0); c.closePath(); }, MALT); };
 // 器（底のまん中が原点・上がマイナス）。S＝液面、B＝粒を置く下の限り、hw＝高さごとの半分の幅、col＝ふちの色

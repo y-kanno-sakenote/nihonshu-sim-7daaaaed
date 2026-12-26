@@ -63,6 +63,16 @@ body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto S
 .linkbtn{display:block;margin:16px auto 0;background:none;border:none;color:var(--ink-dim);font:inherit;font-size:.82rem;
   text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:.6rem .8rem}
 .linkbtn:hover{color:var(--ink)}
+/* ほかの頁へ行く札（絵つき）。絵は Ehon.mount */
+.fuda{display:grid;grid-template-columns:clamp(112px,38%,180px) 1fr auto;align-items:center;column-gap:.9rem;min-height:112px;max-width:480px;margin:1.1rem auto 0;border:1px solid var(--edge);border-radius:14px;overflow:hidden;background:var(--bg2);color:var(--ink);text-align:left;text-decoration:none}
+.fuda .scene{display:block;align-self:stretch;height:auto;border:0;border-radius:0;background:#efe5cf}
+.fuda .t{display:block;padding:.6rem 0}
+.fuda b{display:block;font-weight:900;font-size:.98rem;line-height:1.5;color:var(--main)} .fuda b span,.fuda small span{display:inline-block}
+.fuda small{display:block;margin-top:.25rem;font-size:.8rem;line-height:1.6;color:var(--ink-dim)}
+.fuda::after{content:"";width:9px;height:9px;margin:0 1.1rem 0 -.2rem;border:solid var(--main);border-width:2px 2px 0 0;transform:rotate(45deg)}
+@media (max-width:345px){ .fuda{grid-template-columns:104px 1fr auto;column-gap:.6rem} .fuda::after{margin:0 .8rem 0 -.2rem} }
+.fuda:hover{border-color:var(--main)}
+.fuda:focus-visible{outline:2px solid var(--main);outline-offset:2px}
 
 /* ===== ボタンの共通の手応え ===== */
 .btn{letter-spacing:.08em}
