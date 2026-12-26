@@ -71,7 +71,6 @@
   .foot p+p{margin-top:.6rem}
   h3.sub{margin-top:1.2rem}
   .pick[hidden]{display:none}
-  .pick+.pick{margin-top:.7rem}
   .typenote{flex-basis:100%;line-height:1.6}
   .cuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:.7rem 1.2rem}
   .cuts div{display:flex;gap:.8rem;align-items:center;font-size:.82rem;line-height:1.7}
@@ -99,18 +98,18 @@
     </div>
     <div class="look-side">
       <div class="pick">
-        <span class="picklbl" id="polLbl">精米歩合（せいまいぶあい）</span>
-        <div class="seg" id="polSeg" role="group" aria-labelledby="polLbl">
-          <button type="button" data-v="junmai">70%</button><button type="button" data-v="ginjo">60%</button><button type="button" data-v="daiginjo">50%</button>
-        </div>
-        <span class="typenote" id="polNote"></span>
-      </div>
-      <div class="pick">
         <span class="picklbl" id="cutLbl">磨き方</span>
         <div class="seg" id="cutSeg" role="group" aria-labelledby="cutLbl">
           <button type="button" data-v="kyu">球状</button><button type="button" data-v="gen">原形</button><button type="button" data-v="hen">扁平</button>
         </div>
         <span class="typenote" id="cutNote"></span>
+      </div>
+      <div class="pick">
+        <span class="picklbl" id="polLbl">精米歩合</span>
+        <div class="seg" id="polSeg" role="group" aria-labelledby="polLbl">
+          <button type="button" data-v="junmai">70%</button><button type="button" data-v="ginjo">60%</button><button type="button" data-v="daiginjo">50%</button>
+        </div>
+        <span class="typenote" id="polNote"></span>
       </div>
       <div class="pk-end" id="end" aria-live="polite"></div>
       <div class="navrow"><span id="rcta"></span></div>
@@ -211,7 +210,7 @@ const EV = [
 const CUT = {
   kyu: ['両はしがよくけずれ、丸みが出る。平たい面には、色の濃い所が残る', '一般的な磨き方。丸みのある形になる'],
   gen: ['長さも厚さも同じ割合でけずれ、玄米の形のまま小さくなる', '玄米の形のまま小さくする'],
-  hen: ['平たい面もよくけずれて、うすい形になる', '扁平（へんぺい）は、表面から同じ厚さをけずる。味が軽い傾向だったという試験がある']};
+  hen: ['平たい面もよくけずれて、うすい形になる', 'へんぺい：表面から同じ厚さをけずる']};
 const ev = () => [...EV.slice(0, 2), {t:17, text:CUT[cut][0]}, ...EV.slice(2)];
 const POL = {junmai:70, ginjo:60, daiginjo:50}, u = new URLSearchParams(location.search);
 let pol = Object.hasOwn(POL, u.get('polish')) ? u.get('polish') : 'ginjo', cut = Object.hasOwn(CUT, u.get('cut')) ? u.get('cut') : 'kyu';
@@ -296,7 +295,7 @@ $('polSeg').hidden = fixed;
 const k0 = Kura.kept(); if (!fixed && k0 && Object.hasOwn(POL, k0.pol)) pol = k0.pol; if (k0 && Object.hasOwn(CUT, k0.cut)) cut = k0.cut;
 function mark(){
   $('polSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === pol ? 'true' : 'false'));
-  $('polNote').textContent = (fixed ? `${POL[pol]}%：` : '') + `けずったあとに、玄米の${POL[pol]}%が残る`;
+  $('polNote').textContent = `せいまいぶあい：玄米の${POL[pol]}%が残る`;
   $('cutSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === cut ? 'true' : 'false')); $('cutNote').textContent = CUT[cut][1];
   if (fixed) Mine.say(`${rice}を、玄米の${POL[pol]}%になるまで${{kyu:'', gen:'原形のまま', hen:'扁平に'}[cut]}磨く`);
   const q = new URLSearchParams(location.search); if (fixed) cut === 'kyu' ? q.delete('cut') : q.set('cut', cut);   // 磨き方は、自分の酒を造っている時だけ先へ渡す（球状は付けない）
@@ -309,7 +308,7 @@ $('more').addEventListener('toggle', () => pk.redraw());
 const pk = Kura.peek({ canvas: $('cv'), draw, interp: (a, b, f) => ({t: mix(a.t, b.t, f)}), list: $('list'), end: $('end'), aspect: 16 / 11, seconds: 36, captionHold: 5, fmt: p => { let n = ''; for (const [t, x] of ST) if (p >= t - 1e-6) n = x; return n; } });
 document.querySelector('.pk-seek').setAttribute('aria-label', '再生の位置');
 mark(); load(false);
-if (fixed) document.querySelector('.look-side .pick').hidden = true;
+if (fixed) $('polSeg').parentNode.hidden = true;
 })();
 </script>
 </body>

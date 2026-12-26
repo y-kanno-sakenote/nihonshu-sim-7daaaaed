@@ -87,20 +87,16 @@
 
   <div class="look">
     <div class="look-pic">
-      <div class="pick" style="margin-bottom:.5rem">
-        <div class="seg" id="waySeg" role="group" aria-label="麹の造り方">
-          <button type="button" data-w="futa">蓋麹</button><button type="button" data-w="hako">箱麹</button><button type="button" data-w="toko">床麹</button>
-        </div>
-        <span class="typenote" id="wayNote"></span>
-      </div>
       <div class="pk"><canvas id="cv" role="img" aria-label="米粒の絵。米のまわりにくっつく白くて丸い玉が麹菌。途中から箱に小分けされる。熱いと湯気のような筋が立ち、焼けるほど熱いと米が赤くなる。右端は品温の目盛り"></canvas></div>
       <div class="keys" id="keys"></div>
     </div>
     <div class="look-side">
-      <div class="pk-ex" id="ex" role="group" aria-label="例">
-        <button type="button" data-p="good">うまくいく例</button>
-        <button type="button" data-p="late">失敗例：手入れが遅れる</button>
-        <button type="button" data-p="care" id="careBtn">要注意例</button>
+      <div class="pick">
+        <span class="picklbl" id="wayLbl">造り方</span>
+        <div class="seg" id="waySeg" role="group" aria-labelledby="wayLbl">
+          <button type="button" data-w="futa">蓋麹</button><button type="button" data-w="hako">箱麹</button><button type="button" data-w="toko">床麹</button>
+        </div>
+        <span class="typenote" id="wayNote"></span>
       </div>
       <div class="pick">
         <span class="picklbl" id="aimLbl">めざす麹</span>
@@ -108,6 +104,14 @@
           <button type="button" data-a="sou">総破精</button><button type="button" data-a="tsuki">突き破精</button>
         </div>
         <span class="typenote" id="aimNote"></span>
+      </div>
+      <div class="pick" id="ex">
+        <span class="picklbl" id="exLbl">例</span>
+        <div class="pk-ex" role="group" aria-labelledby="exLbl">
+          <button type="button" data-p="good">うまくいく</button>
+          <button type="button" data-p="late">手入れが遅れる</button>
+          <button type="button" data-p="care" id="careBtn">冷やしすぎる</button>
+        </div>
       </div>
       <div class="pk-end" id="end" aria-live="polite"></div>
       <div class="navrow">
@@ -332,10 +336,10 @@ const SAY = {
 // 造り方：蓋麹・箱麹・床麹。温度の計算と手入れの時刻は共通で、絵と呼び名だけが変わる
 let way = 'futa';
 const WAY = {
-  futa: { note:'蓋麹（ふたこうじ）：小さな木の箱に分けて重ねる', mori:'盛り。小さな木の箱（麹蓋）に分けて、重ねる', naka:'仲仕事。よく混ぜて、真ん中に集める', shimai:'仕舞仕事。薄く広げて、溝をつける', tsumi:'積替え。上のほうが熱くなるので、上下の箱を入れ替える', tsumi2:'積替え。もういちど、上下の箱を入れ替える',
+  futa: { note:'ふたこうじ：小さな木の箱に分けて重ねる', mori:'盛り。小さな木の箱（麹蓋）に分けて、重ねる', naka:'仲仕事。よく混ぜて、真ん中に集める', shimai:'仕舞仕事。薄く広げて、溝をつける', tsumi:'積替え。上のほうが熱くなるので、上下の箱を入れ替える', tsumi2:'積替え。もういちど、上下の箱を入れ替える',
     alt:'盛りのあとは、重ねた小さな木の箱（麹蓋）の絵' },
-  hako: { note:'箱麹（はここうじ）：大きな箱に厚く盛り、あとで広げる', mori:'盛り。大きな箱の片側に、厚く盛る', naka:'仲仕事。よく混ぜて、箱いっぱいに広げる', shimai:'仕舞仕事。溝をつけて、熱と水分を逃がす', alt:'盛りのあとは、大きな箱の絵' },
-  toko: { note:'床麹（とここうじ）：大きな台に、いちどに広げる', mori:'盛り。大きな台に移して、厚めに広げる', naka:'仲仕事。かき混ぜながら、薄く広げる', shimai:'仕舞仕事。もっと薄くして、溝をつける', alt:'盛りのあとは、大きな台の絵' },
+  hako: { note:'はここうじ：大きな箱に厚く盛り、あとで広げる', mori:'盛り。大きな箱の片側に、厚く盛る', naka:'仲仕事。よく混ぜて、箱いっぱいに広げる', shimai:'仕舞仕事。溝をつけて、熱と水分を逃がす', alt:'盛りのあとは、大きな箱の絵' },
+  toko: { note:'とここうじ：大きな台に、いちどに広げる', mori:'盛り。大きな台に移して、厚めに広げる', naka:'仲仕事。かき混ぜながら、薄く広げる', shimai:'仕舞仕事。もっと薄くして、溝をつける', alt:'盛りのあとは、大きな台の絵' },
 };
 const hOf = k => SCRIPT[preset][target].find(o => o.k === k).h;
 // 蓋麹では、盛りと仲仕事の間の手入れは積替え。箱麹・床麹は重ねないので、積替えのかわりに手入れをする
@@ -350,7 +354,7 @@ const SCRIPT = {
   care: { sou: [{h:4, a:'off'}, T(6,'te'), T(8,'te'), T(11,'kiri'), T(14,'te'), T(17,'te'), T(20,'mori'), T(24,'te'), T(28,'naka'), T(34,'shimai')],
           tsuki: GOOD_SOU },               // 総破精狙い：早くから布を外して冷やしすぎる／突き破精狙い：布をかけたまま
 };
-const CARE_LABEL = { sou:'要注意例：冷やしすぎる', tsuki:'要注意例：布をかけたまま' };
+const CARE_LABEL = { sou:'冷やしすぎる', tsuki:'布をかけたまま' };
 
 // ===== 台本を一気に計算して、記録と出来事を作る =====
 function build(play){
@@ -658,7 +662,7 @@ function renderResult(){
 for (const id of ['more', 'deep']) $(id).addEventListener('toggle', () => pk.redraw());
 
 // ===== 狙いの切り替え =====
-const AIM_NOTE = { sou:'総破精（そうはぜ）：粒ごと白く。濃い酒むき', tsuki:'突き破精（つきはぜ）：表面はまばらに白く、中へ食い込む。軽い酒むき' };
+const AIM_NOTE = { sou:'そうはぜ：粒ごと白い。濃い酒むき', tsuki:'つきはぜ：表面はまばら、中へ食い込む。軽い酒むき' };
 function markAim(){
   $('aimSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.a === target ? 'true' : 'false'));
   $('aimNote').textContent = AIM_NOTE[target];
@@ -675,7 +679,7 @@ function markWay(){
 $('waySeg').addEventListener('click', ev => { const b = ev.target.closest('button[data-w]'); if (!b || b.dataset.w === way) return; way = b.dataset.w; markWay(); build(true); });
 
 // ===== 配合から来た時：選び直しと失敗例は畳み、上の帯に「あなたの酒」を出す（mine.js）=====
-const AIM0 = Mine.plan.haze || target, back = Mine.fold([$('ex'), $('aimSeg').parentNode], '失敗例・麹の型', () => { target = AIM0; preset = 'good'; markAim(); build(true); });
+const AIM0 = Mine.plan.haze || target, back = Mine.fold([$('aimSeg').parentNode, $('ex')], '麹の型・失敗例', () => { target = AIM0; preset = 'good'; markAim(); build(true); });
 function mineNow(){
   back(target !== AIM0 || preset !== 'good');
   Mine.say(STYLE[target] + 'の麹をめざす' + (preset === 'good' ? '' : '（' + (preset === 'late' ? '手入れが遅れる' : target === 'sou' ? '冷やしすぎる' : '布をかけたままの') + '例）'), {haze: res.style});

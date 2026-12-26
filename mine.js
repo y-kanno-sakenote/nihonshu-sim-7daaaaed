@@ -97,17 +97,17 @@ function say(text, r){
 }
 /* ===== 選び直しと失敗例を「造りを変えてみる」に畳む =====
    els＝畳む部品（元の場所から動かす。押した時の働きはそのまま）。戻り値 f(変えたか) で「配合どおりに戻す」を出し入れする */
+const up = () => { const p = document.querySelector('.look-pic'); if(p && p.getBoundingClientRect().top < -40) p.scrollIntoView({behavior: Kura.motionOK() ? 'smooth' : 'auto', block:'start'}); };   // 選んだら、絵の見える所まで戻す（全工程の頁で共通）
+document.addEventListener('click', e => { if(e.target.closest('.look-side .pick button')) up(); });
+document.addEventListener('change', e => { if(e.target.closest('.look-side .pick')) up(); });
 function fold(els, hint, reset){
   if(!ok) return function(){};
   const d = document.createElement('details'); d.className = 'others';
   d.innerHTML = '<summary>造りを変えてみる<small>' + hint + '</small></summary><div class="others-in"><p>選ぶと、あなたの酒も変わる。</p></div>';
   const box = d.querySelector('.others-in'), b = document.createElement('button');
   els.forEach(e => box.append(e)); b.type = 'button'; b.className = 'others-back'; b.textContent = '配合どおりに戻す'; b.hidden = true; box.append(b);
-  document.querySelector('.look-side .navrow').after(d);
-  const up = () => { const p = document.querySelector('.look-pic'); if(p.getBoundingClientRect().top < -40) p.scrollIntoView({behavior: Kura.motionOK() ? 'smooth' : 'auto', block:'start'}); };   // 選んだら、絵の見える所まで戻す
+  document.querySelector('.look-side .pk-end').before(d);   // 選ぶ欄は、どれも絵の下の1か所に集める
   b.addEventListener('click', () => { reset(); d.querySelector('summary').focus({preventScroll:true}); up(); });
-  box.addEventListener('click', e => { if(e.target.closest('[data-p],[data-a],[data-t]')) up(); });
-  box.addEventListener('change', up);
   return changed => { b.hidden = !changed; };
 }
 /* 次の頁への住所：いまの住所に足し引きする（null は外す） */

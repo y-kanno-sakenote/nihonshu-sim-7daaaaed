@@ -5,7 +5,7 @@
 /* ===== のぞく型の再生枠 Kura.peek（麹・酛・醪の頁が使う。見本は moto.html）=====
    考え方：設定（例のボタン／つまみ）が決まったら模型を最初から最後まで一気に計算し、その記録を「再生」する。
    利用者が毎ステップ操作する遊び・星・得点はここに無い。
-   HTML（.pk の中に canvas を1枚。時刻・字幕・再生バーは枠が足す）：
+   HTML（.pk の中に canvas を1枚。時刻・再生の線・字幕・速さは枠が足す）：
      <div class="pk-ex" id="ex"><button type="button" data-p="good">うまくいく例</button><button type="button" data-p="bad1">失敗例：…</button></div>
      <div class="pk"><canvas id="cv" role="img" aria-label="…"></canvas></div>
      <ol class="pk-list" id="list"></ol>     起きたこと（押すとその時点へ飛ぶ）
@@ -402,17 +402,21 @@
     var cv = o.canvas, ctx = cv.getContext('2d');
     var unit = o.unit || '日', aspect = o.aspect || 16/11, seconds = o.seconds || 45;
     var fmt = o.fmt || function(t){ return Math.floor(t+1e-6)+(unit==='時間' ? '時間目' : '日目'); };
-    /* 絵の箱を組む：canvas を .pk-view で包み、左上に時刻、絵の下に字幕の帯（高さは決まり）と再生バーを足す */
+    /* 絵の箱を組む：canvas を .pk-view で包み、左上に時刻、すぐ下に再生の線（出来事の所で切れる）、その下に1段で「再生・字幕・速さ」。
+       絵を押しても再生と一時停止ができる。まん中の大きな印は、はじめの1回だけ出す（止めて見る時に絵を隠さない）*/
     var view = document.createElement('div'); view.className = 'pk-view';
     cv.parentNode.insertBefore(view, cv); view.appendChild(cv);
     var lab = document.createElement('div'); lab.className = 'pk-time'; view.appendChild(lab);
-    var cap = document.createElement('div'); cap.className = 'pk-cap'; cap.setAttribute('aria-live','polite');
+    var svg = function(d){ return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'; };
+    var ICON = {play:svg('M8 5v14l11-7z'), pause:svg('M6 5h4v14H6zM14 5h4v14h-4z'), again:svg('M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z')};
+    var big = document.createElement('div'); big.className = 'pk-big'; big.innerHTML = ICON.play; view.appendChild(big);
+    var line = document.createElement('div'); line.className = 'pk-line';
+    line.innerHTML = '<input type="range" class="pk-seek" min="0" max="1" step="0.01" value="0" aria-label="'+(unit==='時間'?'時間':'日付')+'"><div class="pk-track"></div><span class="pk-dot"></span>';
     var bar = document.createElement('div'); bar.className = 'pk-bar';
-    bar.innerHTML = '<button type="button" class="pk-play" aria-label="再生">▶</button>'
-      + '<input type="range" class="pk-seek" min="0" max="1" step="0.01" value="0" aria-label="'+(unit==='時間'?'時間':'日付')+'">'
-      + '<select class="pk-speed" aria-label="再生の速さ"><option value="0.5">ゆっくり</option><option value="1" selected>ふつう</option><option value="2">はやい</option></select>';
-    view.parentNode.insertBefore(bar, view.nextSibling); view.parentNode.insertBefore(cap, bar);
-    var playBtn = bar.querySelector('.pk-play'), seekEl = bar.querySelector('.pk-seek'), speedEl = bar.querySelector('.pk-speed');
+    bar.innerHTML = '<button type="button" class="pk-play"></button><div class="pk-cap" aria-live="polite"></div><button type="button" class="pk-speed"></button>';
+    view.parentNode.insertBefore(line, view.nextSibling); view.parentNode.insertBefore(bar, line.nextSibling);
+    var playBtn = bar.querySelector('.pk-play'), cap = bar.querySelector('.pk-cap'), speedEl = bar.querySelector('.pk-speed'),
+        seekEl = line.querySelector('.pk-seek'), track = line.querySelector('.pk-track'), dot = line.querySelector('.pk-dot'), SEG = [], fill = null, drag = null;
 
     var R = {t:[0], s:[null]}, EV = [], END = null, t = 0, t0 = 0, t1 = 1, playing = false, revealed = false, mul = 1;
     var W = 0, H = 0, fresh = true, raf = 0, last = 0, clk = 0, vis = true, capKey = '', curEv = '';
@@ -436,10 +440,26 @@
       ctx.setTransform(d, 0, 0, d, 0, 0); fresh = true; paint(performance.now(), 0);
     }
     function setPlaying(p){
-      playing = p;
-      playBtn.textContent = p ? '❚❚' : (t >= t1 - 1e-6 ? '↺' : '▶');
-      playBtn.setAttribute('aria-label', p ? '一時停止' : '再生');
-      kick();
+      playing = p; face(); kick();
+    }
+    var faceKey = '';
+    function face(){   /* 再生ボタンの印と、まん中の大きな印 */
+      var k = playing ? 'pause' : t >= t1 - 1e-6 ? 'again' : 'play';
+      if(k !== faceKey){ faceKey = k; playBtn.innerHTML = ICON[k]; playBtn.setAttribute('aria-label', {pause:'一時停止', again:'もう一度再生', play:'再生'}[k]); }
+      big.hidden = playing || t > t0 + 1e-6;
+    }
+    function toggle(){ if(!playing && t >= t1 - 1e-6) t = t0; setPlaying(!playing); }
+    /* 再生の線：出来事の時刻で切る（近すぎる物はまとめる）*/
+    function cutTrack(){
+      var p = [t0], gap = span() * .02;
+      EV.forEach(function(e){ if(e.at - p[p.length-1] >= gap && t1 - e.at >= gap) p.push(e.at); }); p.push(t1);
+      SEG = p.slice(0, -1);   /* 区間の始まり。見える切れ目の右はしが、その出来事の時刻とぴったり合う */
+      var h = SEG.map(function(a, i){ return '<i style="left:'+(100 * (a - t0) / span()).toFixed(3)+'%;width:calc('+(100 * (p[i+1] - a) / span()).toFixed(3)+'% - '+(i < SEG.length - 1 ? 3 : 0)+'px)"></i>'; }).join('');
+      track.innerHTML = '<div>'+h+'</div><div class="on">'+h+'</div>'; fill = track.lastChild;
+    }
+    function drawTrack(){
+      fill.style.clipPath = 'inset(0 ' + (100 - 100 * (t - t0) / span()).toFixed(2) + '% 0 0)';
+      dot.style.left = 'clamp(8px,' + (100 * (t - t0) / span()).toFixed(2) + '%,calc(100% - 8px))';
     }
     /* 1コマ描く。still＝動かさずに止めた絵（動きを減らす設定・シーク直後の待機）*/
     function paint(now, dt){
@@ -449,6 +469,7 @@
       fresh = false;
       lab.innerHTML = '<b>'+fmt(t)+'</b>';
       if(document.activeElement !== seekEl) seekEl.value = t;
+      drawTrack();
       // 出来事：いま以前で最後のもの（cur）。字幕には、直前の短い窓（実時間で約1.5秒）に起きた物も重ねる（新しい方から2件まで・表示は古い順）。一覧も同じ組を光らせる
       var cur = -1; for(var i=0;i<EV.length;i++){ if(EV[i].at <= t + 1e-6) cur = i; }
       var hold = o.captionHold != null ? o.captionHold : span() * 0.06;
@@ -460,7 +481,8 @@
       var key = grp.join(',');
       if(key !== capKey){
         capKey = key;
-        cap.innerHTML = grp.map(function(g){ return '<div>'+EV[g].text+'</div>'; }).join('');   /* 日数は絵の左上だけに出す（字幕にも出すと、いまの日と食い違って見える）*/
+        cap.innerHTML = grp.map(function(g){ return '<div>'+EV[g].text.replace(/[^。]+。?/g, '<span>$&</span>')+'</div>'; }).join('');   /* 日数は絵の左上だけに出す（字幕にも出すと、いまの日と食い違って見える）*/
+        cap.classList.remove('tight'); if(cap.scrollHeight > cap.clientHeight + 1) cap.classList.add('tight');   /* 2件が重なって入りきらない時だけ、字を少し小さくする */
       }
       if(o.list && key+'|'+cur !== curEv){
         curEv = key+'|'+cur;
@@ -474,14 +496,14 @@
       if(!vis || document.hidden){ last = 0; return; }
       var dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now;
       if(playing || motionOK()) clk += dt;   /* 絵の時計。止めている間は進めないので、再生と停止で粒の位置が跳ばない */
-      if(playing){ t += dt * span() / seconds * mul; if(t >= t1){ t = t1; setPlaying(false); } }
+      if(playing && !(drag && drag.on)){ t += dt * span() / seconds * mul; if(t >= t1){ t = t1; setPlaying(false); } }
       if(playing || motionOK()) kick(); else last = 0;   /* 予約は1つだけ。描く前に予約し、1コマの失敗で止まらないように */
       paint(now, dt);
     }
     function kick(){ if(!raf && vis && !document.hidden) raf = requestAnimationFrame(tick); }
     function seek(tt){
       t = Math.max(t0, Math.min(t1, tt));
-      if(playing && t >= t1) setPlaying(false); else playBtn.textContent = playing ? '❚❚' : (t >= t1 - 1e-6 ? '↺' : '▶');
+      if(playing && t >= t1) setPlaying(false); else face();
       paint(performance.now(), 0); kick();
     }
     function reveal(){
@@ -519,9 +541,21 @@
       mark(b.getAttribute('data-p')); if(o.onPick) o.onPick(b.getAttribute('data-p'));
     });
 
-    playBtn.addEventListener('click', function(){ if(!playing && t >= t1 - 1e-6) t = t0; setPlaying(!playing); });
-    seekEl.addEventListener('input', function(){ seek(+seekEl.value); });
-    speedEl.addEventListener('change', function(){ mul = +speedEl.value; });
+    playBtn.addEventListener('click', toggle);
+    view.addEventListener('click', toggle);
+    seekEl.addEventListener('input', function(){ seek(+seekEl.value); });   /* キーボードと読み上げ用。指とマウスは下の線で受ける */
+    /* 線を押す・なぞる。押した所の近くに切れ目があれば、その出来事の始まりへ合わせる。指は、横になぞるか離した時に動かす（縦のスクロールで飛ばないように）*/
+    function at(e, snap){
+      var r = track.getBoundingClientRect(), v = t0 + span() * Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), n = 10 / r.width * span(), p = v;
+      if(snap) SEG.forEach(function(a){ if(Math.abs(a - p) < n){ n = Math.abs(a - p); v = a + (a > t0 ? 1e-4 : 0); } });   /* いちばん近い切れ目へ */
+      seek(t1 - v < 10 / r.width * span() ? t1 : v);   /* 右端は指が届きにくいので、近ければ終わりに合わせる */
+    }
+    line.addEventListener('pointerdown', function(e){ if(e.button || e.ctrlKey) return; drag = {x:e.clientX, on:e.pointerType === 'mouse'}; line.setPointerCapture(e.pointerId); if(drag.on) at(e, true); });
+    line.addEventListener('pointermove', function(e){ if(!drag) return; if(Math.abs(e.clientX - drag.x) > 4) drag.on = drag.go = true; if(drag.go) at(e); });
+    line.addEventListener('pointerup', function(e){ if(drag && !drag.on) at(e, true); drag = null; });
+    ['pointercancel', 'lostpointercapture'].forEach(function(n){ line.addEventListener(n, function(){ drag = null; }); });
+    function speed(v){ mul = v; speedEl.innerHTML = '<small>速さ</small>' + v + '倍'; speedEl.setAttribute('aria-label', '再生の速さ ' + v + '倍。押すと変わる'); }
+    speedEl.addEventListener('click', function(){ speed({1:2, 2:.5, .5:1}[mul]); }); speed(1);
     if('IntersectionObserver' in window){
       new IntersectionObserver(function(es){ vis = es[es.length-1].isIntersecting; if(vis) kick(); }).observe(view);
     }
@@ -541,7 +575,7 @@
       for(var k=0, at=-Infinity; k<EV.length; k++){ if(EV[k].t - at >= near) at = EV[k].t; EV[k].at = at; }
       cap.innerHTML = '';
       seekEl.min = t0; seekEl.max = t1; seekEl.step = span() / 1000; seekEl.value = t0;
-      buildList(); renderEnd(); resize();
+      cutTrack(); buildList(); renderEnd(); resize();
       setPlaying(!!opt.play && motionOK());
       paint(performance.now(), 0);
     }

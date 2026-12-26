@@ -91,21 +91,25 @@
 
   <div class="look">
     <div class="look-pic">
-      <div class="pick" style="margin-bottom:.5rem">
-        <div class="seg" id="typeSeg" role="group" aria-label="酛の造り方">
-          <button type="button" data-t="kimoto">生酛</button><button type="button" data-t="sokujo">速醸</button>
-        </div>
-        <span class="typenote" id="typeNote"></span>
-      </div>
       <div class="pk light"><canvas id="cv" role="img" aria-label="酛のタンクの断面。菌が多いほど粒が多い。青い棒が亜硝酸をつくる菌、黄色の2つ玉と橙の棒が乳酸菌、赤紫の丸が野生酵母、緑の丸が清酒酵母、桃色の小さな玉が亜硝酸、灰色は消えていく菌、底の白い粒が米。右端は品温の目盛り"></canvas></div>
       <div class="keys" id="keys"></div>
     </div>
     <div class="look-side">
-      <div class="pk-ex" id="ex" role="group" aria-label="例">
-        <button type="button" data-p="textbook">うまくいく例</button>
-        <button type="button" data-p="noReducer">失敗例：亜硝酸がほとんどできない</button>
-        <button type="button" data-p="entero">失敗例：亜硝酸がすぐ消えてしまう</button>
-        <button type="button" data-p="warm">要注意例：打瀬（うたせ）が温かすぎる</button>
+      <div class="pick">
+        <span class="picklbl" id="typeLbl">造り方</span>
+        <div class="seg" id="typeSeg" role="group" aria-labelledby="typeLbl">
+          <button type="button" data-t="kimoto">生酛</button><button type="button" data-t="sokujo">速醸</button>
+        </div>
+        <span class="typenote" id="typeNote"></span>
+      </div>
+      <div class="pick" id="ex">
+        <span class="picklbl" id="exLbl">例</span>
+        <div class="pk-ex two" role="group" aria-labelledby="exLbl">
+          <button type="button" data-p="textbook">うまくいく</button>
+          <button type="button" data-p="noReducer">亜硝酸が少ない</button>
+          <button type="button" data-p="entero">亜硝酸がすぐ消える</button>
+          <button type="button" data-p="warm">はじめが温かすぎる</button>
+        </div>
       </div>
       <div class="pk-end" id="end" aria-live="polite"></div>
       <div class="navrow">
@@ -463,7 +467,7 @@ for (const id of ['chN', 'chE']) $(id).addEventListener('click', ev => { const r
 for (const id of ['more', 'deep']) $(id).addEventListener('toggle', () => pk.redraw());
 
 // ---- 造り方の切り替え ----
-const NOTE = { kimoto: '生酛（きもと）：自然の乳酸菌に酸をつくらせる。日数は長め', sokujo: '速醸（そくじょう）：乳酸をはじめから入れる。日数は短め' };
+const NOTE = { kimoto: 'きもと：乳酸菌に酸をつくらせる。日数は長め', sokujo: 'そくじょう：乳酸をはじめに入れる。日数は短め' };
 function markType() {
   $('typeSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === type ? 'true' : 'false'));
   $('typeNote').textContent = NOTE[type];
@@ -472,8 +476,8 @@ function markType() {
 $('typeSeg').addEventListener('click', ev => { const b = ev.target.closest('button[data-t]'); if (!b || b.dataset.t === type) return; type = b.dataset.t; markType(); build(true); });
 
 // ---- 配合から来た時：選び直しと失敗例は畳み、上の帯に「あなたの酒」を出す（mine.js）----
-const TYPE0 = Mine.plan.moto || type, EXN = { noReducer: '亜硝酸がほとんどできない例', entero: '亜硝酸がすぐ消えてしまう例', warm: '打瀬が温かすぎる例' };
-const back = Mine.fold([$('ex'), $('typeSeg').parentNode], '失敗例・酛の造り方', () => { type = TYPE0; preset = 'textbook'; markType(); build(true); });
+const TYPE0 = Mine.plan.moto || type, EXN = { noReducer: '亜硝酸が少ない例', entero: '亜硝酸がすぐ消える例', warm: 'はじめが温かすぎる例' };
+const back = Mine.fold([$('typeSeg').parentNode, $('ex')], '酛の造り方・失敗例', () => { type = TYPE0; preset = 'textbook'; markType(); build(true); });
 function mineNow() {
   const bad = type === 'kimoto' && preset !== 'textbook'; back(type !== TYPE0 || bad);
   Mine.say((type === 'kimoto' ? '生酛（きもと）' : '速醸（そくじょう）') + 'で酵母を育てる' + (bad ? `（${EXN[preset]}）` : ''), { moto: type });

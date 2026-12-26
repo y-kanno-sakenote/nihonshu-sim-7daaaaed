@@ -12,6 +12,7 @@
   .wrap{max-width:1180px;margin:0 auto;padding:1rem 1rem 3rem}
   header h1{font-size:clamp(1.3rem,5vw,1.8rem);font-weight:900;letter-spacing:.02em;line-height:1.3}
   header p{color:var(--ink-dim);font-size:.86rem;margin-top:.3rem;max-width:44rem}
+  @media(max-width:480px){header p{line-height:1.55}}
   .pick{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem}
   .seg{display:inline-flex;border:1px solid var(--edge);border-radius:100px;overflow:hidden}
   .seg button{min-height:44px;background:transparent;color:var(--ink-dim);border:none;padding:0 1rem;font:inherit;font-weight:800;font-size:.84rem;cursor:pointer}
@@ -103,22 +104,25 @@
       <div class="keys" id="keys"></div>
     </div>
     <div class="look-side">
-      <div class="pk-ex" id="ex" role="group" aria-label="例">
-        <button type="button" data-p="good">うまくいく例：適温で</button>
-        <button type="button" data-p="hot">失敗例：温度を上げすぎて急ぐ</button>
-        <button type="button" data-p="cold">要注意例：冷やしすぎて進まない</button>
-      </div>
-      <div class="knob">
-        <label for="peak">いちばん高い温度</label>
-        <input type="range" id="peak" min="7" max="22" step="0.5" value="16">
-        <output id="peakOut" for="peak">16℃</output>
-      </div>
       <div class="pick">
-        <span class="picklbl" id="mizuLbl">仕込みの水</span>
+        <span class="picklbl" id="mizuLbl">仕込み水</span>
         <div class="seg" id="mizuSeg" role="group" aria-labelledby="mizuLbl">
           <button type="button" data-v="nan">軟水</button><button type="button" data-v="chu">中くらい</button><button type="button" data-v="kou">硬水</button>
         </div>
         <span class="typenote" id="mizuNote"></span>
+      </div>
+      <div class="pick knob">
+        <label class="picklbl" for="peak">最高温度</label>
+        <div class="kn"><input type="range" id="peak" min="7" max="22" step="0.5" value="16">
+        <output id="peakOut" for="peak">16℃</output></div>
+      </div>
+      <div class="pick" id="ex">
+        <span class="picklbl" id="exLbl">例</span>
+        <div class="pk-ex" role="group" aria-labelledby="exLbl">
+          <button type="button" data-p="good">うまくいく</button>
+          <button type="button" data-p="hot">温度を上げすぎる</button>
+          <button type="button" data-p="cold">冷やしすぎる</button>
+        </div>
       </div>
       <div class="pk-end" id="end" aria-live="polite"></div>
       <div class="navrow">
@@ -318,9 +322,9 @@ function renderChainCard(){
 // 根拠：硬いほど、もろみ初期の発酵速度が高い（醸協 117(8) 2022 p.595、精米歩合60%）。教科書も硬水は活発・軟水は緩やか（『日本酒の基』原料 p.39-40）。
 // 甘辛は、教科書（硬水＝辛口）と試験（硬いほど日本酒度が低い）で向きが逆なので動かさない。軟水で失敗しやすくなる作りにもしない。
 const MIZU={
-  nan:{n:'軟水', s:-1, g:1, note:'発酵がゆっくり始まる。甘口になりやすいといわれる'},
+  nan:{n:'軟水', s:-1, g:1, note:'発酵がゆるやか。甘口になりやすいといわれる'},
   chu:{n:'', s:0, g:4, note:'硬水はミネラルが多い水、軟水は少ない水'},
-  kou:{n:'硬水', s:1, g:9, note:'発酵が早く活発になる。辛口になりやすいといわれる'}};
+  kou:{n:'硬水', s:1, g:9, note:'発酵が活発に進む。辛口になりやすいといわれる'}};
 let mizu=own(MIZU,new URLSearchParams(location.search).get('mizu')) ? new URLSearchParams(location.search).get('mizu') : 'chu', mizuEnd=16;
 // 画面の d 日目に見せる、模型の日。2日目までにずれ、9日目から元へ戻り、mizuEnd 日目からは同じ
 function mizuDay(d){ return d+MIZU[mizu].s*Math.max(0,Math.min(1, d/2, (mizuEnd-d)/(mizuEnd-9))); }
@@ -741,8 +745,8 @@ function markPeak(v){ pk.mark(Object.keys(PRESETS).find(k=>PRESETS[k].peak===v &
 
 // 配合から来た時：選び直しと失敗例は畳み、上の帯に「あなたの酒」を出す（mine.js）。peak＝この頁で変えた温度（道のりで戻った時に使う）
 const PEAK0=own(Mine.PEAK, new URLSearchParams(location.search).get('temp')) || 16, start=Mine.ok && Mine.peak!=null ? Mine.peak : PEAK0;
-const back=Mine.fold([$('ex'), document.querySelector('.knob')], '失敗例・温度', ()=>{ peakEl.value=PEAK0; showPeak(PEAK0); markPeak(PEAK0); build(PEAK0, null, true); });
-function mineNow(peak, press){ back(peak!==PEAK0 || press!=null); Mine.say(`${MIZU[mizu].n ? MIZU[mizu].n+'で仕込み、' : ''}いちばん高い温度を${peak}℃にして、発酵させる`); }
+const back=Mine.fold([document.querySelector('.knob'), $('ex')], '温度・失敗例', ()=>{ peakEl.value=PEAK0; showPeak(PEAK0); markPeak(PEAK0); build(PEAK0, null, true); });
+function mineNow(peak, press){ back(peak!==PEAK0 || press!=null); Mine.say(`${MIZU[mizu].n ? MIZU[mizu].n+'で仕込み、' : ''}最高温度を${peak}℃にして、発酵させる`); }
 
 const pk=Kura.peek({
   canvas:$('cv'), unit:'日', draw, interp,
