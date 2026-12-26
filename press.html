@@ -405,7 +405,7 @@ const u = new URLSearchParams(location.search), nama = u.get('fin') === 'nama';
 const GRADE = {daiginjo:'純米大吟醸', ginjo:'純米吟醸', junmai:'純米酒'};
 const RICE = {yamada:'山田錦', gohyaku:'五百万石', miyama:'美山錦', omachi:'雄町'}, rice = Object.hasOwn(RICE, u.get('rice')) ? RICE[u.get('rice')] : '';
 const name = !rice ? '' : [u.get('moto') === 'kimoto' ? '生酛' : '', rice, Object.hasOwn(GRADE, u.get('polish')) ? GRADE[u.get('polish')] : '', nama ? '無濾過生原酒' : ''].filter(Boolean).map(w => `<span style="white-space:nowrap">${w}</span>`).join(' ');
-function setNext(){ $('rcta').innerHTML = `<a class="btn" href="${Mine.ok ? Mine.href('shiage.html', {how: how === 'fune' ? null : how}) : 'shiage.html'}">仕上げへ進む</a>`; }
+function setNext(){ $('rcta').innerHTML = `<a class="btn" href="${Mine.ok ? Mine.href('shiage.html', {how: how === 'fune' ? null : how}) : 'shiage.html' + (how === 'fune' ? '' : '?how=' + how)}">仕上げへ進む</a>`; }
 $('more').addEventListener('toggle', () => pk.redraw());
 // ===== 3つの搾り方の切り替え =====
 const HOW = {

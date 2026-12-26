@@ -92,7 +92,7 @@
   </div>
 
   <details class="kw" id="more"><summary>くわしく見る</summary>
-    <div data-fin="stable"><h3 class="sub">絵に出てくる仕事</h3><div class="zukan" id="zStable"></div></div>
+    <div data-fin="stable"><h3 class="sub">仕上げの仕事</h3><div class="zukan" id="zStable"></div></div>
     <div data-fin="nama" hidden><h3 class="sub">無濾過・生・原酒の意味</h3><div class="zukan" id="zNama"></div></div>
     <h3 class="sub">2つに共通する話</h3>
     <div class="card foot">
@@ -161,6 +161,13 @@ const B = {
     {t:41, text:'ろ過も火入れもしない。水も加えない'},
     {t:62, text:'淡い黄色のまま瓶に詰める'},
     {t:80, text:'酵素が残っている。味が変わりやすいので冷やしておく'}]};
+/* 圧搾機で搾った酒（URL の how=kikai）。おりが少ないので、ろ過する時はおり引きを省く（『清酒製造技術』p.323）。
+   無濾過はおり引きのあとにろ過をしない酒なので（『日本酒の基』テイスティング p.156）、省かずに、おりを少なく描く。off＝この位置から始める */
+const KIKAI = new URLSearchParams(location.search).get('how') === 'kikai';
+const A2 = {off: 11, cam: A.cam, st: [[0, '搾った酒'], ...A.st.slice(1)],
+  ev: [{t:11, text:'圧搾機で搾った酒は、おりが少ない'}, {t:16.5, text:'おりを沈める「おり引き」は省く。そのままろ過へ進む'}, ...A.ev.slice(3)]};
+const B2 = {cam: B.cam, st: B.st,
+  ev: [{t:0, text:'圧搾機で搾った酒は、おりが少ない'}, {t:6, text:'ろ過はしない。残ったおりは寒い所に置いて沈める'}, ...B.ev.slice(2)]};
 const RAW = Mine.SAKE.nama, FINE = Mine.SAKE.stable, STEEL = '#c9cdc6', PINK = '#e79ab0', INK = '#3a3a3a', DIM = '#e4ddcb', HOT = '#efb98a';   // DIM＝空の入れ物と管（澄んだ酒が見分けられるように、少し暗く）
 const camAt = (C, p) => C.reduce((s, [a, z]) => s + sm(a, z, p), 0);
 /* 管：pts を角丸でつなぐ。f＝酒が進んだ割合、col＝酒の色 */
@@ -185,17 +192,27 @@ function vat(b, c, x0, x1, y0, top, col, T, inner, am = 1.6){
 const FL = Array.from({length: 14}, (_, i) => ({x: (i % 5 + .5 + (i / 5 | 0) % 2 * .4) / 5.4, y: ((i / 5 | 0) + .3 + (i * 7 % 5) * .1) / 3, r: 10 + i % 3 * 2, o: ((i * 9) % 14) / 14}));
 
 // 1 おり引き。a＝沈みはじめ、z＝沈みおわり、d＝抜きはじめ、e＝抜きおわり
-function ori(b, c, w, px, p, T, [a, z, d, e]){
+function ori(b, c, w, px, p, T, [a, z, d, e], few){
   const m = w / 2, x0 = m - 160, x1 = m + 160, set = sm(a, z, p), out = sm(d, e, p), top = mix(132, 356, out), run = p > d && p < e;
   pipe(b, c, [[x1, 372], [w + 30, 372]], cl((p - d) / 1.5), RAW, run ? T : null);
   b.shape(() => c.roundRect(x1 - 2, 400, 26, 20, 4), STEEL);                                     // 下の口（閉じたまま）
   vat(b, c, x0, x1, 96, top, RAW, T, () => {
-    c.globalAlpha = .62 * (1 - set); c.fillStyle = K.white; c.fillRect(x0, top, x1 - x0, 440 - top); c.globalAlpha = 1;
-    const h = 30 * sm(.35, 1, set); c.fillStyle = K.white; c.beginPath(); c.moveTo(x0, 440); for (let x = x0; x <= x1; x += 10) c.lineTo(x, 432 - h - sin(x * .05) * 3 * set); c.lineTo(x1, 440); c.fill();
+    c.globalAlpha = (few ? .3 : .62) * (1 - set); c.fillStyle = K.white; c.fillRect(x0, top, x1 - x0, 440 - top); c.globalAlpha = 1;
+    const h = (few ? 13 : 30) * sm(.35, 1, set); c.fillStyle = K.white; c.beginPath(); c.moveTo(x0, 440); for (let x = x0; x <= x1; x += 10) c.lineTo(x, 432 - h - sin(x * .05) * 3 * set); c.lineTo(x1, 440); c.fill();
     if (h > 3) b.line(() => { for (let x = x0; x <= x1; x += 10) c.lineTo(x, 432 - h - sin(x * .05) * 3 * set); }, 3.5);
-    FL.forEach((f, i) => { const u = sm(f.o * .45, f.o * .45 + .5, set), y = mix(150 + f.y * 240, 424, u); if (y < top + 10) return; b.at(x0 + 18 + f.x * (x1 - x0 - 36) + sin(T * .8 + i) * 6 * (1 - u), y, 1 - sm(.88, 1, u) * .9, sin(i * 2.1) * .5, () => flake(b, c, f.r)); });
+    FL.forEach((f, i) => { if (few && i % 3) return; const u = sm(f.o * .45, f.o * .45 + .5, set), y = mix(150 + f.y * 240, 424, u); if (y < top + 10) return; b.at(x0 + 18 + f.x * (x1 - x0 - 36) + sin(T * .8 + i) * 6 * (1 - u), y, 1 - sm(.88, 1, u) * .9, sin(i * 2.1) * .5, () => flake(b, c, f.r)); });
   }, run ? 2.6 : 1.4);
   label(c, px, 'おり', m, 460, sm(.4, .7, set)); label(c, px, '上の口', x1 + 76, 338, sm(d - 1.5, d - .5, p));
+}
+// 1' おり引きを省く。おりの少ない酒を、置かずにそのまま送る。d＝送りはじめ、e＝送りおわり
+function uke(b, c, w, px, p, T, [d, e]){
+  const m = w / 2, x0 = m - 160, x1 = m + 160, out = sm(d, e, p), top = mix(132, 420, out), run = p > d && p < e, F = [[-88, 210], [42, 172], [96, 300], [-30, 330]];
+  pipe(b, c, [[x1, 408], [x1 + 62, 408], [x1 + 62, 372], [w + 30, 372]], cl((p - d) / 1.5), RAW, run ? T : null);
+  vat(b, c, x0, x1, 96, top, RAW, T, () => {
+    c.globalAlpha = .3; c.fillStyle = K.white; c.fillRect(x0, top, x1 - x0, 440 - top); c.globalAlpha = 1;
+    F.forEach(([x, y], i) => { const u = sm(d + i * .7, d + 3.4 + i * .7, p), X = mix(m + x + sin(T * .8 + i) * 6, x1 - 8, u), Y = mix(y + sin(T * .6 + i * 2) * 5, 408, u); if (u < .97) b.at(X, Math.max(Y, top + 16), 1 - u * .45, sin(i * 2.1) * .5, () => flake(b, c, 11 + i % 2 * 2)); });
+  }, run ? 2.6 : 1.4);
+  label(c, px, 'おり', m + 26, 332, 1 - sm(d - 1, d, p));
 }
 // 2 ろ過。炭の粉を入れて、こす
 function roka(b, c, w, px, p, T){
@@ -296,9 +313,9 @@ function draw(c, W, H, s, now){
   const p = s.t, T = now / 1000, nama = fin === 'nama';
   Ehon.stage(c, W, H, 480, false, [.5, 200, 186], (b, w, px) => {
     c.fillStyle = K.floor; c.fillRect(-20, 440, w + 40, 60);
-    const cam = camAt((nama ? B : A).cam, p), at = (i, f) => { const x = (i - cam) * w; if (Math.abs(x) >= w - 1) return; c.save(); c.translate(x, 0); c.beginPath(); c.rect(-1, -40, w + 2, 560); c.clip(); f(); c.restore(); };
-    if (nama) { at(0, () => ori(b, c, w, px, p, T, [4, 22, 24, 35])); at(1, () => sonomama(b, c, w, px, p, T)); at(2, () => bin(b, c, w, px, p, T, 63, RAW, false, sm(77, 81, p), 372)); }
-    else { at(0, () => ori(b, c, w, px, p, T, [3, 15, 16.5, 23.5])); at(1, () => roka(b, c, w, px, p, T)); at(2, () => hiire(b, c, w, px, p, T)); at(3, () => neka(b, c, w, px, p, T)); at(4, () => kasui(b, c, w, px, p, T)); at(5, () => bin(b, c, w, px, p, T, 90, FINE, true, 0, 400)); }
+    const cam = camAt(FIN[fin].S.cam, p), at = (i, f) => { const x = (i - cam) * w; if (Math.abs(x) >= w - 1) return; c.save(); c.translate(x, 0); c.beginPath(); c.rect(-1, -40, w + 2, 560); c.clip(); f(); c.restore(); };
+    if (nama) { at(0, () => ori(b, c, w, px, p, T, [4, 22, 24, 35], KIKAI)); at(1, () => sonomama(b, c, w, px, p, T)); at(2, () => bin(b, c, w, px, p, T, 63, RAW, false, sm(77, 81, p), 372)); }
+    else { at(0, () => KIKAI ? uke(b, c, w, px, p, T, [16.8, 23.5]) : ori(b, c, w, px, p, T, [3, 15, 16.5, 23.5])); at(1, () => roka(b, c, w, px, p, T)); at(2, () => hiire(b, c, w, px, p, T)); at(3, () => neka(b, c, w, px, p, T)); at(4, () => kasui(b, c, w, px, p, T)); at(5, () => bin(b, c, w, px, p, T, 90, FINE, true, 0, 400)); }
     c.textAlign = 'left'; c.textBaseline = 'alphabetic';
   });
 }
@@ -309,7 +326,7 @@ const cards = (el, L) => { el.innerHTML = L.map(z => `<div class="zk"><h4><canva
   [...el.querySelectorAll('canvas')].forEach((v, i) => { const c = v.getContext('2d'); c.lineCap = c.lineJoin = 'round'; c.translate(40, 42); L[i][3](Ehon.brush(c, false), c); }); };
 const waterDrop = (b, c) => b.shape(() => { c.moveTo(0, -30); c.bezierCurveTo(7, -16, 21, -4, 21, 9); c.arc(0, 9, 21, 0, PI); c.bezierCurveTo(-21, -4, -7, -16, 0, -30); c.closePath(); }, K.water), steam = (b, c) => [-18, 0, 18].forEach((x, i) => b.curl(x, 26, 50, i * 1.7, K.warm, 7)), mini = col => (b, c) => { c.translate(0, 28); c.scale(.165, .165); b.shape(() => { Ehon.bottle(c); c.closePath(); }, col, 26); };
 cards($('zStable'), [
-  ['おり引き', '搾りたての酒には、細かな米や酵母が残っていて、うすく濁っている。しばらく置いて沈め、上の澄んだ酒を分ける。機械で搾った酒では、省くのが一般的。', '『日本酒の基』製法 p.85／『酒造講本』p.221／『清酒製造技術』p.323', (b, c) => flake(b, c, 24)],
+  ['おり引き', '搾りたての酒には、細かな米や酵母が残っていて、うすく濁っている。しばらく置いて沈め、上の澄んだ酒を分ける。圧搾機で搾った酒はおりが少ないので、おり引きをせずにろ過するのが一般的。', '『日本酒の基』製法 p.85／『酒造講本』p.221／『清酒製造技術』p.323', (b, c) => flake(b, c, 24)],
   ['ろ過', '残った固形物や酵母を除き、色や味を整える。炭の粉は、酒の欠点になる成分を取るが、うま味の成分も一緒に取る。炭を使わない酒もある。', '『日本酒の基』製法 p.86／『清酒製造技術』p.324', (b, c) => { c.scale(1.9, 1.9); KEY.sumi[2](b, c); }],
   ['火入れ', '60〜65℃くらいに10分ほど温めて菌を殺し、残った酵素の働きを止める。湯の中の管に酒を通すやり方や、瓶のまま湯につけるやり方がある。温めた酒は、水をかけるなどしてすぐに冷ます。', '『日本酒の基』製法 p.87・90／『清酒製造技術』p.345・348／『酒造講本』p.232', steam],
   ['貯蔵', 'いまは、ほうろうのタンクで寝かせることが多い。荒い味と軽い香りが、まろやかな味と落ち着いた香りに変わる。まろやかになるわけは、まだはっきり分かっていない。', '『日本酒の基』製法 p.87・89／『清酒製造技術』p.358', (b, c) => taste(b, c, 25, 0)],
@@ -324,14 +341,14 @@ cards($('zNama'), [
 
 // ===== 仕上げ方の切り替え・結末・次の頁 =====
 const FIN = {
-  stable: {S: A, sec: 46, keys: ['sumi', 'germ', 'toge', 'maru'], note: 'ひいれ：酒を温めること。ふつうの仕上げ方', title: '火入れした酒を瓶に詰めた', text: '2回の火入れで菌を殺し、酵素の働きも止めた。', say: '火入れをして水を加え、瓶に詰める',
-    alt: '仕上げの絵。タンクの酒からおりを沈め、澄んだ酒を管で送る。炭の粉を入れてこし、湯の中の管で温め、タンクに水をかけて冷ます。寝かせたあとに水を加え、熱いまま3本の瓶に詰める'},
-  nama: {S: B, sec: 28, keys: [], note: 'むろか・なま・げんしゅ：ほぼそのまま詰める', title: '搾った酒をほぼそのまま瓶に詰めた', text: '甘みと酸味がはっきりしたものが多いとされる。冷やしていても、味は少しずつ変わる。', say: 'ろ過も火入れもせず、水も加えずに瓶に詰める',
-    alt: '仕上げの絵。タンクの酒からおりを沈め、澄んだ酒を管で送る。ろ過、火入れ、加水はせずに、淡い黄色のまま3本の瓶に詰めて、冷やしておく'}};
+  stable: {S: KIKAI ? A2 : A, sec: KIKAI ? 41 : 46, keys: ['sumi', 'germ', 'toge', 'maru'], note: 'ひいれ：酒を温めること。ふつうの仕上げ方', title: '火入れした酒を瓶に詰めた', text: '2回の火入れで菌を殺し、酵素の働きも止めた。', say: '火入れをして水を加え、瓶に詰める',
+    alt: '仕上げの絵。' + (KIKAI ? '圧搾機で搾ったおりの少ない酒を、そのまま管で送る' : 'タンクの酒からおりを沈め、澄んだ酒を管で送る') + '。炭の粉を入れてこし、湯の中の管で温め、タンクに水をかけて冷ます。寝かせたあとに水を加え、熱いまま3本の瓶に詰める'},
+  nama: {S: KIKAI ? B2 : B, sec: 28, keys: [], note: 'むろか・なま・げんしゅ：ほぼそのまま詰める', title: '搾った酒をほぼそのまま瓶に詰めた', text: '甘みと酸味がはっきりしたものが多いとされる。冷やしていても、味は少しずつ変わる。', say: 'ろ過も火入れもせず、水も加えずに瓶に詰める',
+    alt: '仕上げの絵。タンクの酒から' + (KIKAI ? '少しの' : '') + 'おりを沈め、澄んだ酒を管で送る。ろ過、火入れ、加水はせずに、淡い黄色のまま3本の瓶に詰めて、冷やしておく'}};
 const FIN0 = Mine.ok && Mine.plan.fin || 'stable';
 let fin = Mine.ok && Mine.now.fin || 'stable';
 const pk = Kura.peek({ canvas: $('cv'), draw, interp: (a, b, f) => ({t: mix(a.t, b.t, f)}), list: $('list'), end: $('end'), aspect: 16 / 11, seconds: 46, captionHold: 5,
-  fmt: p => { let n = ''; for (const [t, x] of FIN[fin].S.st) if (p >= t - 1e-6) n = x; return n === '貯蔵' && p > 62.01 ? n + ' ' + Math.min(6, 1 + Math.floor((p - 62) / 2.2)) + 'か月目' : n; } });
+  fmt: v => { const S = FIN[fin].S, o = S.off || 0, p = o + v * (100 - o) / 100; let n = ''; for (const [t, x] of S.st) if (p >= t - 1e-6) n = x; return n === '貯蔵' && p > 62.01 ? n + ' ' + Math.min(6, 1 + Math.floor((p - 62) / 2.2)) + 'か月目' : n; } });
 document.querySelector('.pk-seek').setAttribute('aria-label', '再生の位置');
 const back = Mine.fold([$('finSeg').parentNode], '仕上げ方', () => show(FIN0, true));
 function show(v, play){
@@ -339,7 +356,7 @@ function show(v, play){
   document.querySelectorAll('#finSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v ? 'true' : 'false')); $('finNote').textContent = h.note;
   document.querySelectorAll('[data-fin]').forEach(e => { e.hidden = e.dataset.fin !== v; });   // くわしい欄も、選んだ仕上げ方の物だけを出す
   $('cv').setAttribute('aria-label', h.alt); Ehon.keys($('keys'), h.keys.map(k => KEY[k]));
-  pk.load({t: [0, 100], s: [{t: 0}, {t: 100}]}, h.S.ev, {kind: 'ok', title: h.title, text: h.text}, {play, seconds: h.sec});
+  const o = h.S.off || 0; pk.load({t: [0, 100], s: [{t: o}, {t: 100}]}, h.S.ev.map(e => ({...e, t: (e.t - o) / (100 - o) * 100})), {kind: 'ok', title: h.title, text: h.text}, {play, seconds: h.sec});
   back(v !== FIN0); Mine.say(h.say, {fin: v});
   $('rcta').innerHTML = Mine.ok ? `<a class="btn" href="${Mine.href('sake.html', {fin: v, fin0: v === FIN0 ? null : FIN0}).replace(/&/g, '&amp;')}">できあがりを見る</a>` : '<a class="btn" href="index.html">仕組みへ戻る</a>';
 }
